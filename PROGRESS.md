@@ -2,6 +2,14 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-07 — Readiness
+
+Done:
+- readinessCheck compares document_provided events with the requirements row for the case's insurer and service. Missing items are split into patient and clinic.
+- canSubmit is true only when the file is complete, or when the caller passes a human override. hasSubmitOverride is true only for a human_approved event with detail.override true.
+- proposeRequirementUpdate returns a needs_human_review proposal and does not change the requirements array. An item already on the list returns null.
+- DX-1042 is missing exactly the referral letter (clinic) and the insurance card copy (patient).
+
 ## 2026-12-07 — Synthetic data
 
 Done:
