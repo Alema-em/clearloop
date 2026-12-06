@@ -2,6 +2,26 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-07 — Domain rules
+
+Done:
+- Case, event, and finding types in src/domain/types.ts.
+- src/domain/rules.json holds the directive clocks. Every rule has verified false. info_request_pauses_insurer_clock has value "unknown".
+- checkCase computes each clock. Exactly on the limit is on time. One millisecond past an unverified limit is overdue_unverified, with the reason "past the limit, but this rule is not yet verified against the directive".
+- A missing or unreadable timestamp is cannot_verify and the reason names the event. An end time before the start is cannot_verify with reason "events are contradictory".
+- An unanswered information request after pre-authorisation makes the insurer response clock cannot_verify. A later document for that item lets the clock run from insurer receipt.
+- Calendar-day limits use the UTC calendar. 31 January plus 45 days is 17 March. 31 January plus 30 days is 2 March.
+- nextOwner: clinic when the order has no submission or an information request is open; the party who holds a missing requested item; insurer while a decision or payment is open; unknown when timestamps contradict or are missing.
+- late_verified is returned only if a caller passes a rule with verified true. The shipped file never does.
+
+Skipped:
+- Claims via eClaimLink, the two-resubmission cap, and the delay-fee / fine figures are in the rules file as informational records. checkCase does not turn them into clock findings.
+
+Notes:
+- The hero wording says the 6-hour clock "starts" after the extra report arrives. This checker starts that clock at insurer_received. While the information request is unanswered the result is cannot_verify, so it does not call the insurer late. After a further 7 hours with no decision the result is still overdue_unverified.
+- A provider submission after the hour is overdue_unverified while the rule stays unverified. late_verified is the same fact only after verified is set to true.
+- If the patient and the clinic both hold missing items, nextOwner returns clinic and names both holders in the reason.
+
 ## 2026-12-07 — Scaffold
 
 Done:
