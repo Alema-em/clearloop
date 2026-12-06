@@ -1,0 +1,149 @@
+{
+  "provenance": "synthetic",
+  "insurers": [
+    {
+      "id": "northgate",
+      "label": "Northgate Health (fictional)"
+    },
+    {
+      "id": "cedar",
+      "label": "Cedar Plan (fictional)"
+    },
+    {
+      "id": "harbor",
+      "label": "Harbor Mutual (fictional)"
+    },
+    {
+      "id": "dunewell",
+      "label": "Dunewell Cover (fictional)"
+    },
+    {
+      "id": "lumen",
+      "label": "Lumen Care (fictional)"
+    }
+  ],
+  "clinics": [
+    {
+      "id": "palm",
+      "label": "Palm Clinic (fictional)"
+    },
+    {
+      "id": "creek",
+      "label": "Creek Day Surgery (fictional)"
+    },
+    {
+      "id": "marina",
+      "label": "Marina Medical Centre (fictional)"
+    },
+    {
+      "id": "oasis",
+      "label": "Oasis Specialist Clinic (fictional)"
+    },
+    {
+      "id": "quarry",
+      "label": "Quarry Outpatient (fictional)"
+    }
+  ],
+  "patients": [
+    {
+      "id": "sara-demo",
+      "label": "Sara Demo"
+    },
+    {
+      "id": "patient-a",
+      "label": "Patient A"
+    },
+    {
+      "id": "patient-b",
+      "label": "Patient B"
+    },
+    {
+      "id": "patient-c",
+      "label": "Patient C"
+    },
+    {
+      "id": "patient-d",
+      "label": "Patient D"
+    },
+    {
+      "id": "patient-e",
+      "label": "Patient E"
+    },
+    {
+      "id": "patient-f",
+      "label": "Patient F"
+    },
+    {
+      "id": "patient-g",
+      "label": "Patient G"
+    },
+    {
+      "id": "patient-h",
+      "label": "Patient H"
+    },
+    {
+      "id": "patient-i",
+      "label": "Patient I"
+    },
+    {
+      "id": "patient-j",
+      "label": "Patient J"
+    },
+    {
+      "id": "patient-k",
+      "label": "Patient K"
+    },
+    {
+      "id": "patient-l",
+      "label": "Patient L"
+    },
+    {
+      "id": "patient-m",
+      "label": "Patient M"
+    },
+    {
+      "id": "patient-n",
+      "label": "Patient N"
+    },
+    {
+      "id": "patient-o",
+      "label": "Patient O"
+    },
+    {
+      "id": "patient-p",
+      "label": "Patient P"
+    },
+    {
+      "id": "patient-q",
+      "label": "Patient Q"
+    },
+    {
+      "id": "patient-r",
+      "label": "Patient R"
+    },
+    {
+      "id": "patient-s",
+      "label": "Patient S"
+    },
+    {
+      "id": "patient-t",
+      "label": "Patient T"
+    },
+    {
+      "id": "patient-u",
+      "label": "Patient U"
+    },
+    {
+      "id": "patient-v",
+      "label": "Patient V"
+    },
+    {
+      "id": "patient-w",
+      "label": "Patient W"
+    },
+    {
+      "id": "patient-x",
+      "label": "Patient X"
+    }
+  ]
+}

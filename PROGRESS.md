@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-07 — Synthetic data
+
+Done:
+- Five fictional insurers, five fictional clinics, and patient labels including Sara Demo and Patient A onward. Insurer and clinic labels include "(fictional)".
+- Requirements for MRI, CT scan, elective knee surgery, and specialty drug. Every item is verified false and carries the illustrative source note. Northgate Health MRI asks only for a referral letter (clinic) and an insurance card copy (patient). Cedar Plan MRI adds a clinical note and a prior imaging report, so the lists differ by two items.
+- 25 cases. DX-1042 is Sara Demo at Palm Clinic, Northgate Health, MRI, with only the 09:00 order. The other cases cover on-time, provider-late, insurer-silent, unanswered information requests, missing timestamps, contradictory timestamps, a duplicate submission, rejection then resubmission, late payment, and one emergency.
+- Loaders throw on malformed data. Every event provenance is synthetic. checkCase on the set never returns late_verified.
+
+Notes:
+- The category list in the prompt adds up to 25 and also asks for DX-1042 with only the order. The hero is the 25th case, so insurer-silent cases are 3 rather than 4. On-time cases are 5. The silent path is the same clock the unit tests already cover past 6 hours.
+- Provider-late cases are overdue_unverified, not late_verified, because the submission rule is still unverified.
+
 ## 2026-12-07 — Domain rules
 
 Done:

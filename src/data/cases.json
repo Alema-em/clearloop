@@ -1,0 +1,1303 @@
+[
+  {
+    "id": "DX-1042",
+    "patientLabel": "Sara Demo",
+    "clinicLabel": "Palm Clinic (fictional)",
+    "insurerLabel": "Northgate Health (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "hero",
+    "events": [
+      {
+        "id": "DX-1042-order",
+        "caseId": "DX-1042",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-06T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:DX-1042:order",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "ON-1001",
+    "patientLabel": "Patient A",
+    "clinicLabel": "Palm Clinic (fictional)",
+    "insurerLabel": "Cedar Plan (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "on_time",
+    "events": [
+      {
+        "id": "ON-1001-order",
+        "caseId": "ON-1001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-06T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1001-preauth",
+        "caseId": "ON-1001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-06T09:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1001:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1001-receipt",
+        "caseId": "ON-1001",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-06T09:40:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1001:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1001-decision",
+        "caseId": "ON-1001",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-04-06T12:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1001:decision",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "ON-1002",
+    "patientLabel": "Patient B",
+    "clinicLabel": "Creek Day Surgery (fictional)",
+    "insurerLabel": "Harbor Mutual (fictional)",
+    "service": {
+      "code": "CT",
+      "name": "CT scan"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "on_time",
+    "events": [
+      {
+        "id": "ON-1002-order",
+        "caseId": "ON-1002",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-07T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1002:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1002-preauth",
+        "caseId": "ON-1002",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-07T09:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1002:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1002-receipt",
+        "caseId": "ON-1002",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-07T09:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1002:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1002-decision",
+        "caseId": "ON-1002",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-04-07T14:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1002:decision",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "ON-1003",
+    "patientLabel": "Patient C",
+    "clinicLabel": "Oasis Specialist Clinic (fictional)",
+    "insurerLabel": "Dunewell Cover (fictional)",
+    "service": {
+      "code": "KNEE",
+      "name": "Elective knee surgery"
+    },
+    "serviceCategory": "elective_inpatient",
+    "scenario": "on_time",
+    "events": [
+      {
+        "id": "ON-1003-order",
+        "caseId": "ON-1003",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-08T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1003:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1003-preauth",
+        "caseId": "ON-1003",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-08T09:45:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1003:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1003-receipt",
+        "caseId": "ON-1003",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-08T10:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1003:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1003-decision",
+        "caseId": "ON-1003",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-04-09T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1003:decision",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "ON-1004",
+    "patientLabel": "Patient D",
+    "clinicLabel": "Marina Medical Centre (fictional)",
+    "insurerLabel": "Lumen Care (fictional)",
+    "service": {
+      "code": "DRUG",
+      "name": "Specialty drug"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "on_time",
+    "events": [
+      {
+        "id": "ON-1004-order",
+        "caseId": "ON-1004",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-09T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1004:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1004-preauth",
+        "caseId": "ON-1004",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-09T08:15:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1004:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1004-receipt",
+        "caseId": "ON-1004",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-09T08:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1004:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1004-decision",
+        "caseId": "ON-1004",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-04-09T10:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1004:decision",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "ON-1005",
+    "patientLabel": "Patient E",
+    "clinicLabel": "Quarry Outpatient (fictional)",
+    "insurerLabel": "Cedar Plan (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "on_time",
+    "events": [
+      {
+        "id": "ON-1005-order",
+        "caseId": "ON-1005",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-10T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1005:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1005-preauth",
+        "caseId": "ON-1005",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-10T10:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1005:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1005-receipt",
+        "caseId": "ON-1005",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-10T10:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1005:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "ON-1005-decision",
+        "caseId": "ON-1005",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-04-10T16:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:ON-1005:decision",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "PL-2001",
+    "patientLabel": "Patient F",
+    "clinicLabel": "Palm Clinic (fictional)",
+    "insurerLabel": "Northgate Health (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "provider_late",
+    "events": [
+      {
+        "id": "PL-2001-order",
+        "caseId": "PL-2001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-11T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:PL-2001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "PL-2001-preauth",
+        "caseId": "PL-2001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-11T11:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:PL-2001:preauth",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "PL-2002",
+    "patientLabel": "Patient G",
+    "clinicLabel": "Creek Day Surgery (fictional)",
+    "insurerLabel": "Cedar Plan (fictional)",
+    "service": {
+      "code": "CT",
+      "name": "CT scan"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "provider_late",
+    "events": [
+      {
+        "id": "PL-2002-order",
+        "caseId": "PL-2002",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-12T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:PL-2002:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "PL-2002-preauth",
+        "caseId": "PL-2002",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-12T10:00:00.001Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:PL-2002:preauth",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "PL-2003",
+    "patientLabel": "Patient H",
+    "clinicLabel": "Oasis Specialist Clinic (fictional)",
+    "insurerLabel": "Harbor Mutual (fictional)",
+    "service": {
+      "code": "KNEE",
+      "name": "Elective knee surgery"
+    },
+    "serviceCategory": "elective_inpatient",
+    "scenario": "provider_late",
+    "events": [
+      {
+        "id": "PL-2003-order",
+        "caseId": "PL-2003",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-13T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:PL-2003:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "PL-2003-preauth",
+        "caseId": "PL-2003",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-13T12:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:PL-2003:preauth",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "IS-3001",
+    "patientLabel": "Patient I",
+    "clinicLabel": "Marina Medical Centre (fictional)",
+    "insurerLabel": "Dunewell Cover (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "insurer_silent",
+    "events": [
+      {
+        "id": "IS-3001-order",
+        "caseId": "IS-3001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-14T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IS-3001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IS-3001-preauth",
+        "caseId": "IS-3001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-14T09:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IS-3001:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IS-3001-receipt",
+        "caseId": "IS-3001",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-14T09:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IS-3001:receipt",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "IS-3002",
+    "patientLabel": "Patient J",
+    "clinicLabel": "Quarry Outpatient (fictional)",
+    "insurerLabel": "Lumen Care (fictional)",
+    "service": {
+      "code": "CT",
+      "name": "CT scan"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "insurer_silent",
+    "events": [
+      {
+        "id": "IS-3002-order",
+        "caseId": "IS-3002",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-15T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IS-3002:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IS-3002-preauth",
+        "caseId": "IS-3002",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-15T08:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IS-3002:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IS-3002-receipt",
+        "caseId": "IS-3002",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-15T08:40:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IS-3002:receipt",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "IS-3003",
+    "patientLabel": "Patient K",
+    "clinicLabel": "Palm Clinic (fictional)",
+    "insurerLabel": "Cedar Plan (fictional)",
+    "service": {
+      "code": "DRUG",
+      "name": "Specialty drug"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "insurer_silent",
+    "events": [
+      {
+        "id": "IS-3003-order",
+        "caseId": "IS-3003",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-16T07:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IS-3003:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IS-3003-preauth",
+        "caseId": "IS-3003",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-16T07:10:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IS-3003:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IS-3003-receipt",
+        "caseId": "IS-3003",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-16T07:15:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IS-3003:receipt",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "IR-4001",
+    "patientLabel": "Patient L",
+    "clinicLabel": "Creek Day Surgery (fictional)",
+    "insurerLabel": "Harbor Mutual (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "info_request",
+    "events": [
+      {
+        "id": "IR-4001-order",
+        "caseId": "IR-4001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-17T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IR-4001-referral",
+        "caseId": "IR-4001",
+        "type": "document_provided",
+        "actor": "clinic",
+        "at": "2026-04-17T09:10:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4001:referral",
+        "provenance": "synthetic",
+        "detail": {
+          "itemId": "referral_letter",
+          "label": "Referral letter"
+        }
+      },
+      {
+        "id": "IR-4001-preauth",
+        "caseId": "IR-4001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-17T09:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4001:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IR-4001-receipt",
+        "caseId": "IR-4001",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-17T09:25:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4001:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IR-4001-info",
+        "caseId": "IR-4001",
+        "type": "info_requested",
+        "actor": "insurer",
+        "at": "2026-04-17T11:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4001:info",
+        "provenance": "synthetic",
+        "detail": {
+          "itemId": "radiologist_clinical_summary",
+          "label": "Attending radiologist's clinical summary",
+          "text": "Please send the attending radiologist's clinical summary."
+        }
+      }
+    ]
+  },
+  {
+    "id": "IR-4002",
+    "patientLabel": "Patient M",
+    "clinicLabel": "Oasis Specialist Clinic (fictional)",
+    "insurerLabel": "Northgate Health (fictional)",
+    "service": {
+      "code": "CT",
+      "name": "CT scan"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "info_request",
+    "events": [
+      {
+        "id": "IR-4002-order",
+        "caseId": "IR-4002",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-18T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4002:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IR-4002-preauth",
+        "caseId": "IR-4002",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-18T09:15:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4002:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IR-4002-receipt",
+        "caseId": "IR-4002",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-18T09:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4002:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IR-4002-info",
+        "caseId": "IR-4002",
+        "type": "info_requested",
+        "actor": "insurer",
+        "at": "2026-04-18T10:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4002:info",
+        "provenance": "synthetic",
+        "detail": {
+          "itemId": "extra_lab",
+          "label": "Extra lab result"
+        }
+      }
+    ]
+  },
+  {
+    "id": "IR-4003",
+    "patientLabel": "Patient N",
+    "clinicLabel": "Marina Medical Centre (fictional)",
+    "insurerLabel": "Dunewell Cover (fictional)",
+    "service": {
+      "code": "DRUG",
+      "name": "Specialty drug"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "info_request",
+    "events": [
+      {
+        "id": "IR-4003-order",
+        "caseId": "IR-4003",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-19T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4003:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IR-4003-preauth",
+        "caseId": "IR-4003",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-19T09:40:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4003:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IR-4003-receipt",
+        "caseId": "IR-4003",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-19T09:45:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4003:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "IR-4003-info",
+        "caseId": "IR-4003",
+        "type": "info_requested",
+        "actor": "insurer",
+        "at": "2026-04-19T12:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4003:info",
+        "provenance": "synthetic",
+        "detail": {
+          "itemId": "extra_note",
+          "label": "Extra clinical note"
+        }
+      },
+      {
+        "id": "IR-4003-other-doc",
+        "caseId": "IR-4003",
+        "type": "document_provided",
+        "actor": "clinic",
+        "at": "2026-04-19T12:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:IR-4003:other-doc",
+        "provenance": "synthetic",
+        "detail": {
+          "itemId": "referral_letter",
+          "label": "Referral letter"
+        }
+      }
+    ]
+  },
+  {
+    "id": "MT-5001",
+    "patientLabel": "Patient O",
+    "clinicLabel": "Quarry Outpatient (fictional)",
+    "insurerLabel": "Lumen Care (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "missing_timestamp",
+    "events": [
+      {
+        "id": "MT-5001-order",
+        "caseId": "MT-5001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-20T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:MT-5001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "MT-5001-preauth",
+        "caseId": "MT-5001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": null,
+        "source": "synthetic-fixture",
+        "evidenceRef": null,
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "MT-5002",
+    "patientLabel": "Patient P",
+    "clinicLabel": "Palm Clinic (fictional)",
+    "insurerLabel": "Harbor Mutual (fictional)",
+    "service": {
+      "code": "CT",
+      "name": "CT scan"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "missing_timestamp",
+    "events": [
+      {
+        "id": "MT-5002-order",
+        "caseId": "MT-5002",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": null,
+        "source": "synthetic-fixture",
+        "evidenceRef": null,
+        "provenance": "synthetic"
+      },
+      {
+        "id": "MT-5002-preauth",
+        "caseId": "MT-5002",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-21T09:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:MT-5002:preauth",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "CT-6001",
+    "patientLabel": "Patient Q",
+    "clinicLabel": "Creek Day Surgery (fictional)",
+    "insurerLabel": "Cedar Plan (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "contradictory",
+    "events": [
+      {
+        "id": "CT-6001-order",
+        "caseId": "CT-6001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-22T10:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:CT-6001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "CT-6001-preauth",
+        "caseId": "CT-6001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-22T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:CT-6001:preauth",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "CT-6002",
+    "patientLabel": "Patient R",
+    "clinicLabel": "Oasis Specialist Clinic (fictional)",
+    "insurerLabel": "Dunewell Cover (fictional)",
+    "service": {
+      "code": "CT",
+      "name": "CT scan"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "contradictory",
+    "events": [
+      {
+        "id": "CT-6002-order",
+        "caseId": "CT-6002",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-23T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:CT-6002:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "CT-6002-preauth",
+        "caseId": "CT-6002",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-23T09:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:CT-6002:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "CT-6002-receipt",
+        "caseId": "CT-6002",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-04-23T12:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:CT-6002:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "CT-6002-decision",
+        "caseId": "CT-6002",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-04-23T11:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:CT-6002:decision",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "DU-7001",
+    "patientLabel": "Patient S",
+    "clinicLabel": "Marina Medical Centre (fictional)",
+    "insurerLabel": "Lumen Care (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "duplicate",
+    "events": [
+      {
+        "id": "DU-7001-order",
+        "caseId": "DU-7001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-04-24T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:DU-7001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "DU-7001-preauth-1",
+        "caseId": "DU-7001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-24T09:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:DU-7001:preauth-1",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "DU-7001-preauth-2",
+        "caseId": "DU-7001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-04-24T09:40:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:DU-7001:preauth-2",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "RS-8001",
+    "patientLabel": "Patient T",
+    "clinicLabel": "Quarry Outpatient (fictional)",
+    "insurerLabel": "Northgate Health (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "resubmission",
+    "events": [
+      {
+        "id": "RS-8001-order",
+        "caseId": "RS-8001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-01-10T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8001-preauth",
+        "caseId": "RS-8001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-01-10T08:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8001:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8001-receipt",
+        "caseId": "RS-8001",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-01-10T08:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8001:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8001-decision",
+        "caseId": "RS-8001",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-01-10T10:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8001:decision",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8001-claim",
+        "caseId": "RS-8001",
+        "type": "claim_submitted",
+        "actor": "clinic",
+        "at": "2026-01-10T11:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8001:claim",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8001-rejected",
+        "caseId": "RS-8001",
+        "type": "claim_rejected",
+        "actor": "insurer",
+        "at": "2026-01-12T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8001:rejected",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8001-resub",
+        "caseId": "RS-8001",
+        "type": "resubmitted",
+        "actor": "clinic",
+        "at": "2026-01-20T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8001:resub",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "RS-8002",
+    "patientLabel": "Patient U",
+    "clinicLabel": "Palm Clinic (fictional)",
+    "insurerLabel": "Harbor Mutual (fictional)",
+    "service": {
+      "code": "CT",
+      "name": "CT scan"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "resubmission",
+    "events": [
+      {
+        "id": "RS-8002-order",
+        "caseId": "RS-8002",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-01-31T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8002:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8002-preauth",
+        "caseId": "RS-8002",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-01-31T08:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8002:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8002-receipt",
+        "caseId": "RS-8002",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-01-31T08:40:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8002:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8002-decision",
+        "caseId": "RS-8002",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-01-31T12:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8002:decision",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8002-claim",
+        "caseId": "RS-8002",
+        "type": "claim_submitted",
+        "actor": "clinic",
+        "at": "2026-01-31T13:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8002:claim",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8002-rejected",
+        "caseId": "RS-8002",
+        "type": "claim_rejected",
+        "actor": "insurer",
+        "at": "2026-02-01T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8002:rejected",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "RS-8002-resub",
+        "caseId": "RS-8002",
+        "type": "resubmitted",
+        "actor": "clinic",
+        "at": "2026-02-22T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:RS-8002:resub",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "LP-9001",
+    "patientLabel": "Patient V",
+    "clinicLabel": "Creek Day Surgery (fictional)",
+    "insurerLabel": "Cedar Plan (fictional)",
+    "service": {
+      "code": "MRI",
+      "name": "MRI"
+    },
+    "serviceCategory": "elective_outpatient",
+    "scenario": "late_payment",
+    "events": [
+      {
+        "id": "LP-9001-order",
+        "caseId": "LP-9001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-01-01T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9001-preauth",
+        "caseId": "LP-9001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-01-01T08:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9001:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9001-receipt",
+        "caseId": "LP-9001",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-01-01T08:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9001:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9001-decision",
+        "caseId": "LP-9001",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-01-01T10:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9001:decision",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9001-claim",
+        "caseId": "LP-9001",
+        "type": "claim_submitted",
+        "actor": "clinic",
+        "at": "2026-01-01T11:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9001:claim",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9001-payment",
+        "caseId": "LP-9001",
+        "type": "payment_made",
+        "actor": "insurer",
+        "at": "2026-02-20T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9001:payment",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "LP-9002",
+    "patientLabel": "Patient W",
+    "clinicLabel": "Oasis Specialist Clinic (fictional)",
+    "insurerLabel": "Dunewell Cover (fictional)",
+    "service": {
+      "code": "KNEE",
+      "name": "Elective knee surgery"
+    },
+    "serviceCategory": "elective_inpatient",
+    "scenario": "late_payment",
+    "events": [
+      {
+        "id": "LP-9002-order",
+        "caseId": "LP-9002",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-01-31T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9002:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9002-preauth",
+        "caseId": "LP-9002",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-01-31T08:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9002:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9002-receipt",
+        "caseId": "LP-9002",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-01-31T08:30:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9002:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9002-decision",
+        "caseId": "LP-9002",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-01-31T12:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9002:decision",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9002-claim",
+        "caseId": "LP-9002",
+        "type": "claim_submitted",
+        "actor": "clinic",
+        "at": "2026-01-31T13:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9002:claim",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "LP-9002-payment",
+        "caseId": "LP-9002",
+        "type": "payment_made",
+        "actor": "insurer",
+        "at": "2026-03-18T08:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:LP-9002:payment",
+        "provenance": "synthetic"
+      }
+    ]
+  },
+  {
+    "id": "EM-10001",
+    "patientLabel": "Patient X",
+    "clinicLabel": "Marina Medical Centre (fictional)",
+    "insurerLabel": "Lumen Care (fictional)",
+    "service": {
+      "code": "ER",
+      "name": "Emergency care"
+    },
+    "serviceCategory": "emergency",
+    "scenario": "emergency",
+    "events": [
+      {
+        "id": "EM-10001-order",
+        "caseId": "EM-10001",
+        "type": "order_created",
+        "actor": "clinic",
+        "at": "2026-05-01T09:00:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:EM-10001:order",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "EM-10001-preauth",
+        "caseId": "EM-10001",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "at": "2026-05-01T09:15:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:EM-10001:preauth",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "EM-10001-receipt",
+        "caseId": "EM-10001",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "at": "2026-05-01T09:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:EM-10001:receipt",
+        "provenance": "synthetic"
+      },
+      {
+        "id": "EM-10001-decision",
+        "caseId": "EM-10001",
+        "type": "decision_approved",
+        "actor": "insurer",
+        "at": "2026-05-01T09:20:00.000Z",
+        "source": "synthetic-fixture",
+        "evidenceRef": "fixture:EM-10001:decision",
+        "provenance": "synthetic"
+      }
+    ]
+  }
+]

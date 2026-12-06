@@ -1,0 +1,641 @@
+{
+  "provenance": "synthetic",
+  "rows": [
+    {
+      "insurerLabel": "Northgate Health (fictional)",
+      "serviceCode": "MRI",
+      "serviceName": "MRI",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "referral_letter",
+          "label": "Referral letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Northgate Health (fictional)",
+      "serviceCode": "CT",
+      "serviceName": "CT scan",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "referral_letter",
+          "label": "Referral letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "clinical_note",
+          "label": "Clinical note with diagnosis code",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "creatinine_result",
+          "label": "Creatinine result",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Northgate Health (fictional)",
+      "serviceCode": "KNEE",
+      "serviceName": "Elective knee surgery",
+      "serviceCategory": "elective_inpatient",
+      "items": [
+        {
+          "itemId": "surgical_clearance",
+          "label": "Surgical clearance",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "implant_preference",
+          "label": "Implant preference",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Northgate Health (fictional)",
+      "serviceCode": "DRUG",
+      "serviceName": "Specialty drug",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "prescription",
+          "label": "Prescription",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Cedar Plan (fictional)",
+      "serviceCode": "MRI",
+      "serviceName": "MRI",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "referral_letter",
+          "label": "Referral letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "clinical_note",
+          "label": "Clinical note with diagnosis code",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "prior_imaging_report",
+          "label": "Prior imaging report",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Cedar Plan (fictional)",
+      "serviceCode": "CT",
+      "serviceName": "CT scan",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "referral_letter",
+          "label": "Referral letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "clinical_note",
+          "label": "Clinical note with diagnosis code",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "contrast_consent",
+          "label": "Contrast consent",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "creatinine_result",
+          "label": "Creatinine result",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Cedar Plan (fictional)",
+      "serviceCode": "KNEE",
+      "serviceName": "Elective knee surgery",
+      "serviceCategory": "elective_inpatient",
+      "items": [
+        {
+          "itemId": "surgical_clearance",
+          "label": "Surgical clearance",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "physio_note",
+          "label": "Physiotherapy note",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "consent_form",
+          "label": "Consent form",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Cedar Plan (fictional)",
+      "serviceCode": "DRUG",
+      "serviceName": "Specialty drug",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "prescription",
+          "label": "Prescription",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "lab_panel",
+          "label": "Recent lab panel",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Harbor Mutual (fictional)",
+      "serviceCode": "MRI",
+      "serviceName": "MRI",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "referral_letter",
+          "label": "Referral letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "policy_network_confirmation",
+          "label": "Policy and network confirmation",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "patient_id_copy",
+          "label": "Patient identity copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Harbor Mutual (fictional)",
+      "serviceCode": "CT",
+      "serviceName": "CT scan",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "referral_letter",
+          "label": "Referral letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "clinical_note",
+          "label": "Clinical note with diagnosis code",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "pregnancy_screen",
+          "label": "Pregnancy screen",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Harbor Mutual (fictional)",
+      "serviceCode": "KNEE",
+      "serviceName": "Elective knee surgery",
+      "serviceCategory": "elective_inpatient",
+      "items": [
+        {
+          "itemId": "surgical_clearance",
+          "label": "Surgical clearance",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "imaging_pack",
+          "label": "Imaging pack",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "consent_form",
+          "label": "Consent form",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Harbor Mutual (fictional)",
+      "serviceCode": "DRUG",
+      "serviceName": "Specialty drug",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "prescription",
+          "label": "Prescription",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "specialist_letter",
+          "label": "Specialist letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "allergy_list",
+          "label": "Allergy list",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Dunewell Cover (fictional)",
+      "serviceCode": "MRI",
+      "serviceName": "MRI",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "referral_letter",
+          "label": "Referral letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "clinical_note",
+          "label": "Clinical note with diagnosis code",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "prior_imaging_report",
+          "label": "Prior imaging report",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "consent_form",
+          "label": "Consent form",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Dunewell Cover (fictional)",
+      "serviceCode": "CT",
+      "serviceName": "CT scan",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "referral_letter",
+          "label": "Referral letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "clinical_note",
+          "label": "Clinical note with diagnosis code",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "contrast_consent",
+          "label": "Contrast consent",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "pregnancy_screen",
+          "label": "Pregnancy screen",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Dunewell Cover (fictional)",
+      "serviceCode": "KNEE",
+      "serviceName": "Elective knee surgery",
+      "serviceCategory": "elective_inpatient",
+      "items": [
+        {
+          "itemId": "surgeon_letter",
+          "label": "Surgeon letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "implant_preference",
+          "label": "Implant preference",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "blood_results",
+          "label": "Blood results",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Dunewell Cover (fictional)",
+      "serviceCode": "DRUG",
+      "serviceName": "Specialty drug",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "prescription",
+          "label": "Prescription",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "lab_panel",
+          "label": "Recent lab panel",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "weight_record",
+          "label": "Weight record",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "consent_form",
+          "label": "Consent form",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Lumen Care (fictional)",
+      "serviceCode": "MRI",
+      "serviceName": "MRI",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "clinical_note",
+          "label": "Clinical note with diagnosis code",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "policy_network_confirmation",
+          "label": "Policy and network confirmation",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "allergy_list",
+          "label": "Allergy list",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Lumen Care (fictional)",
+      "serviceCode": "CT",
+      "serviceName": "CT scan",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "referral_letter",
+          "label": "Referral letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "clinical_note",
+          "label": "Clinical note with diagnosis code",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "prior_ct_report",
+          "label": "Prior CT report",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "allergy_list",
+          "label": "Allergy list",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Lumen Care (fictional)",
+      "serviceCode": "KNEE",
+      "serviceName": "Elective knee surgery",
+      "serviceCategory": "elective_inpatient",
+      "items": [
+        {
+          "itemId": "surgeon_letter",
+          "label": "Surgeon letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "physio_note",
+          "label": "Physiotherapy note",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "consent_form",
+          "label": "Consent form",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "insurerLabel": "Lumen Care (fictional)",
+      "serviceCode": "DRUG",
+      "serviceName": "Specialty drug",
+      "serviceCategory": "elective_outpatient",
+      "items": [
+        {
+          "itemId": "specialist_letter",
+          "label": "Specialist letter",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "lab_panel",
+          "label": "Recent lab panel",
+          "heldBy": "clinic",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        },
+        {
+          "itemId": "insurance_card_copy",
+          "label": "Insurance card copy",
+          "heldBy": "patient",
+          "source": "illustrative, modelled on publicly published pre-approval guidelines, not verified",
+          "verified": false
+        }
+      ]
+    }
+  ]
+}
