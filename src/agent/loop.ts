@@ -1,0 +1,379 @@
+import { loadRequirements } from "../data/load";
+import { checkCase } from "../domain/check";
+import { nextOwner } from "../domain/owner";
+import {
+  canSubmit,
+  hasSubmitOverride,
+  proposeRequirementUpdate,
+  readinessCheck,
+} from "../domain/readiness";
+import type { Case, Event, Finding, Party } from "../domain/types";
+import type { Message } from "../sim/types";
+import type { World } from "../sim/world";
+import { TemplateDrafter, type Drafter } from "./drafts";
+import type { ActionKind, AuditEntry, ProposedAction } from "./types";
+
+const MAX_REVISIONS = 2;
+
+type LoopState = {
+  actions: ProposedAction[];
+  auditLog: AuditEntry[];
+  seen: Map<string, Set<string>>;
+  planKeyByAction: Map<string, string>;
+  revisions: Map<string, number>;
+  sequence: number;
+  lastNow: Date | null;
+};
+
+export type Loop = {
+  step(world: World, caseId: string, now: Date): void;
+  approve(world: World, actionId: string, who: string): void;
+  reject(actionId: string, who: string, reason: string): void;
+  edit(actionId: string, newBody: string): void;
+  actions(): ProposedAction[];
+  audit(): AuditEntry[];
+};
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function parseTime(value: string | null): Date | null {
+  if (value === null) return null;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed;
+}
+
+function earliest(events: Event[]): Event | null {
+  const timed = events.filter((event) => parseTime(event.at) !== null);
+  if (timed.length === 0) return null;
+  return timed.reduce((best, event) => {
+    const bestTime = parseTime(best.at) as Date;
+    const eventTime = parseTime(event.at) as Date;
+    return eventTime.getTime() < bestTime.getTime() ? event : best;
+  });
+}
+
+function hasPreauth(caseData: Case): boolean {
+  return caseData.events.some((event) => event.type === "preauth_submitted");
+}
+
+function unansweredInfoEvent(caseData: Case): Event | null {
+  const submitted = earliest(caseData.events.filter((event) => event.type === "preauth_submitted"));
+  const submittedTime = submitted ? parseTime(submitted.at) : null;
+  if (!submittedTime) return null;
+  for (const request of caseData.events) {
+    if (request.type !== "info_requested") continue;
+    const requestTime = parseTime(request.at);
+    if (!requestTime || requestTime.getTime() < submittedTime.getTime()) continue;
+    const itemId = request.detail?.itemId;
+    const answered = caseData.events.some((event) => {
+      if (event.type !== "document_provided") return false;
+      const providedTime = parseTime(event.at);
+      if (!providedTime || providedTime.getTime() < requestTime.getTime()) return false;
+      if (itemId && event.detail?.itemId !== itemId) return false;
+      return true;
+    });
+    if (!answered) return request;
+  }
+  return null;
+}
+
+function partyOrNull(value: string): Party | null {
+  if (value === "patient" || value === "clinic" || value === "insurer" || value === "regulator") {
+    return value;
+  }
+  return null;
+}
+
+function senderFor(to: Party): Party {
+  return to === "clinic" ? "regulator" : "clinic";
+}
+
+export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
+  const state: LoopState = {
+    actions: [],
+    auditLog: [],
+    seen: new Map(),
+    planKeyByAction: new Map(),
+    revisions: new Map(),
+    sequence: 0,
+    lastNow: null,
+  };
+
+  function log(at: Date, step: string, detail: string): void {
+    state.auditLog.push({ at: at.toISOString(), step, detail });
+  }
+
+  function requireNow(): Date {
+    if (!state.lastNow) throw new Error("no pass has run yet");
+    return state.lastNow;
+  }
+
+  function knownPlan(key: string): boolean {
+    return [...state.planKeyByAction.values()].includes(key);
+  }
+
+  function addAction(
+    now: Date,
+    caseData: Case,
+    kind: ActionKind,
+    toParty: Party,
+    planKey: string,
+    reasonFindingIds: string[],
+    evidence: string[],
+    itemLabel: string | undefined,
+    finding: Finding | undefined,
+    proposedItemId: string | undefined,
+  ): void {
+    if (knownPlan(planKey)) return;
+    const revisions = state.revisions.get(planKey) ?? 0;
+    if (revisions >= MAX_REVISIONS) {
+      log(now, "propose", `revision cap reached for ${planKey}`);
+      return;
+    }
+    state.sequence += 1;
+    const id = `${caseData.id}-action-${state.sequence}`;
+    const drafted = drafter.draft(
+      { kind, caseId: caseData.id, toParty },
+      { caseData, itemLabel, finding, proposedItemId },
+    );
+    const action: ProposedAction = {
+      id,
+      caseId: caseData.id,
+      kind,
+      toParty,
+      draftSubject: drafted.subject,
+      draftBody: drafted.body,
+      reasonFindingIds,
+      status: "proposed",
+      evidence,
+    };
+    state.actions.push(action);
+    state.planKeyByAction.set(id, planKey);
+    log(now, "propose", `${id} ${kind} to ${toParty}`);
+  }
+
+  function decide(caseData: Case, now: Date): void {
+    const findings = checkCase(caseData, now);
+    log(
+      now,
+      "findings",
+      findings.map((finding) => `${finding.ruleId}=${finding.outcome}`).join(", ") || "no findings",
+    );
+    if (findings.some((finding) => finding.reason === "events are contradictory")) {
+      log(now, "propose", "no action: events are contradictory");
+      return;
+    }
+    if (caseData.events.some((event) => parseTime(event.at) === null)) {
+      log(now, "propose", "no action: a timestamp is missing");
+      return;
+    }
+
+    const requirements = loadRequirements();
+    const openInfo = unansweredInfoEvent(caseData);
+
+    if (!hasPreauth(caseData)) {
+      const readiness = readinessCheck(caseData, requirements);
+      const missing = readiness.missingByParty.clinic[0] ?? readiness.missingByParty.patient[0];
+      if (missing) {
+        const key = `request_item:${missing.heldBy}:${missing.itemId}`;
+        if (knownPlan(key)) {
+          log(now, "propose", "no action: request already on the plan");
+          return;
+        }
+        addAction(
+          now,
+          caseData,
+          "request_item",
+          missing.heldBy,
+          key,
+          ["preauth_submission"],
+          caseData.events.flatMap((event) => (event.evidenceRef ? [event.evidenceRef] : [])),
+          missing.label,
+          findings.find((finding) => finding.ruleId === "preauth_submission"),
+          missing.itemId,
+        );
+        return;
+      }
+      if (canSubmit(readiness, hasSubmitOverride(caseData))) {
+        const key = "submit_preauth:clinic";
+        if (knownPlan(key)) {
+          log(now, "propose", "no action: submission already on the plan");
+          return;
+        }
+        addAction(
+          now,
+          caseData,
+          "submit_preauth",
+          "clinic",
+          key,
+          ["preauth_submission"],
+          caseData.events.flatMap((event) => (event.evidenceRef ? [event.evidenceRef] : [])),
+          undefined,
+          findings.find((finding) => finding.ruleId === "preauth_submission"),
+          undefined,
+        );
+        return;
+      }
+      log(now, "propose", "no action: the file is not ready to submit");
+      return;
+    }
+
+    if (openInfo) {
+      const owner = nextOwner(caseData, now);
+      const toParty = partyOrNull(owner.party) ?? "clinic";
+      const itemId = openInfo.detail?.itemId ?? "information_request";
+      const key = `follow_up:${toParty}:${itemId}`;
+      if (knownPlan(key)) {
+        log(now, "propose", "no action: follow-up already on the plan");
+        return;
+      }
+      const insurerFinding = findings.find((finding) => finding.ruleId.startsWith("insurer_response"));
+      addAction(
+        now,
+        caseData,
+        "follow_up",
+        toParty,
+        key,
+        insurerFinding ? [insurerFinding.ruleId] : [],
+        openInfo.evidenceRef ? [openInfo.evidenceRef] : [],
+        openInfo.detail?.label ?? itemId,
+        insurerFinding,
+        itemId,
+      );
+      return;
+    }
+
+    const breach = findings.find(
+      (finding) => finding.outcome === "overdue_unverified" || finding.outcome === "late_verified",
+    );
+    if (breach && partyOrNull(breach.ownerParty)) {
+      const toParty = partyOrNull(breach.ownerParty) as Party;
+      const key = `escalate:${toParty}:${breach.ruleId}`;
+      if (knownPlan(key)) {
+        log(now, "propose", "no action: escalation already on the plan");
+        return;
+      }
+      addAction(
+        now,
+        caseData,
+        "escalate",
+        toParty,
+        key,
+        [breach.ruleId],
+        breach.evidenceRefs,
+        undefined,
+        breach,
+        undefined,
+      );
+      return;
+    }
+
+    for (const request of caseData.events.filter((event) => event.type === "info_requested")) {
+      const proposal = proposeRequirementUpdate(caseData, request, requirements);
+      if (!proposal) continue;
+      const key = `propose_requirement_update:regulator:${proposal.newItem.itemId}`;
+      if (knownPlan(key)) {
+        log(now, "propose", "no action: requirements proposal already on the plan");
+        return;
+      }
+      addAction(
+        now,
+        caseData,
+        "propose_requirement_update",
+        "regulator",
+        key,
+        breach ? [breach.ruleId] : [],
+        proposal.evidenceRef ? [proposal.evidenceRef] : [],
+        proposal.newItem.label,
+        undefined,
+        proposal.newItem.itemId,
+      );
+      return;
+    }
+
+    log(now, "propose", "no action");
+  }
+
+  function findAction(actionId: string): ProposedAction {
+    const action = state.actions.find((item) => item.id === actionId);
+    if (!action) throw new Error(`unknown action ${actionId}`);
+    return action;
+  }
+
+  return {
+    step(world, caseId, now) {
+      state.lastNow = new Date(now.getTime());
+      const caseData = world.getCase(caseId);
+      const seen = state.seen.get(caseId) ?? new Set<string>();
+      const fresh = caseData.events.filter((event) => !seen.has(event.id));
+      for (const event of caseData.events) seen.add(event.id);
+      state.seen.set(caseId, seen);
+      log(
+        now,
+        "sense",
+        fresh.length === 0 ? "no new events" : `new events: ${fresh.map((event) => event.id).join(", ")}`,
+      );
+      const before = state.actions.length;
+      decide(caseData, now);
+      if (state.actions.length === before) {
+        const last = state.auditLog[state.auditLog.length - 1];
+        if (last?.step !== "propose") log(now, "propose", "no action");
+      }
+    },
+
+    approve(world, actionId, who) {
+      if (typeof who !== "string" || who.trim() === "") throw new Error("approver is required");
+      const action = findAction(actionId);
+      if (action.status !== "proposed") throw new Error(`action ${actionId} is ${action.status}`);
+      const message: Message = {
+        id: action.id,
+        caseId: action.caseId,
+        from: senderFor(action.toParty),
+        to: action.toParty,
+        channel: "simulated",
+        subject: action.draftSubject,
+        body: action.draftBody,
+        approvedBy: who.trim(),
+      };
+      world.send(message);
+      action.status = "sent";
+      log(requireNow(), "approve", `${who.trim()} approved ${actionId}`);
+      log(requireNow(), "sent", `${actionId} sent to ${action.toParty}`);
+    },
+
+    reject(actionId, who, reason) {
+      if (typeof who !== "string" || who.trim() === "") throw new Error("approver is required");
+      const action = findAction(actionId);
+      if (action.status !== "proposed") throw new Error(`action ${actionId} is ${action.status}`);
+      action.status = "rejected";
+      log(requireNow(), "reject", `${who.trim()} rejected ${actionId}: ${reason}`);
+    },
+
+    edit(actionId, newBody) {
+      const action = findAction(actionId);
+      if (action.status !== "proposed") throw new Error(`action ${actionId} is ${action.status}`);
+      const key = state.planKeyByAction.get(actionId);
+      if (!key) throw new Error(`action ${actionId} has no plan`);
+      const count = state.revisions.get(key) ?? 0;
+      if (count >= MAX_REVISIONS) {
+        log(requireNow(), "edit", `revision cap reached for ${actionId}`);
+        return;
+      }
+      state.revisions.set(key, count + 1);
+      action.draftBody = newBody;
+      action.status = "proposed";
+      log(requireNow(), "edit", `${actionId} revised (${count + 1})`);
+    },
+
+    actions() {
+      return clone(state.actions);
+    },
+
+    audit() {
+      return clone(state.auditLog);
+    },
+  };
+}

@@ -2,6 +2,22 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Agent loop
+
+Done:
+- One pass senses new events, runs checkCase and the readiness check, and proposes at most one action. Priority is missing documents, then submit, then a follow-up for an unanswered information request, then escalation when a clock is overdue, then a requirements proposal.
+- approve is the only path that calls World.send. reject and a failed approval leave the outbox empty. edit keeps the action proposed. A third edit of the same draft is refused.
+- Template drafts quote the case labels, the item, and the rule id. cannot_verify and overdue_unverified use "we cannot confirm whether the response window has passed because ...". The drafts do not say violated, breach, or non-compliant.
+- The hero test collects the referral and the card, asks the clinic to submit, waits for the scripted 09:40 submission and the later information request, asks the clinic for the radiologist summary, proposes a requirements-table change without editing the table, fast-forwards 7 hours, and stops with an escalation still proposed.
+- Each pass writes sense, findings, and propose audit rows. Approval, rejection, and edits are logged too. A second step with no new events does not add another action.
+
+Notes:
+- The requirements proposal is raised on the pass after the summary arrives, while the insurer clock is still inside six hours. The escalation is the next pass, after the 7-hour fast-forward. One action per pass, so they are not the same card.
+- After send, the stored status is sent. The audit row is the approval record.
+- Messages addressed to the clinic use from party "regulator"; other messages use "clinic". The agent is not itself a party, and Message.from has to be one. The script matches on recipient and body, not on sender.
+- A missing timestamp or contradictory events produce no action.
+- No model is called. TemplateDrafter is the default.
+
 ## 2026-12-08 — Simulator
 
 Done:
