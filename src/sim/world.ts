@@ -1,0 +1,135 @@
+import type { Case, Event } from "../domain/types";
+import { SimClock } from "./clock";
+import { clinicReply, insurerReply, patientReply } from "./parties";
+import type { Message, ScenarioScript, ScriptedEvent } from "./types";
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function toEvent(event: ScriptedEvent, caseId: string, at: string): Event {
+  return {
+    id: event.id,
+    caseId,
+    type: event.type,
+    actor: event.actor,
+    at,
+    source: event.source,
+    evidenceRef: event.evidenceRef,
+    provenance: "synthetic",
+    detail: event.detail ? { ...event.detail } : undefined,
+  };
+}
+
+export class World {
+  private readonly clock: SimClock;
+  private readonly origin: number;
+  private readonly script: ScenarioScript;
+  private readonly initial: Case;
+  private cases = new Map<string, Case>();
+  private queue: Event[] = [];
+  private released = new Set<string>();
+  private sent: Message[] = [];
+  private received: Message[] = [];
+
+  constructor(initial: Case, script: ScenarioScript, start: Date) {
+    if (initial.id !== script.caseId) {
+      throw new Error(`script ${script.caseId} does not match case ${initial.id}`);
+    }
+    this.script = script;
+    this.initial = clone(initial);
+    this.origin = start.getTime();
+    if (Number.isNaN(this.origin)) throw new Error("world start is not a valid time");
+    this.clock = new SimClock(start);
+    this.cases.set(initial.id, clone(initial));
+  }
+
+  now(): Date {
+    return this.clock.now();
+  }
+
+  getCase(caseId: string): Case {
+    const found = this.cases.get(caseId);
+    if (!found) throw new Error(`unknown case ${caseId}`);
+    return clone(found);
+  }
+
+  outbox(): Message[] {
+    return clone(this.sent);
+  }
+
+  inbox(): Message[] {
+    return clone(this.received);
+  }
+
+  send(message: Message): void {
+    if (message.channel !== "simulated") {
+      throw new Error("message rejected: channel must be simulated");
+    }
+    if (typeof message.approvedBy !== "string" || message.approvedBy.trim() === "") {
+      throw new Error("message rejected: approvedBy is required");
+    }
+    if (!this.cases.has(message.caseId)) {
+      throw new Error(`message rejected: unknown case ${message.caseId}`);
+    }
+    this.sent.push(clone(message));
+    const produced = [
+      ...patientReply(this.script, message, this.clock),
+      ...clinicReply(this.script, message, this.clock),
+      ...insurerReply(this.script, message, this.clock),
+    ];
+    this.queue.push(...produced);
+    this.release();
+  }
+
+  advance(hours: number): void {
+    this.clock.advance(hours);
+    this.release();
+  }
+
+  reset(): void {
+    this.clock.reset();
+    this.cases = new Map([[this.initial.id, clone(this.initial)]]);
+    this.queue = [];
+    this.released = new Set();
+    this.sent = [];
+    this.received = [];
+  }
+
+  private release(): void {
+    const now = this.clock.now().getTime();
+    const waiting: Event[] = [];
+    for (const event of this.queue) {
+      const due = event.at ? new Date(event.at).getTime() : Number.POSITIVE_INFINITY;
+      if (due <= now) this.append(event);
+      else waiting.push(event);
+    }
+    this.queue = waiting;
+    for (const step of this.script.scheduled) {
+      if (this.released.has(step.event.id)) continue;
+      const due = this.origin + step.delayMinutes * 60_000;
+      if (due > now) continue;
+      this.released.add(step.event.id);
+      this.append(toEvent(step.event, this.script.caseId, new Date(due).toISOString()));
+      if (step.inbox) {
+        this.received.push({
+          id: `inbox-${step.event.id}`,
+          caseId: this.script.caseId,
+          from: step.inbox.from,
+          to: step.inbox.to,
+          channel: "simulated",
+          subject: step.inbox.subject,
+          body: step.inbox.body,
+          approvedBy: null,
+        });
+      }
+    }
+  }
+
+  private append(event: Event): void {
+    const caseData = this.cases.get(event.caseId);
+    if (!caseData) return;
+    if (caseData.events.some((existing) => existing.id === event.id)) return;
+    caseData.events.push(event);
+  }
+}

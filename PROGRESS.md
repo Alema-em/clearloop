@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Simulator
+
+Done:
+- SimClock moves only through advance and reset. Callers pass `now` in; nothing reads the wall clock.
+- Patient, clinic, and insurer replies are functions of the message and the script. The hero script is data in src/sim/scripts/dx-1042.json.
+- World keeps the case, the clock, the outbox, and the inbox. send rejects a message with no approvedBy. advance releases events whose simulated time has arrived. reset restores the start state.
+- The hero script: the patient returns the card copy when asked, the clinic returns the referral when asked, pre-authorisation and insurer receipt land 40 minutes after the order, the insurer asks at 14:40 for the radiologist's clinical summary (not on the requirements list), the clinic returns that summary when asked, and the insurer then stays silent.
+
+Notes:
+- Party functions are (script, message, clock), with the script standing in for that party's behaviour. Scenarios differ by JSON file.
+- The scheduled submission is tied to the clock, not to whether the file is complete. The hero test asks for the missing documents before that 40-minute mark.
+- Inbox messages from the script have approvedBy null. They are incoming. Outgoing send still requires an approver.
+
 ## 2026-12-07 — Readiness
 
 Done:

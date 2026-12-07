@@ -1,0 +1,102 @@
+{
+  "caseId": "DX-1042",
+  "scheduled": [
+    {
+      "delayMinutes": 40,
+      "event": {
+        "id": "dx-preauth",
+        "type": "preauth_submitted",
+        "actor": "clinic",
+        "source": "sim-script",
+        "evidenceRef": "sim:DX-1042:preauth"
+      }
+    },
+    {
+      "delayMinutes": 40,
+      "event": {
+        "id": "dx-receipt",
+        "type": "insurer_received",
+        "actor": "insurer",
+        "source": "sim-script",
+        "evidenceRef": "sim:DX-1042:receipt"
+      }
+    },
+    {
+      "delayMinutes": 340,
+      "event": {
+        "id": "dx-info",
+        "type": "info_requested",
+        "actor": "insurer",
+        "source": "sim-script",
+        "evidenceRef": "sim:DX-1042:info",
+        "detail": {
+          "itemId": "radiologist_clinical_summary",
+          "label": "Attending radiologist's clinical summary",
+          "text": "Please send the attending radiologist's clinical summary."
+        }
+      },
+      "inbox": {
+        "from": "insurer",
+        "to": "clinic",
+        "subject": "Additional information",
+        "body": "Please send the attending radiologist's clinical summary."
+      }
+    }
+  ],
+  "replies": [
+    {
+      "to": "patient",
+      "bodyIncludes": "insurance card",
+      "delayMinutes": 0,
+      "events": [
+        {
+          "id": "dx-card",
+          "type": "document_provided",
+          "actor": "patient",
+          "source": "sim-script",
+          "evidenceRef": "sim:DX-1042:card",
+          "detail": {
+            "itemId": "insurance_card_copy",
+            "label": "Insurance card copy"
+          }
+        }
+      ]
+    },
+    {
+      "to": "clinic",
+      "bodyIncludes": "referral",
+      "delayMinutes": 0,
+      "events": [
+        {
+          "id": "dx-referral",
+          "type": "document_provided",
+          "actor": "clinic",
+          "source": "sim-script",
+          "evidenceRef": "sim:DX-1042:referral",
+          "detail": {
+            "itemId": "referral_letter",
+            "label": "Referral letter"
+          }
+        }
+      ]
+    },
+    {
+      "to": "clinic",
+      "bodyIncludes": "radiologist",
+      "delayMinutes": 0,
+      "events": [
+        {
+          "id": "dx-summary",
+          "type": "document_provided",
+          "actor": "clinic",
+          "source": "sim-script",
+          "evidenceRef": "sim:DX-1042:summary",
+          "detail": {
+            "itemId": "radiologist_clinical_summary",
+            "label": "Attending radiologist's clinical summary"
+          }
+        }
+      ]
+    }
+  ]
+}
