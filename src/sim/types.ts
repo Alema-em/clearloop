@@ -21,6 +21,8 @@ export type ScriptedEvent = {
   source: string;
   evidenceRef: string | null;
   detail?: EventDetail;
+  /** When true, the event is released with no timestamp. */
+  omitTime?: boolean;
 };
 
 export type ScheduledStep = {

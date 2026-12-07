@@ -27,7 +27,8 @@ function orderTime(caseData: Case): string {
 function neutral(finding: Finding | undefined): string {
   if (!finding) return "";
   if (finding.outcome === "cannot_verify" || finding.outcome === "overdue_unverified") {
-    return ` We cannot confirm whether the response window has passed because ${finding.reason}. Rule ${finding.ruleId}.`;
+    const reason = finding.reason.replace(/\.$/, "");
+    return ` We cannot confirm whether the response window has passed because ${reason}. Rule ${finding.ruleId}.`;
   }
   if (finding.outcome === "late_verified") {
     return ` Rule ${finding.ruleId} is past a verified limit. ${finding.reason}.`;
@@ -54,9 +55,14 @@ export class TemplateDrafter implements Drafter {
     let body = "";
     if (action.kind === "request_item" || action.kind === "follow_up") {
       if (!context.itemLabel) throw new Error("draft needs an item label");
-      subject = `Request for ${context.itemLabel} (${caseData.id})`;
-      const quoted = context.evidenceQuote ? ` The insurer wrote: "${context.evidenceQuote}".` : "";
-      body = `${lead} Please send the ${context.itemLabel}. Order recorded at ${orderTime(caseData)}.${quoted}${neutral(context.finding)}`;
+      if (context.finding?.reason.includes("missing timestamp")) {
+        subject = `Receipt record needed (${caseData.id})`;
+        body = `${lead} We cannot judge this clock because ${context.finding.reason}. Please send the receipt record.`;
+      } else {
+        subject = `Request for ${context.itemLabel} (${caseData.id})`;
+        const quoted = context.evidenceQuote ? ` The insurer wrote: "${context.evidenceQuote}".` : "";
+        body = `${lead} Please send the ${context.itemLabel}. Order recorded at ${orderTime(caseData)}.${quoted}${neutral(context.finding)}`;
+      }
     } else if (action.kind === "submit_preauth") {
       subject = `Submit pre-authorisation (${caseData.id})`;
       body = `${lead} The file is complete. Please submit the pre-authorisation. Order recorded at ${orderTime(caseData)}.`;

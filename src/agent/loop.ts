@@ -171,8 +171,26 @@ export function createLoop(
       log(now, "propose", "no action: events are contradictory");
       return;
     }
-    if (caseData.events.some((event) => parseTime(event.at) === null)) {
-      log(now, "propose", "no action: a timestamp is missing");
+    const missingTime = caseData.events.find((event) => parseTime(event.at) === null);
+    if (missingTime) {
+      const finding = findings.find((item) => item.reason.includes("missing timestamp"));
+      const key = "follow_up:clinic:missing_timestamp";
+      if (knownPlan(key)) {
+        log(now, "propose", "no action: missing-timestamp request already on the plan");
+        return;
+      }
+      addAction(
+        now,
+        caseData,
+        "follow_up",
+        "clinic",
+        key,
+        finding ? [finding.ruleId] : [],
+        missingTime.evidenceRef ? [missingTime.evidenceRef] : [],
+        "receipt record",
+        finding,
+        "receipt_record",
+      );
       return;
     }
 

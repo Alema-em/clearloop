@@ -49,6 +49,7 @@ function readEvent(value: unknown, path: string): ScriptedEvent {
     source: value.source,
     evidenceRef: value.evidenceRef,
   };
+  if (value.omitTime === true) event.omitTime = true;
   if (value.detail !== undefined) {
     if (!isRecord(value.detail)) fail(`${path}.detail must be an object`);
     event.detail = {

@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Scenarios
+
+Done:
+- Three scenarios: hero (DX-1042), provider-late (submission at 3 hours, overdue_unverified, owner clinic), and missing-timestamp (insurer receipt has no time, cannot_verify).
+- src/scenario.test.ts plays each one through the loop with scripted approvals and checks findings, owners, actions, and audit rows.
+- `npm run demo` prints the hero transcript from the order to the escalation proposal, which stays unsent.
+- A missing timestamp now produces a follow-up that says the clock cannot be judged and asks the clinic for the receipt record. It does not accuse anyone.
+
+Notes:
+- provider-late is overdue_unverified because the submission rule is still unverified. late_verified is not produced.
+- The requirements proposal is still the pass before the 7-hour jump. The transcript ends on the escalation.
+
 ## 2026-12-08 — Message reader
 
 Done:

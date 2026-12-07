@@ -13,7 +13,7 @@ function toEvent(event: ScriptedEvent, caseId: string, at: string): Event {
     caseId,
     type: event.type,
     actor: event.actor,
-    at,
+    at: event.omitTime ? null : at,
     source: event.source,
     evidenceRef: event.evidenceRef,
     provenance: "synthetic",
