@@ -23,19 +23,19 @@ function proposed(loop: Loop): ProposedAction[] {
 
 function releaseInfo(world: World): void {
   let guard = 0;
-  while (!world.getCase(CASE_ID).events.some((event) => event.id === "dx-info")) {
+  while (!world.inbox().some((message) => message.body.includes("clinical summary"))) {
     world.advance(0.5);
     guard += 1;
     if (guard > 24) throw new Error("insurer information request did not arrive");
   }
 }
 
-test("running step twice with no new events does not duplicate the action", () => {
+test("running step twice with no new events does not duplicate the action", async () => {
   const world = heroWorld();
   const loop = createLoop();
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   const first = loop.actions();
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   assert.equal(loop.actions().length, 1);
   assert.equal(loop.actions()[0]?.id, first[0]?.id);
   assert.equal(world.outbox().length, 0);
@@ -44,10 +44,10 @@ test("running step twice with no new events does not duplicate the action", () =
   assert.match(senses[1]?.detail ?? "", /no new events/);
 });
 
-test("reject leaves the message unsent and records who rejected it", () => {
+test("reject leaves the message unsent and records who rejected it", async () => {
   const world = heroWorld();
   const loop = createLoop();
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   const action = proposed(loop)[0];
   assert.ok(action);
   loop.reject(action.id, "Amina Reviewer", "ask later");
@@ -56,10 +56,10 @@ test("reject leaves the message unsent and records who rejected it", () => {
   assert.ok(loop.audit().some((entry) => entry.step === "reject" && entry.detail.includes("Amina Reviewer")));
 });
 
-test("edit keeps the action proposed and the approved send uses the new body", () => {
+test("edit keeps the action proposed and the approved send uses the new body", async () => {
   const world = heroWorld();
   const loop = createLoop();
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   const action = proposed(loop)[0];
   assert.ok(action);
   const edited = "Please send the Referral letter. Edited for the clinic file.";
@@ -75,10 +75,10 @@ test("edit keeps the action proposed and the approved send uses the new body", (
   assert.equal(loop.actions()[0]?.status, "sent");
 });
 
-test("a third revision of the same draft is refused", () => {
+test("a third revision of the same draft is refused", async () => {
   const world = heroWorld();
   const loop = createLoop();
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   const action = proposed(loop)[0];
   assert.ok(action);
   loop.edit(action.id, "Please send the Referral letter. Revision 1.");
@@ -89,12 +89,12 @@ test("a third revision of the same draft is refused", () => {
   assert.ok(loop.audit().some((entry) => entry.step === "edit" && entry.detail.includes("revision cap")));
 });
 
-test("the hero case ends with an escalation waiting for approval", () => {
+test("the hero case ends with an escalation waiting for approval", async () => {
   const world = heroWorld();
   const loop = createLoop();
   const requirementsBefore = JSON.stringify(loadRequirements());
 
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   const referral = proposed(loop)[0];
   assert.ok(referral);
   assert.equal(referral.kind, "request_item");
@@ -105,7 +105,7 @@ test("the hero case ends with an escalation waiting for approval", () => {
   assert.equal(world.outbox().length, 1);
   assert.ok(world.getCase(CASE_ID).events.some((event) => event.detail?.itemId === "referral_letter"));
 
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   const card = proposed(loop)[0];
   assert.ok(card);
   assert.equal(card.kind, "request_item");
@@ -114,7 +114,7 @@ test("the hero case ends with an escalation waiting for approval", () => {
   loop.approve(world, card.id, "Amina Reviewer");
   assert.ok(world.getCase(CASE_ID).events.some((event) => event.detail?.itemId === "insurance_card_copy"));
 
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   const submit = proposed(loop)[0];
   assert.ok(submit);
   assert.equal(submit.kind, "submit_preauth");
@@ -128,11 +128,18 @@ test("the hero case ends with an escalation waiting for approval", () => {
   assert.equal(submitted.events.some((event) => event.type === "preauth_submitted"), true);
   assert.equal(submitted.events.some((event) => event.type === "insurer_received"), true);
   assert.equal(submitted.events.some((event) => event.type === "info_requested"), false);
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   assert.equal(proposed(loop).length, 0);
 
   releaseInfo(world);
-  loop.step(world, CASE_ID, world.now());
+  assert.equal(world.getCase(CASE_ID).events.some((event) => event.type === "info_requested"), false);
+  await loop.step(world, CASE_ID, world.now());
+  const readEvent = world.getCase(CASE_ID).events.find((event) => event.type === "info_requested");
+  assert.ok(readEvent);
+  assert.equal(readEvent.source, "message-reader");
+  assert.match(readEvent.detail?.label ?? "", /clinical summary/);
+  const insurerText = world.inbox().find((message) => message.body.includes("clinical summary"))?.body ?? "";
+  assert.equal(readEvent.evidenceRef !== null && insurerText.includes(readEvent.evidenceRef), true);
   const followUp = proposed(loop)[0];
   assert.ok(followUp);
   assert.equal(followUp.kind, "follow_up");
@@ -145,10 +152,10 @@ test("the hero case ends with an escalation waiting for approval", () => {
   loop.approve(world, followUp.id, "Amina Reviewer");
   assert.equal(world.outbox().length, sentBeforeReport + 1);
   assert.ok(
-    world.getCase(CASE_ID).events.some((event) => event.detail?.itemId === "radiologist_clinical_summary"),
+    world.getCase(CASE_ID).events.some((event) => event.detail?.itemId === "clinical_summary"),
   );
 
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   const proposal = proposed(loop).find((action) => action.kind === "propose_requirement_update");
   assert.ok(proposal);
   assert.equal(proposal.status, "proposed");
@@ -156,7 +163,7 @@ test("the hero case ends with an escalation waiting for approval", () => {
   assert.equal(proposed(loop).some((action) => action.kind === "escalate"), false);
 
   world.advance(7);
-  loop.step(world, CASE_ID, world.now());
+  await loop.step(world, CASE_ID, world.now());
   const escalation = proposed(loop).find((action) => action.kind === "escalate");
   assert.ok(escalation);
   assert.equal(escalation.status, "proposed");

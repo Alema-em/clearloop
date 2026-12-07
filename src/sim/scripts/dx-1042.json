@@ -23,6 +23,7 @@
     },
     {
       "delayMinutes": 340,
+      "release": "inbox",
       "event": {
         "id": "dx-info",
         "type": "info_requested",
@@ -92,7 +93,7 @@
           "source": "sim-script",
           "evidenceRef": "sim:DX-1042:summary",
           "detail": {
-            "itemId": "radiologist_clinical_summary",
+            "itemId": "clinical_summary",
             "label": "Attending radiologist's clinical summary"
           }
         }

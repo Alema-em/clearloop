@@ -25,6 +25,8 @@ export type ScriptedEvent = {
 
 export type ScheduledStep = {
   delayMinutes: number;
+  /** "inbox" keeps the free text for the reader and does not write the event itself. */
+  release?: "event" | "inbox" | "both";
   event: ScriptedEvent;
   inbox?: {
     from: Party;

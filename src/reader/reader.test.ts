@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { LlmReader } from "./llm";
+import { HERO_INSURER_MESSAGE, MockReader, READER_EXAMPLES } from "./mock";
+import { validateReaderOutput } from "./validate";
+
+test("the hero insurer message asks for a clinical summary and quotes the text", async () => {
+  const result = await new MockReader().read(HERO_INSURER_MESSAGE);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.event.type, "info_requested");
+  assert.equal(result.event.requestedItemLabel, "clinical summary");
+  assert.equal(HERO_INSURER_MESSAGE.includes(result.event.evidenceQuote), true);
+  assert.match(result.event.evidenceQuote, /clinical summary/);
+});
+
+test("the mock reader covers the hero message and ten more examples", async () => {
+  assert.equal(READER_EXAMPLES.length, 11);
+  const reader = new MockReader();
+  for (const example of READER_EXAMPLES) {
+    const result = await reader.read(example.message);
+    assert.equal(result.ok, true, example.message);
+    if (!result.ok) continue;
+    assert.equal(result.event.type, example.type, example.message);
+    if (example.label) assert.equal(result.event.requestedItemLabel, example.label);
+    assert.equal(example.message.includes(result.event.evidenceQuote), true);
+  }
+});
+
+test("a quote that is not in the message is rejected", () => {
+  const result = validateReaderOutput(
+    {
+      ok: true,
+      confidence: 0.9,
+      event: {
+        type: "info_requested",
+        actor: "insurer",
+        requestedItemLabel: "clinical summary",
+        evidenceQuote: "a sentence the insurer did not write",
+      },
+    },
+    HERO_INSURER_MESSAGE,
+  );
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.match(result.reason, /not in the message/);
+});
+
+test("a model output that sets a deadline is rejected", () => {
+  const result = validateReaderOutput(
+    {
+      ok: true,
+      confidence: 0.9,
+      event: {
+        type: "info_requested",
+        actor: "insurer",
+        evidenceQuote: "clinical summary",
+        deadline: "2026-04-06T15:40:00.000Z",
+      },
+    },
+    HERO_INSURER_MESSAGE,
+  );
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.match(result.reason, /deadline/);
+});
+
+test("the LLM adapter falls back to the mock when the call throws", async () => {
+  let called = 0;
+  const reader = new LlmReader({
+    env: { LLM_API_KEY: "synthetic-test-key", LLM_ENDPOINT: "https://llm.example.test/read" },
+    fetchImpl: async () => {
+      called += 1;
+      throw new Error("network down");
+    },
+  });
+  const result = await reader.read(HERO_INSURER_MESSAGE);
+  assert.equal(called, 1);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.event.type, "info_requested");
+  assert.equal(result.event.requestedItemLabel, "clinical summary");
+});
+
+test("the LLM adapter does not call the network when no key is set", async () => {
+  let called = 0;
+  const reader = new LlmReader({
+    env: {},
+    fetchImpl: async () => {
+      called += 1;
+      throw new Error("should not be called");
+    },
+  });
+  const result = await reader.read(HERO_INSURER_MESSAGE);
+  assert.equal(called, 0);
+  assert.equal(result.ok, true);
+});

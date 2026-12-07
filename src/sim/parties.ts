@@ -81,6 +81,9 @@ export function parseScript(input: unknown): ScenarioScript {
       delayMinutes: entry.delayMinutes,
       event: readEvent(entry.event, `scheduled[${index}].event`),
     };
+    if (entry.release === "event" || entry.release === "inbox" || entry.release === "both") {
+      step.release = entry.release;
+    }
     if (entry.inbox !== undefined) {
       if (!isRecord(entry.inbox)) fail(`scheduled[${index}].inbox must be an object`);
       step.inbox = {

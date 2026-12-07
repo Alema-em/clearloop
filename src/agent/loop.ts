@@ -8,6 +8,8 @@ import {
   readinessCheck,
 } from "../domain/readiness";
 import type { Case, Event, Finding, Party } from "../domain/types";
+import { MockReader } from "../reader/mock";
+import type { MessageReader } from "../reader/types";
 import { senderLabel } from "../sim/sender";
 import type { Message } from "../sim/types";
 import type { World } from "../sim/world";
@@ -24,10 +26,11 @@ type LoopState = {
   revisions: Map<string, number>;
   sequence: number;
   lastNow: Date | null;
+  readMessages: Set<string>;
 };
 
 export type Loop = {
-  step(world: World, caseId: string, now: Date): void;
+  step(world: World, caseId: string, now: Date): Promise<void>;
   approve(world: World, actionId: string, who: string): void;
   reject(actionId: string, who: string, reason: string): void;
   edit(actionId: string, newBody: string): void;
@@ -88,7 +91,10 @@ function partyOrNull(value: string): Party | null {
   return null;
 }
 
-export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
+export function createLoop(
+  drafter: Drafter = new TemplateDrafter(),
+  reader: MessageReader = new MockReader(),
+): Loop {
   const state: LoopState = {
     actions: [],
     auditLog: [],
@@ -97,6 +103,7 @@ export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
     revisions: new Map(),
     sequence: 0,
     lastNow: null,
+    readMessages: new Set(),
   };
 
   function log(at: Date, step: string, detail: string): void {
@@ -123,6 +130,7 @@ export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
     itemLabel: string | undefined,
     finding: Finding | undefined,
     proposedItemId: string | undefined,
+    evidenceQuote?: string,
   ): void {
     if (knownPlan(planKey)) return;
     const revisions = state.revisions.get(planKey) ?? 0;
@@ -134,7 +142,7 @@ export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
     const id = `${caseData.id}-action-${state.sequence}`;
     const drafted = drafter.draft(
       { kind, caseId: caseData.id, toParty },
-      { caseData, itemLabel, finding, proposedItemId },
+      { caseData, itemLabel, finding, proposedItemId, evidenceQuote },
     );
     const action: ProposedAction = {
       id,
@@ -239,6 +247,7 @@ export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
         openInfo.detail?.label ?? itemId,
         insurerFinding,
         itemId,
+        openInfo.evidenceRef ?? undefined,
       );
       return;
     }
@@ -294,6 +303,46 @@ export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
     log(now, "propose", "no action");
   }
 
+  function itemIdFor(label: string): string {
+    return label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  }
+
+  async function readInsurerMessages(world: World, caseId: string, now: Date): Promise<string[]> {
+    const notes: string[] = [];
+    for (const message of world.inbox()) {
+      if (message.caseId !== caseId || message.from !== "insurer") continue;
+      if (state.readMessages.has(message.id)) continue;
+      state.readMessages.add(message.id);
+      const result = await reader.read(message.body);
+      if (!result.ok) {
+        notes.push(`${message.id} unreadable: ${result.reason}`);
+        continue;
+      }
+      if (result.event.type === "other") {
+        notes.push(`${message.id} read as other`);
+        continue;
+      }
+      const label = result.event.requestedItemLabel;
+      world.record({
+        id: `read-${message.id}`,
+        caseId,
+        type: result.event.type,
+        actor: "insurer",
+        at: now.toISOString(),
+        source: "message-reader",
+        evidenceRef: result.event.evidenceQuote,
+        provenance: "synthetic",
+        detail: {
+          label,
+          itemId: label ? itemIdFor(label) : undefined,
+          text: message.body,
+        },
+      });
+      notes.push(`${message.id} read as ${result.event.type}`);
+    }
+    return notes;
+  }
+
   function findAction(actionId: string): ProposedAction {
     const action = state.actions.find((item) => item.id === actionId);
     if (!action) throw new Error(`unknown action ${actionId}`);
@@ -301,18 +350,16 @@ export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
   }
 
   return {
-    step(world, caseId, now) {
+    async step(world, caseId, now) {
       state.lastNow = new Date(now.getTime());
+      const readNotes = await readInsurerMessages(world, caseId, now);
       const caseData = world.getCase(caseId);
       const seen = state.seen.get(caseId) ?? new Set<string>();
       const fresh = caseData.events.filter((event) => !seen.has(event.id));
       for (const event of caseData.events) seen.add(event.id);
       state.seen.set(caseId, seen);
-      log(
-        now,
-        "sense",
-        fresh.length === 0 ? "no new events" : `new events: ${fresh.map((event) => event.id).join(", ")}`,
-      );
+      const sensed = fresh.length === 0 ? "no new events" : `new events: ${fresh.map((event) => event.id).join(", ")}`;
+      log(now, "sense", readNotes.length === 0 ? sensed : `${sensed}; ${readNotes.join("; ")}`);
       const before = state.actions.length;
       decide(caseData, now);
       if (state.actions.length === before) {

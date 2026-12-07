@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Message reader
+
+Done:
+- MessageReader returns a structured event or a failure. Allowed types are info_requested, decision_approved, decision_denied, and other. The validator rejects a quote that is not in the message, an unknown type, and any time, deadline, or status field.
+- MockReader is the default. It reads the hero sentence as an information request for "clinical summary", plus ten more examples. The evidence quote is an exact substring.
+- LlmReader calls a plain fetch only when LLM_API_KEY and LLM_ENDPOINT are both set. It validates the output and falls back to the mock on any failure. No key or endpoint is hard-coded. The file says real health data must not go to an overseas model.
+- The hero script now delivers the insurer sentence as inbox text. The loop's sense step reads it and records the event, with the quote stored as evidenceRef. The hero test follows that path through to the escalation.
+
+Notes:
+- The loop stamps the read event with the simulated now. The reader itself still has no clock.
+- The clinic script answers a body that mentions "radiologist". The follow-up quotes the insurer's words, which contain that phrase, and the document id is clinical_summary so it closes the request the reader created.
+
 ## 2026-12-08 — Agent sender
 
 Done:

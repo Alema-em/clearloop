@@ -91,6 +91,12 @@ export class World {
     this.release();
   }
 
+  record(event: Event): void {
+    if (event.provenance !== "synthetic") throw new Error("recorded events must be synthetic");
+    if (!this.cases.has(event.caseId)) throw new Error(`unknown case ${event.caseId}`);
+    this.append(clone(event));
+  }
+
   reset(): void {
     this.clock.reset();
     this.cases = new Map([[this.initial.id, clone(this.initial)]]);
@@ -114,8 +120,11 @@ export class World {
       const due = this.origin + step.delayMinutes * 60_000;
       if (due > now) continue;
       this.released.add(step.event.id);
-      this.append(toEvent(step.event, this.script.caseId, new Date(due).toISOString()));
-      if (step.inbox) {
+      const mode = step.release ?? "both";
+      if (mode !== "inbox") {
+        this.append(toEvent(step.event, this.script.caseId, new Date(due).toISOString()));
+      }
+      if (mode !== "event" && step.inbox) {
         this.received.push({
           id: `inbox-${step.event.id}`,
           caseId: this.script.caseId,
