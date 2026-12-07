@@ -1,9 +1,12 @@
 import type { EventDetail, EventType, Party } from "../domain/types";
 
+/** "agent" is the Clearloop sender. It is not a party and never an event actor. */
+export type Sender = Party | "agent";
+
 export type Message = {
   id: string;
   caseId: string;
-  from: Party;
+  from: Sender;
   to: Party;
   channel: "simulated";
   subject: string;

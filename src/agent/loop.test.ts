@@ -71,6 +71,7 @@ test("edit keeps the action proposed and the approved send uses the new body", (
   assert.equal(world.outbox().length, 1);
   assert.equal(world.outbox()[0]?.body, edited);
   assert.equal(world.outbox()[0]?.approvedBy, "Amina Reviewer");
+  assert.equal(world.outbox()[0]?.from, "agent");
   assert.equal(loop.actions()[0]?.status, "sent");
 });
 

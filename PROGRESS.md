@@ -2,6 +2,13 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Agent sender
+
+Done:
+- Message.from accepts the parties or "agent". "agent" is not a Party and is never written as an event actor.
+- Every message the loop sends uses from "agent". senderLabel renders that as "Clearloop agent".
+- Scripted replies still match on recipient and body only. A message from the agent still collects the referral letter.
+
 ## 2026-12-08 — Agent loop
 
 Done:
@@ -14,7 +21,7 @@ Done:
 Notes:
 - The requirements proposal is raised on the pass after the summary arrives, while the insurer clock is still inside six hours. The escalation is the next pass, after the 7-hour fast-forward. One action per pass, so they are not the same card.
 - After send, the stored status is sent. The audit row is the approval record.
-- Messages addressed to the clinic use from party "regulator"; other messages use "clinic". The agent is not itself a party, and Message.from has to be one. The script matches on recipient and body, not on sender.
+- Outgoing messages use the sender "agent", shown as "Clearloop agent". See the note above.
 - A missing timestamp or contradictory events produce no action.
 - No model is called. TemplateDrafter is the default.
 

@@ -69,6 +69,10 @@ export class World {
     if (typeof message.approvedBy !== "string" || message.approvedBy.trim() === "") {
       throw new Error("message rejected: approvedBy is required");
     }
+    const allowedFrom = new Set(["patient", "clinic", "insurer", "regulator", "agent"]);
+    if (!allowedFrom.has(message.from)) {
+      throw new Error("message rejected: sender is not allowed");
+    }
     if (!this.cases.has(message.caseId)) {
       throw new Error(`message rejected: unknown case ${message.caseId}`);
     }

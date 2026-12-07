@@ -19,7 +19,7 @@ function approved(partial: Pick<Message, "id" | "to" | "body">): Message {
   return {
     id: partial.id,
     caseId: "DX-1042",
-    from: "regulator",
+    from: "agent",
     to: partial.to,
     channel: "simulated",
     subject: "Request",

@@ -8,6 +8,7 @@ import {
   readinessCheck,
 } from "../domain/readiness";
 import type { Case, Event, Finding, Party } from "../domain/types";
+import { senderLabel } from "../sim/sender";
 import type { Message } from "../sim/types";
 import type { World } from "../sim/world";
 import { TemplateDrafter, type Drafter } from "./drafts";
@@ -85,10 +86,6 @@ function partyOrNull(value: string): Party | null {
     return value;
   }
   return null;
-}
-
-function senderFor(to: Party): Party {
-  return to === "clinic" ? "regulator" : "clinic";
 }
 
 export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
@@ -331,7 +328,7 @@ export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
       const message: Message = {
         id: action.id,
         caseId: action.caseId,
-        from: senderFor(action.toParty),
+        from: "agent",
         to: action.toParty,
         channel: "simulated",
         subject: action.draftSubject,
@@ -341,7 +338,7 @@ export function createLoop(drafter: Drafter = new TemplateDrafter()): Loop {
       world.send(message);
       action.status = "sent";
       log(requireNow(), "approve", `${who.trim()} approved ${actionId}`);
-      log(requireNow(), "sent", `${actionId} sent to ${action.toParty}`);
+      log(requireNow(), "sent", `${senderLabel("agent")} sent ${actionId} to ${action.toParty}`);
     },
 
     reject(actionId, who, reason) {
