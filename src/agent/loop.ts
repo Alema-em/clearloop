@@ -14,7 +14,7 @@ import { senderLabel } from "../sim/sender";
 import type { Message } from "../sim/types";
 import type { World } from "../sim/world";
 import { TemplateDrafter, type Drafter } from "./drafts";
-import type { ActionKind, AuditEntry, ProposedAction } from "./types";
+import { HUMAN_REVIEW_QUEUE, type ActionKind, type AuditEntry, type ProposedAction, type ReviewQueue } from "./types";
 
 const MAX_REVISIONS = 2;
 
@@ -123,7 +123,8 @@ export function createLoop(
     now: Date,
     caseData: Case,
     kind: ActionKind,
-    toParty: Party,
+    toParty: Party | null,
+    queue: ReviewQueue | null,
     planKey: string,
     reasonFindingIds: string[],
     evidence: string[],
@@ -144,11 +145,13 @@ export function createLoop(
       { kind, caseId: caseData.id, toParty },
       { caseData, itemLabel, finding, proposedItemId, evidenceQuote },
     );
+    const addressedTo = queue === HUMAN_REVIEW_QUEUE ? "human review" : toParty;
     const action: ProposedAction = {
       id,
       caseId: caseData.id,
       kind,
       toParty,
+      queue,
       draftSubject: drafted.subject,
       draftBody: drafted.body,
       reasonFindingIds,
@@ -157,7 +160,7 @@ export function createLoop(
     };
     state.actions.push(action);
     state.planKeyByAction.set(id, planKey);
-    log(now, "propose", `${id} ${kind} to ${toParty}`);
+    log(now, "propose", `${id} ${kind} to ${addressedTo}`);
   }
 
   function decide(caseData: Case, now: Date): void {
@@ -179,11 +182,12 @@ export function createLoop(
         log(now, "propose", "no action: missing-timestamp request already on the plan");
         return;
       }
-      addAction(
+        addAction(
         now,
         caseData,
         "follow_up",
         "clinic",
+        null,
         key,
         finding ? [finding.ruleId] : [],
         missingTime.evidenceRef ? [missingTime.evidenceRef] : [],
@@ -211,6 +215,7 @@ export function createLoop(
           caseData,
           "request_item",
           missing.heldBy,
+          null,
           key,
           ["preauth_submission"],
           caseData.events.flatMap((event) => (event.evidenceRef ? [event.evidenceRef] : [])),
@@ -231,6 +236,7 @@ export function createLoop(
           caseData,
           "submit_preauth",
           "clinic",
+          null,
           key,
           ["preauth_submission"],
           caseData.events.flatMap((event) => (event.evidenceRef ? [event.evidenceRef] : [])),
@@ -259,6 +265,7 @@ export function createLoop(
         caseData,
         "follow_up",
         toParty,
+        null,
         key,
         insurerFinding ? [insurerFinding.ruleId] : [],
         openInfo.evidenceRef ? [openInfo.evidenceRef] : [],
@@ -285,6 +292,7 @@ export function createLoop(
         caseData,
         "escalate",
         toParty,
+        null,
         key,
         [breach.ruleId],
         breach.evidenceRefs,
@@ -298,7 +306,7 @@ export function createLoop(
     for (const request of caseData.events.filter((event) => event.type === "info_requested")) {
       const proposal = proposeRequirementUpdate(caseData, request, requirements);
       if (!proposal) continue;
-      const key = `propose_requirement_update:regulator:${proposal.newItem.itemId}`;
+      const key = `propose_requirement_update:${HUMAN_REVIEW_QUEUE}:${proposal.newItem.itemId}`;
       if (knownPlan(key)) {
         log(now, "propose", "no action: requirements proposal already on the plan");
         return;
@@ -307,7 +315,8 @@ export function createLoop(
         now,
         caseData,
         "propose_requirement_update",
-        "regulator",
+        null,
+        HUMAN_REVIEW_QUEUE,
         key,
         breach ? [breach.ruleId] : [],
         proposal.evidenceRef ? [proposal.evidenceRef] : [],
@@ -390,6 +399,12 @@ export function createLoop(
       if (typeof who !== "string" || who.trim() === "") throw new Error("approver is required");
       const action = findAction(actionId);
       if (action.status !== "proposed") throw new Error(`action ${actionId} is ${action.status}`);
+      if (action.queue === HUMAN_REVIEW_QUEUE) {
+        action.status = "accepted";
+        log(requireNow(), "approve", `${who.trim()} accepted for review: ${actionId}`);
+        return;
+      }
+      if (action.toParty === null) throw new Error(`action ${actionId} has no recipient`);
       const message: Message = {
         id: action.id,
         caseId: action.caseId,

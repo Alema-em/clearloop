@@ -159,8 +159,19 @@ test("the hero case ends with an escalation waiting for approval", async () => {
   const proposal = proposed(loop).find((action) => action.kind === "propose_requirement_update");
   assert.ok(proposal);
   assert.equal(proposal.status, "proposed");
+  assert.equal(proposal.toParty, null);
+  assert.equal(proposal.queue, "human_review");
   assert.match(proposal.draftBody, /was not changed/);
   assert.equal(proposed(loop).some((action) => action.kind === "escalate"), false);
+  const outboxBeforeProposal = world.outbox().length;
+  loop.approve(world, proposal.id, "Amina Reviewer");
+  const accepted = loop.actions().find((action) => action.id === proposal.id);
+  assert.equal(accepted?.status, "accepted");
+  assert.equal(world.outbox().length, outboxBeforeProposal);
+  assert.equal(world.outbox().some((message) => message.to === "regulator"), false);
+  assert.ok(loop.audit().some((entry) => entry.step === "approve" && entry.detail.includes("accepted for review")));
+  assert.equal(loop.audit().some((entry) => entry.step === "sent" && entry.detail.includes(proposal.id)), false);
+  assert.equal(JSON.stringify(loadRequirements()), requirementsBefore);
 
   world.advance(7);
   await loop.step(world, CASE_ID, world.now());

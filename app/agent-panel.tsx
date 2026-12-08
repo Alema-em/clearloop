@@ -75,12 +75,14 @@ export function AgentPanel(props: AgentPanelProps) {
       {settled.map((action) => (
         <article key={action.id} className="action settled">
           <p className="event-title">
-            {partyLabel(action.toParty)} · {action.subject}
+            {action.queue === "human_review" ? "Human review" : partyLabel(action.toParty)} · {action.subject}
           </p>
           {action.status === "sent" ? (
             <p>
               Sent (simulated){action.sentAt ? ` · ${formatWhen(action.sentAt)}` : ""}
             </p>
+          ) : action.status === "accepted" ? (
+            <p>Accepted for review</p>
           ) : (
             <p>Rejected</p>
           )}
@@ -145,7 +147,14 @@ function ActionCard({
         <p className="tag">Proposal for human review. The agent cannot change the rules.</p>
       ) : null}
       <h3 id={`action-${action.id}`}>Proposed action</h3>
-      {role === "insurer" ? (
+      {action.queue === "human_review" ? (
+        <>
+          <p>Human review queue</p>
+          <p className="event-title">{action.subject}</p>
+          <label htmlFor={`draft-${action.id}`}>Draft body</label>
+          <textarea id={`draft-${action.id}`} value={draft} onChange={(event) => setDraft(event.target.value)} />
+        </>
+      ) : role === "insurer" ? (
         <dl className="fields">
           <div>
             <dt>Recipient</dt>
@@ -166,9 +175,7 @@ function ActionCard({
         </dl>
       ) : (
         <>
-          <p>
-            For the {partyLabel(action.toParty).toLowerCase()}
-          </p>
+          <p>For the {partyLabel(action.toParty).toLowerCase()}</p>
           <p className="event-title">{action.subject}</p>
           <label htmlFor={`draft-${action.id}`}>Draft body</label>
           <textarea id={`draft-${action.id}`} value={draft} onChange={(event) => setDraft(event.target.value)} />

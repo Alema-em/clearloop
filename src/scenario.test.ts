@@ -18,6 +18,7 @@ test("the hero scenario reaches an escalation that is still waiting", async () =
   assert.ok(follow.events.includes("info_requested"));
   const proposal = rows.find((row) => row.action?.kind === "propose_requirement_update");
   assert.ok(proposal);
+  assert.equal(proposal.action?.to, "human review");
   assert.match(proposal.action?.body ?? "", /was not changed/);
   const last = rows[rows.length - 1];
   assert.equal(last?.action?.kind, "escalate");

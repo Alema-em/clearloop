@@ -191,7 +191,7 @@ async function capture(
     action: stored
       ? {
           kind: stored.kind,
-          to: stored.toParty,
+          to: stored.queue === "human_review" ? "human review" : (stored.toParty ?? "unknown"),
           subject: stored.draftSubject,
           body: stored.draftBody,
           status: stored.status,

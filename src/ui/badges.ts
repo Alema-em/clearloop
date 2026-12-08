@@ -35,11 +35,12 @@ export function leadOutcome(outcomes: FindingOutcome[]): FindingOutcome | null {
   return null;
 }
 
-export function partyLabel(party: string): string {
+export function partyLabel(party: string | null): string {
   if (party === "patient") return "Patient";
   if (party === "clinic") return "Clinic";
   if (party === "insurer") return "Insurer";
   if (party === "regulator") return "Regulator";
   if (party === "agent") return "Clearloop agent";
+  if (party === "human_review") return "Human review";
   return "Unknown";
 }

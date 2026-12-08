@@ -36,7 +36,8 @@ export type ViewItem = {
 export type ViewAction = {
   id: string;
   kind: string;
-  toParty: string;
+  toParty: string | null;
+  queue: string | null;
   subject: string;
   body: string;
   status: string;
@@ -150,6 +151,7 @@ export function readState(): CaseView {
       id: action.id,
       kind: action.kind,
       toParty: action.toParty,
+      queue: action.queue,
       subject: action.draftSubject,
       body: action.draftBody,
       status: action.status,

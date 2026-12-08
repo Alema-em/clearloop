@@ -2,6 +2,11 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Requirement proposals stay on the human review queue
+
+Done:
+- A propose_requirement_update action is addressed to the human review queue. That queue is not a party. Approving it writes "accepted for review" on the audit log and does not call World.send. The card still says the agent cannot change the rules. The requirements table is unchanged.
+
 ## 2026-12-08 — Agent panel
 
 Done:
