@@ -2,6 +2,21 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Agent panel
+
+Done:
+- POST /api/step runs one pass. GET /api/state now includes the approval queue, the drafts, the audit log, and the missing-items list. POST /api/action/:id/approve, /reject, and /edit update that queue.
+- The agent panel sits on the right and drops below the case on a narrow screen. Auto is on, so a step runs after a clock change, a reset, a scenario change, or an approval. Approve is disabled while a request is in flight. Nothing is marked sent until Approve. A sent card shows "Sent (simulated)" and the simulated time.
+- A requirements proposal is labelled "Proposal for human review. The agent cannot change the rules."
+- The clinic view lists missing items. The insurer view shows the draft as recipient, subject, and request. The patient view is one plain next step. The regulator view is the timeline and the timing findings, with no draft.
+- The scenario menu lists the hero case, a late submission, and a missing timestamp. The clock buttons include +7h.
+- In the browser, Approve on the referral request, the card request, and the submission, then +7h, then Approve on the clinical-summary follow-up, leaves an escalation to the insurer still proposed. The draft says the window cannot be confirmed. Checked at 1440, 800, and 390 px with no overflow.
+
+Notes:
+- Jumping seven hours from 09:00 releases the insurer's message and passes the six-hour mark together, so the next card after the summary arrives is the escalation. The requirements proposal is the card you get if you step while that clock is still inside six hours.
+- The approver recorded in the audit is "demo reviewer". There is still no login.
+- A page reload does not run another step when a draft is already waiting.
+
 ## 2026-12-08 — Case screen
 
 Done:

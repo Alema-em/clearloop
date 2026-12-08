@@ -28,7 +28,8 @@ function neutral(finding: Finding | undefined): string {
   if (!finding) return "";
   if (finding.outcome === "cannot_verify" || finding.outcome === "overdue_unverified") {
     const reason = finding.reason.replace(/\.$/, "");
-    return ` We cannot confirm whether the response window has passed because ${reason}. Rule ${finding.ruleId}.`;
+    const sentence = reason.charAt(0).toLowerCase() + reason.slice(1);
+    return ` We cannot confirm whether the response window has passed because ${sentence}. Rule ${finding.ruleId}.`;
   }
   if (finding.outcome === "late_verified") {
     return ` Rule ${finding.ruleId} is past a verified limit. ${finding.reason}.`;

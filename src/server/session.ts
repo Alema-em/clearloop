@@ -1,7 +1,11 @@
+import { createLoop, type Loop } from "../agent/loop";
+import type { AuditEntry, ProposedAction } from "../agent/types";
 import { checkCase } from "../domain/check";
 import { nextOwner } from "../domain/owner";
+import { readinessCheck } from "../domain/readiness";
 import { getRule } from "../domain/rules";
 import type { FindingOutcome } from "../domain/types";
+import { loadRequirements } from "../data/load";
 import { isScenarioName, loadScenario, type ScenarioName } from "../sim/scenarios";
 
 export type ViewEvent = {
@@ -22,6 +26,32 @@ export type ViewFinding = {
   unverified: boolean;
 };
 
+export type ViewItem = {
+  itemId: string;
+  label: string;
+  heldBy: string;
+  status: "present" | "missing";
+};
+
+export type ViewAction = {
+  id: string;
+  kind: string;
+  toParty: string;
+  subject: string;
+  body: string;
+  status: string;
+  findingIds: string[];
+  evidence: string[];
+  sentAt: string | null;
+};
+
+export type ViewAudit = {
+  at: string;
+  step: string;
+  detail: string;
+  evidence: string[];
+};
+
 export type CaseView = {
   scenario: ScenarioName;
   caseId: string;
@@ -34,22 +64,32 @@ export type CaseView = {
   ownerReason: string;
   events: ViewEvent[];
   findings: ViewFinding[];
+  items: ViewItem[];
+  actions: ViewAction[];
+  audit: ViewAudit[];
 };
 
 type Session = {
   name: ScenarioName;
   world: ReturnType<typeof loadScenario>["world"];
   caseId: string;
+  loop: Loop;
 };
 
 const globalStore = globalThis as typeof globalThis & { __clearloop?: Session };
 
+function open(name: ScenarioName): Session {
+  const loaded = loadScenario(name);
+  return { name, world: loaded.world, caseId: loaded.caseId, loop: createLoop() };
+}
+
 function session(): Session {
-  if (!globalStore.__clearloop) {
-    const loaded = loadScenario("hero");
-    globalStore.__clearloop = { name: "hero", world: loaded.world, caseId: loaded.caseId };
+  const current = globalStore.__clearloop;
+  if (!current?.loop || !isScenarioName(current.name)) {
+    const name = current && isScenarioName(current.name) ? current.name : "hero";
+    globalStore.__clearloop = open(name);
   }
-  return globalStore.__clearloop;
+  return globalStore.__clearloop as Session;
 }
 
 function unverified(ruleId: string, outcome: FindingOutcome): boolean {
@@ -57,11 +97,23 @@ function unverified(ruleId: string, outcome: FindingOutcome): boolean {
   return getRule(ruleId).verified === false;
 }
 
+function sentAtFor(action: ProposedAction, audit: AuditEntry[]): string | null {
+  if (action.status !== "sent") return null;
+  for (let index = audit.length - 1; index >= 0; index -= 1) {
+    const entry = audit[index];
+    if (entry.step === "sent" && entry.detail.includes(action.id)) return entry.at;
+  }
+  return null;
+}
+
 export function readState(): CaseView {
   const current = session();
   const now = current.world.now();
   const caseData = current.world.getCase(current.caseId);
   const owner = nextOwner(caseData, now);
+  const actions = current.loop.actions();
+  const audit = current.loop.audit();
+  const readiness = readinessCheck(caseData, loadRequirements());
   return {
     scenario: current.name,
     caseId: caseData.id,
@@ -88,6 +140,29 @@ export function readState(): CaseView {
       ownerParty: finding.ownerParty,
       unverified: unverified(finding.ruleId, finding.outcome),
     })),
+    items: readiness.items.map((item) => ({
+      itemId: item.itemId,
+      label: item.label,
+      heldBy: item.heldBy,
+      status: item.status,
+    })),
+    actions: actions.map((action) => ({
+      id: action.id,
+      kind: action.kind,
+      toParty: action.toParty,
+      subject: action.draftSubject,
+      body: action.draftBody,
+      status: action.status,
+      findingIds: action.reasonFindingIds,
+      evidence: action.evidence,
+      sentAt: sentAtFor(action, audit),
+    })),
+    audit: [...audit].reverse().map((entry) => ({
+      at: entry.at,
+      step: entry.step,
+      detail: entry.detail,
+      evidence: actions.filter((action) => entry.detail.includes(action.id)).flatMap((action) => action.evidence),
+    })),
   };
 }
 
@@ -98,14 +173,41 @@ export function advanceHours(hours: number): CaseView {
 }
 
 export function resetSession(): CaseView {
-  const loaded = loadScenario(session().name);
-  globalStore.__clearloop = { name: session().name, world: loaded.world, caseId: loaded.caseId };
+  globalStore.__clearloop = open(session().name);
   return readState();
 }
 
 export function loadNamedScenario(name: string): CaseView {
   if (!isScenarioName(name)) throw new Error("unknown scenario");
-  const loaded = loadScenario(name);
-  globalStore.__clearloop = { name, world: loaded.world, caseId: loaded.caseId };
+  globalStore.__clearloop = open(name);
+  return readState();
+}
+
+export async function stepCase(caseId: string): Promise<CaseView> {
+  const current = session();
+  if (caseId !== current.caseId) throw new Error("case does not match the open scenario");
+  await current.loop.step(current.world, current.caseId, current.world.now());
+  return readState();
+}
+
+export function approveAction(actionId: string, who: string): CaseView {
+  const current = session();
+  current.loop.approve(current.world, actionId, who);
+  return readState();
+}
+
+export function rejectAction(actionId: string, who: string, reason: string): CaseView {
+  session().loop.reject(actionId, who, reason);
+  return readState();
+}
+
+export function editAction(actionId: string, body: string): CaseView {
+  const current = session();
+  const before = current.loop.actions().find((action) => action.id === actionId)?.draftBody;
+  current.loop.edit(actionId, body);
+  const after = current.loop.actions().find((action) => action.id === actionId)?.draftBody;
+  if (before !== body && after !== body) {
+    throw new Error("This draft has already been revised twice.");
+  }
   return readState();
 }

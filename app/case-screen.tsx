@@ -1,19 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AgentPanel } from "./agent-panel";
 import type { CaseView } from "../src/server/session";
 import { leadOutcome, outcomeBadge, partyLabel } from "../src/ui/badges";
 import type { FindingOutcome } from "../src/domain/types";
+import { patientNextStep, roleSeesCaseFile, roleSeesDrafts, type ScreenRole } from "../src/ui/roles";
 
-const ROLES = ["patient", "clinic", "insurer", "regulator"] as const;
-type Role = (typeof ROLES)[number];
+const ROLES: ScreenRole[] = ["patient", "clinic", "insurer", "regulator"];
+const SCENARIOS = [
+  { name: "hero", label: "Hero case" },
+  { name: "provider-late", label: "Provider late" },
+  { name: "missing-timestamp", label: "Missing timestamp" },
+];
 
 const JUMPS = [
   { label: "+1h", hours: 1 },
   { label: "+6h", hours: 6 },
+  { label: "+7h", hours: 7 },
   { label: "+24h", hours: 24 },
   { label: "+7d", hours: 24 * 7 },
 ];
+
+const APPROVER = "demo reviewer";
 
 function formatWhen(iso: string | null): string {
   if (!iso) return "time missing";
@@ -26,55 +35,95 @@ function formatWhen(iso: string | null): string {
   return `${day} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}, ${hours}:${minutes} UTC`;
 }
 
-function roleHeading(role: Role): string {
+function roleHeading(role: ScreenRole): string {
   if (role === "patient") return "What this means for the patient";
   if (role === "clinic") return "What this means for the clinic";
   if (role === "insurer") return "What this means for the insurer";
   return "What this means for the regulator";
 }
 
+function messageFrom(payload: unknown, fallback: string): string {
+  if (payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") {
+    return payload.error;
+  }
+  return fallback;
+}
+
+async function request(url: string, body?: unknown): Promise<CaseView> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const payload: unknown = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(messageFrom(payload, "The request failed."));
+  return payload as CaseView;
+}
+
 export function CaseScreen() {
   const [view, setView] = useState<CaseView | null>(null);
-  const [role, setRole] = useState<Role>("clinic");
+  const [role, setRole] = useState<ScreenRole>("clinic");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    const response = await fetch("/api/state");
-    if (!response.ok) throw new Error("The case could not be loaded.");
-    setView((await response.json()) as CaseView);
-    setError(null);
-  }, []);
+  const [auto, setAuto] = useState(true);
+  const autoRef = useRef(true);
+  const lock = useRef(false);
 
   useEffect(() => {
-    load().catch((reason: unknown) => {
-      setError(reason instanceof Error ? reason.message : "The case could not be loaded.");
-    });
-  }, [load]);
+    autoRef.current = auto;
+  }, [auto]);
 
-  async function post(url: string, body?: unknown) {
+  useEffect(() => {
+    let cancel = false;
+    lock.current = true;
+    setBusy(true);
+    (async () => {
+      try {
+        const response = await fetch("/api/state");
+        const payload: unknown = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(messageFrom(payload, "The case could not be loaded."));
+        const loaded = payload as CaseView;
+        if (cancel) return;
+        setView(loaded);
+        const waiting = loaded.actions.some((action) => action.status === "proposed");
+        if (autoRef.current && !waiting) {
+          const stepped = await request("/api/step", { caseId: loaded.caseId });
+          if (!cancel) setView(stepped);
+        }
+        if (!cancel) setError(null);
+      } catch (reason) {
+        if (!cancel) setError(reason instanceof Error ? reason.message : "The case could not be loaded.");
+      } finally {
+        lock.current = false;
+        if (!cancel) setBusy(false);
+      }
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
+  async function run(task: () => Promise<CaseView>) {
+    if (lock.current) return;
+    lock.current = true;
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-      const payload: unknown = await response.json().catch(() => null);
-      if (!response.ok) {
-        const message =
-          payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
-            ? payload.error
-            : "The request failed.";
-        throw new Error(message);
-      }
-      setView(payload as CaseView);
+      setView(await task());
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The request failed.");
     } finally {
+      lock.current = false;
       setBusy(false);
     }
+  }
+
+  function change(url: string, body: unknown) {
+    return run(async () => {
+      let next = await request(url, body);
+      if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
+      return next;
+    });
   }
 
   if (!view) {
@@ -87,6 +136,9 @@ export function CaseScreen() {
 
   const lead = leadOutcome(view.findings.map((finding) => finding.outcome));
   const leadBadge = lead ? outcomeBadge(lead) : { label: "No open clock", tone: "neutral" as const };
+  const missing = view.items.filter((item) => item.status === "missing");
+  const seesFile = roleSeesCaseFile(role);
+  const seesDrafts = roleSeesDrafts(role);
 
   return (
     <main className="screen">
@@ -94,8 +146,7 @@ export function CaseScreen() {
         <div>
           <p className="brand">Clearloop</p>
           <h1>
-            Case {view.caseId}{" "}
-            <span className="badge teal">SIMULATED DATA</span>
+            Case {view.caseId} <span className="badge teal">SIMULATED DATA</span>
           </h1>
           <p className="quiet">
             {view.patientLabel} · {view.clinicLabel} · {view.insurerLabel} · {view.serviceName}
@@ -108,82 +159,160 @@ export function CaseScreen() {
           </p>
           <div className="jumps" role="group" aria-label="Move the simulated clock">
             {JUMPS.map((jump) => (
-              <button key={jump.label} type="button" disabled={busy} onClick={() => post("/api/advance", { hours: jump.hours })}>
+              <button
+                key={jump.label}
+                type="button"
+                disabled={busy}
+                onClick={() => change("/api/advance", { hours: jump.hours })}
+              >
                 {jump.label}
               </button>
             ))}
-            <button type="button" disabled={busy} onClick={() => post("/api/reset")}>
+            <button type="button" disabled={busy} onClick={() => change("/api/reset", {})}>
               Reset
             </button>
           </div>
         </div>
       </header>
 
-      <fieldset className="roles">
-        <legend>View as</legend>
-        {ROLES.map((item) => (
-          <button key={item} type="button" aria-pressed={role === item} onClick={() => setRole(item)}>
-            {partyLabel(item)}
-          </button>
-        ))}
-      </fieldset>
+      <div className="toolbar">
+        <fieldset className="roles">
+          <legend>View as</legend>
+          {ROLES.map((item) => (
+            <button key={item} type="button" aria-pressed={role === item} onClick={() => setRole(item)}>
+              {partyLabel(item)}
+            </button>
+          ))}
+        </fieldset>
+        <label className="scenario" htmlFor="scenario">
+          Scenario
+          <select
+            id="scenario"
+            value={view.scenario}
+            disabled={busy}
+            onChange={(event) => change("/api/scenario", { name: event.target.value })}
+          >
+            {SCENARIOS.map((item) => (
+              <option key={item.name} value={item.name}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       <section className="card" aria-labelledby="role-heading">
         <h2 id="role-heading">{roleHeading(role)}</h2>
-        <p className="turn">
-          <strong>{partyLabel(view.ownerParty)}</strong> — {view.ownerReason}
-        </p>
+        {role === "patient" ? (
+          <p className="turn">{patientNextStep(view.items)}</p>
+        ) : (
+          <p className="turn">
+            <strong>{partyLabel(view.ownerParty)}</strong> — {view.ownerReason}
+          </p>
+        )}
         <p>
           Clock status <span className={`badge ${leadBadge.tone}`}>{leadBadge.label}</span>
         </p>
       </section>
 
-      {error ? (
+      {error && !seesDrafts ? (
         <p className="alert" role="alert">
           {error}
         </p>
       ) : null}
 
-      <div className="columns">
-        <section className="card" aria-labelledby="timeline-heading">
-          <h2 id="timeline-heading">Timeline</h2>
-          {view.events.length === 0 ? <p>No events yet.</p> : null}
-          <ol className="timeline">
-            {view.events.map((event) => (
-              <li key={event.id}>
-                <p className="event-title">
-                  {event.type.replaceAll("_", " ")} · {partyLabel(event.actor)}
-                </p>
-                <p className={event.at ? "" : "missing-time"}>{event.at ? formatWhen(event.at) : "time missing"}</p>
-                <p className="quiet">Source: {event.source}</p>
-                <p>
-                  <span className="badge neutral">synthetic</span>{" "}
-                  <span className="evidence">Evidence: {event.evidenceRef ?? "none recorded"}</span>
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+      <div className="board">
+        <div className="case-column">
+          {role === "clinic" ? (
+            <section className="card" aria-labelledby="missing-heading">
+              <h2 id="missing-heading">Missing items</h2>
+              {missing.length === 0 ? <p>No required items are missing.</p> : null}
+              <ul className="findings">
+                {missing.map((item) => (
+                  <li key={item.itemId}>
+                    {item.label} — held by {partyLabel(item.heldBy).toLowerCase()}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-        <section className="card" aria-labelledby="findings-heading">
-          <h2 id="findings-heading">Timing findings</h2>
-          {view.findings.length === 0 ? <p>No timing findings yet.</p> : null}
-          <ul className="findings">
-            {view.findings.map((finding) => {
-              const badge = outcomeBadge(finding.outcome as FindingOutcome);
-              return (
-                <li key={finding.ruleId}>
-                  <p>
-                    <span className={`badge ${badge.tone}`}>{badge.label}</span>{" "}
-                    <span className="rule">{finding.ruleId}</span>
-                  </p>
-                  <p>{finding.reason}</p>
-                  {finding.unverified ? <p className="tag">rule not yet verified</p> : null}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+          {seesFile ? (
+            <div className="columns">
+              <section className="card" aria-labelledby="timeline-heading">
+                <h2 id="timeline-heading">Timeline</h2>
+                {view.events.length === 0 ? <p>No events yet.</p> : null}
+                <ol className="timeline">
+                  {view.events.map((event) => (
+                    <li key={event.id}>
+                      <p className="event-title">
+                        {event.type.replaceAll("_", " ")} · {partyLabel(event.actor)}
+                      </p>
+                      <p className={event.at ? "" : "missing-time"}>{event.at ? formatWhen(event.at) : "time missing"}</p>
+                      <p className="quiet">Source: {event.source}</p>
+                      <p>
+                        <span className="badge neutral">synthetic</span>{" "}
+                        <span className="evidence">Evidence: {event.evidenceRef ?? "none recorded"}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              <section className="card" aria-labelledby="findings-heading">
+                <h2 id="findings-heading">Timing findings</h2>
+                {view.findings.length === 0 ? <p>No timing findings yet.</p> : null}
+                <ul className="findings">
+                  {view.findings.map((finding) => {
+                    const badge = outcomeBadge(finding.outcome as FindingOutcome);
+                    return (
+                      <li key={finding.ruleId} id={`finding-${finding.ruleId}`}>
+                        <p>
+                          <span className={`badge ${badge.tone}`}>{badge.label}</span>{" "}
+                          <span className="rule">{finding.ruleId}</span>
+                        </p>
+                        <p>{finding.reason}</p>
+                        {finding.unverified ? <p className="tag">rule not yet verified</p> : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            </div>
+          ) : null}
+        </div>
+
+        {seesDrafts ? (
+          <AgentPanel
+            role={role}
+            actions={view.actions}
+            audit={view.audit}
+            findings={view.findings}
+            error={error}
+            busy={busy}
+            auto={auto}
+            onAuto={setAuto}
+            onStep={() => run(() => request("/api/step", { caseId: view.caseId }))}
+            onApprove={(id, body) =>
+              run(async () => {
+                const current = view.actions.find((action) => action.id === id);
+                if (current && body !== current.body) {
+                  await request(`/api/action/${encodeURIComponent(id)}/edit`, { body });
+                }
+                let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER });
+                if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
+                return next;
+              })
+            }
+            onEdit={(id, body) => change(`/api/action/${encodeURIComponent(id)}/edit`, { body })}
+            onReject={(id) =>
+              change(`/api/action/${encodeURIComponent(id)}/reject`, {
+                who: APPROVER,
+                reason: "rejected from the case screen",
+              })
+            }
+          />
+        ) : null}
       </div>
 
       <p className="note">This agent checks documented timing only. It does not judge coverage or medical necessity.</p>
