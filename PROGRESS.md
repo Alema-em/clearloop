@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Case screen
+
+Done:
+- One in-memory world, reached through GET /api/state, POST /api/advance, POST /api/reset, and POST /api/scenario. The page shows the hero case: Clearloop, DX-1042, a SIMULATED DATA badge, the simulated clock, and +1h, +6h, +24h, +7d, and Reset.
+- The role switcher only changes the heading. The banner names the owner and the clock. The timeline lists actor, time or "time missing", source, a synthetic badge, and the evidence reference. Findings show the badge, rule id, reason, and "rule not yet verified" when that clock's rule is unverified and the clock has started.
+- Badge text comes from src/ui/badges.ts. Colour is never the only signal. Focus rings and prefers-reduced-motion are in the stylesheet.
+- Checked in the browser at 1440, 800, and 390 px. Nothing overflows. +1h moved the timeline from the order to the 09:40 submission and receipt. Reset returned to 09:00. A receipt with no timestamp renders "time missing" in amber.
+
+Notes:
+- The role switcher does not filter the timeline yet. That is the next prompt.
+- There is no +7h button yet. The screen has the four jumps the shell prompt lists.
+- The in-memory world resets when the server process restarts.
+
 ## 2026-12-08 — Scenarios
 
 Done:
