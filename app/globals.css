@@ -346,6 +346,142 @@ summary {
   font-weight: 650;
 }
 
+a.role-link {
+  display: inline-block;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+  text-decoration: none;
+}
+
+a.role-link[aria-current="page"] {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+
+.honesty {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--amber-soft);
+  border: 1px solid #efd7a8;
+  border-radius: var(--radius);
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.tile {
+  flex: 1 1 8rem;
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.tile-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--muted);
+  flex: 1 1 12rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 44rem;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.45rem;
+  border-bottom: 1px solid var(--line);
+}
+
+th button {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.2rem 0.15rem;
+  font-weight: 650;
+  text-align: left;
+}
+
+.bars {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.4rem 0;
+}
+
+.bar-track {
+  display: block;
+  height: 0.7rem;
+  background: var(--teal-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  min-width: 0.35rem;
+}
+
+.bar-count {
+  font-weight: 700;
+  min-width: 1.5rem;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .bars li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .bar-track {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto;

@@ -3,10 +3,12 @@ import type { AuditEntry, ProposedAction } from "../agent/types";
 import { checkCase } from "../domain/check";
 import { nextOwner } from "../domain/owner";
 import { readinessCheck } from "../domain/readiness";
+import { summariseRegulator, type RegulatorSummary } from "../domain/regulator";
 import { getRule } from "../domain/rules";
 import type { FindingOutcome } from "../domain/types";
-import { loadRequirements } from "../data/load";
+import { loadCases, loadRequirements } from "../data/load";
 import { isScenarioName, loadScenario, type ScenarioName } from "../sim/scenarios";
+import { World } from "../sim/world";
 
 export type ViewEvent = {
   id: string;
@@ -54,7 +56,7 @@ export type ViewAudit = {
 };
 
 export type CaseView = {
-  scenario: ScenarioName;
+  scenario: ScenarioName | "fixture";
   caseId: string;
   now: string;
   patientLabel: string;
@@ -70,9 +72,11 @@ export type CaseView = {
   audit: ViewAudit[];
 };
 
+type SessionName = ScenarioName | "fixture";
+
 type Session = {
-  name: ScenarioName;
-  world: ReturnType<typeof loadScenario>["world"];
+  name: SessionName;
+  world: World;
   caseId: string;
   loop: Loop;
 };
@@ -86,7 +90,8 @@ function open(name: ScenarioName): Session {
 
 function session(): Session {
   const current = globalStore.__clearloop;
-  if (!current?.loop || !isScenarioName(current.name)) {
+  const usable = current?.loop && (isScenarioName(current.name) || current.name === "fixture");
+  if (!usable) {
     const name = current && isScenarioName(current.name) ? current.name : "hero";
     globalStore.__clearloop = open(name);
   }
@@ -175,8 +180,22 @@ export function advanceHours(hours: number): CaseView {
 }
 
 export function resetSession(): CaseView {
-  globalStore.__clearloop = open(session().name);
+  const name = session().name;
+  globalStore.__clearloop = open(isScenarioName(name) ? name : "hero");
   return readState();
+}
+
+export function openFixtureCase(caseId: string): CaseView {
+  const caseData = loadCases().find((item) => item.id === caseId);
+  if (!caseData) throw new Error("unknown case");
+  const now = session().world.now();
+  const world = new World(caseData, { caseId, scheduled: [], replies: [] }, now);
+  globalStore.__clearloop = { name: "fixture", world, caseId, loop: createLoop() };
+  return readState();
+}
+
+export function readRegulator(): RegulatorSummary {
+  return summariseRegulator(loadCases(), session().world.now());
 }
 
 export function loadNamedScenario(name: string): CaseView {

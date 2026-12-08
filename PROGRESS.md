@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Regulator view
+
+Done:
+- GET /api/regulator summarises all 25 synthetic cases at the shared simulated clock: finding counts, a row per case (worst outcome, owner, rule, hours past due), and delay counts by party and by insurer.
+- /regulator shows the tiles, the party bar list, the insurer counts, and a table that sorts and filters. The honesty line is on the page. A case id opens that fixture on the main screen without moving the clock.
+- Unverified rules do not produce a late verified count. Checked in the browser at 1440, 800, and 390 px. The page does not overflow. +1h moved DX-1042 from 6 h past due to 7 h. The pending filter left the three insurer-silent cases.
+
+Notes:
+- Tiles count cases by their worst outcome. The party bars count every overdue finding, so those two numbers do not match when one case has more than one overdue clock.
+- Hours past due is the current simulated time minus that clock's due time. A case whose events sit in the future shows a negative age.
+
 ## 2026-12-08 — Evaluation
 
 Done:

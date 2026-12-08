@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advanceHours, approveAction, loadNamedScenario, stepCase } from "./session";
+import { advanceHours, approveAction, loadNamedScenario, openFixtureCase, readRegulator, stepCase } from "./session";
 
 test("approve clicks and a 7 hour jump reach the escalation still unsent", async () => {
   let view = loadNamedScenario("hero");
@@ -38,4 +38,19 @@ test("approve clicks and a 7 hour jump reach the escalation still unsent", async
     view.actions.some((action) => action.kind === "escalate" && action.status === "sent"),
     false,
   );
+});
+
+test("a dataset case opens at the current simulated time and the regulator list stays at 25", () => {
+  loadNamedScenario("hero");
+  const advanced = advanceHours(3);
+  const opened = openFixtureCase("ON-1001");
+  assert.equal(opened.caseId, "ON-1001");
+  assert.equal(opened.scenario, "fixture");
+  assert.equal(opened.now, advanced.now);
+  const summary = readRegulator();
+  assert.equal(summary.caseCount, 25);
+  assert.equal(summary.now, advanced.now);
+  assert.equal(summary.outcomeCounts.late_verified, 0);
+  assert.equal(summary.rows.find((row) => row.caseId === "DX-1042")?.worstOutcome, "overdue_unverified");
+  assert.throws(() => openFixtureCase("NO-SUCH"), /unknown case/);
 });

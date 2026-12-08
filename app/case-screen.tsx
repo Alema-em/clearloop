@@ -79,10 +79,15 @@ export function CaseScreen() {
     setBusy(true);
     (async () => {
       try {
-        const response = await fetch("/api/state");
-        const payload: unknown = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(messageFrom(payload, "The case could not be loaded."));
-        const loaded = payload as CaseView;
+        const requested = new URLSearchParams(window.location.search).get("case");
+        const loaded = requested
+          ? await request("/api/case", { id: requested })
+          : await (async () => {
+              const response = await fetch("/api/state");
+              const payload: unknown = await response.json().catch(() => null);
+              if (!response.ok) throw new Error(messageFrom(payload, "The case could not be loaded."));
+              return payload as CaseView;
+            })();
         if (cancel) return;
         setView(loaded);
         const waiting = loaded.actions.some((action) => action.status === "proposed");
@@ -178,11 +183,14 @@ export function CaseScreen() {
       <div className="toolbar">
         <fieldset className="roles">
           <legend>View as</legend>
-          {ROLES.map((item) => (
+          {ROLES.filter((item) => item !== "regulator").map((item) => (
             <button key={item} type="button" aria-pressed={role === item} onClick={() => setRole(item)}>
               {partyLabel(item)}
             </button>
           ))}
+          <a className="role-link" href="/regulator">
+            Regulator
+          </a>
         </fieldset>
         <label className="scenario" htmlFor="scenario">
           Scenario
@@ -190,8 +198,12 @@ export function CaseScreen() {
             id="scenario"
             value={view.scenario}
             disabled={busy}
-            onChange={(event) => change("/api/scenario", { name: event.target.value })}
+            onChange={(event) => {
+              if (event.target.value === "fixture") return;
+              change("/api/scenario", { name: event.target.value });
+            }}
           >
+            {view.scenario === "fixture" ? <option value="fixture">Dataset case</option> : null}
             {SCENARIOS.map((item) => (
               <option key={item.name} value={item.name}>
                 {item.label}
@@ -263,10 +275,10 @@ export function CaseScreen() {
                 <h2 id="findings-heading">Timing findings</h2>
                 {view.findings.length === 0 ? <p>No timing findings yet.</p> : null}
                 <ul className="findings">
-                  {view.findings.map((finding) => {
+                  {view.findings.map((finding, index) => {
                     const badge = outcomeBadge(finding.outcome as FindingOutcome);
                     return (
-                      <li key={finding.ruleId} id={`finding-${finding.ruleId}`}>
+                      <li key={`${finding.ruleId}-${index}`} id={`finding-${finding.ruleId}`}>
                         <p>
                           <span className={`badge ${badge.tone}`}>{badge.label}</span>{" "}
                           <span className="rule">{finding.ruleId}</span>
