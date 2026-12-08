@@ -23,7 +23,6 @@ const EVENT_TYPES = new Set<EventType>([
 
 const PARTIES = new Set<Party>(["patient", "clinic", "insurer", "regulator"]);
 const CATEGORIES = new Set<ServiceCategory>(["elective_outpatient", "elective_inpatient", "emergency"]);
-const SERVICE_CODES = ["MRI", "CT", "KNEE", "DRUG"];
 const ITEM_SOURCE =
   "illustrative, modelled on publicly published pre-approval guidelines, not verified";
 
@@ -219,4 +218,4 @@ export function loadCases(): Case[] {
   return validateCases(clone(casesJson));
 }
 
-export { SERVICE_CODES, ITEM_SOURCE };
+export { ITEM_SOURCE };

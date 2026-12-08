@@ -1,11 +1,42 @@
 # Clearloop
 
-A prototype AI agent that follows a health-insurance pre-authorisation and claim between a patient,
-a clinic, an insurer and the regulator in Dubai. It prepares the file before submission, checks each
-step against the documented clocks with plain code, tells the party who must act next what to do,
-drafts the follow-up, asks a person before sending anything, and re-checks after every update.
+Clearloop follows one health-insurance case from the physician's order through pre-authorisation. It checks the file against a requirements list, watches the documented clocks, names who has to act next, and drafts the message. A person approves every send. The clocks, the findings, and the next owner come from plain code. A language model, if one is configured, may only read an insurer's free text into a structured event or draft the wording. It cannot set a deadline or a status.
 
-**Everything in this prototype is simulated.** All patients, clinics, insurers and cases are
-fictional. No real health data is used. No connection to eClaimLink or any insurer exists.
+## What is simulated
 
-See docs/SPEC.md for the design and prompts/ for the build order.
+Every patient, clinic, insurer, and case is fictional. The screen shows a SIMULATED DATA badge. There is no login, no database, and no connection to eClaimLink or to any real insurer. The parties reply from a script.
+
+## How to run
+
+```bash
+npm install
+npm run dev
+npm test
+npm run eval
+npm run demo
+```
+
+`npm run dev` serves the case at http://localhost:3000. The regulator table is at http://localhost:3000/regulator. `npm run eval` prints the metrics and writes `eval-report.md`. `npm run demo` prints the hero transcript in the terminal.
+
+## Design
+
+Clocks, findings, and the next owner are plain deterministic code.
+A model may read a message or draft wording, and that output is schema-checked.
+The model never sets a deadline or a status.
+A person approves every outgoing message, escalation, and requirements proposal.
+A missing timestamp or an unverified rule stays unknown.
+
+## Privacy and legal
+
+Prototype uses synthetic data only. No live eClaimLink access, no scraping. Any real deployment would need UAE-hosted infrastructure and legal review of the UAE health-data law (Federal Law No. 2 of 2019) and consent. The agent does not replace the regulator, decide medical necessity or adjudicate claims.
+
+## Unverified rules
+
+The clocks are copied from notes on Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC). The author has not read the full directive. Every rule in `src/domain/rules.json` has `verified: false`. An overdue clock is shown as overdue (unverified). The agent does not call it a violation. `info_request_pauses_insurer_clock` is unknown, so an unanswered information request makes the insurer clock `cannot_verify`.
+
+## What I would verify before real use
+
+- Access to eClaimLink, and whether a prototype is allowed to connect at all.
+- The full text of the directive, so each clock can be marked verified or corrected.
+- Federal Law No. 2 of 2019 and the consent needed for health data.
+- Where the system would be hosted. A real deployment would need UAE-hosted infrastructure and a legal review.

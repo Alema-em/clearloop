@@ -2,6 +2,14 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Demo polish
+
+Done:
+- Demo mode resets to the hero case at 09:00 and shows a one-line caption above the case. Captions toggles that line off and on. New timeline rows fade in, and badges change colour with a short transition. prefers-reduced-motion turns both off.
+- README covers what the prototype is, the simulated data, how to run it, the design in five lines, the privacy and legal statement, the unverified-rules note, and what to check before any real use. docs/DEMO-SCRIPT.md is the four-minute spoken walkthrough, including the regulator view and the evaluation numbers.
+- Secondary text is darker so it stays readable on the page background. Removed an unused clock helper and an unused service-code export. .env.example is still only a commented placeholder. No keys or personal data in the repo.
+- Checked Demo mode, Captions, and Approve in the browser. The case screen does not overflow at 800 or 390 px.
+
 ## 2026-12-08 — Regulator view
 
 Done:

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AgentPanel } from "./agent-panel";
 import type { CaseView } from "../src/server/session";
 import { leadOutcome, outcomeBadge, partyLabel } from "../src/ui/badges";
+import { demoCaption } from "../src/ui/captions";
 import type { FindingOutcome } from "../src/domain/types";
 import { patientNextStep, roleSeesCaseFile, roleSeesDrafts, type ScreenRole } from "../src/ui/roles";
 
@@ -66,6 +67,7 @@ export function CaseScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(true);
+  const [showCaptions, setShowCaptions] = useState(false);
   const autoRef = useRef(true);
   const lock = useRef(false);
 
@@ -121,6 +123,12 @@ export function CaseScreen() {
       lock.current = false;
       setBusy(false);
     }
+  }
+
+  function startDemo() {
+    setShowCaptions(true);
+    setRole("clinic");
+    change("/api/scenario", { name: "hero" });
   }
 
   function change(url: string, body: unknown) {
@@ -211,6 +219,14 @@ export function CaseScreen() {
             ))}
           </select>
         </label>
+        <div className="jumps">
+          <button type="button" disabled={busy} onClick={startDemo}>
+            Demo mode
+          </button>
+          <button type="button" aria-pressed={showCaptions} onClick={() => setShowCaptions((value) => !value)}>
+            Captions
+          </button>
+        </div>
       </div>
 
       <section className="card" aria-labelledby="role-heading">
@@ -230,6 +246,16 @@ export function CaseScreen() {
       {error && !seesDrafts ? (
         <p className="alert" role="alert">
           {error}
+        </p>
+      ) : null}
+
+      {showCaptions ? (
+        <p className="caption" aria-live="polite">
+          {demoCaption(
+            [...view.actions].reverse().find((action) => action.status === "proposed") ??
+              view.actions[view.actions.length - 1] ??
+              null,
+          )}
         </p>
       ) : null}
 

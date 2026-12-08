@@ -225,10 +225,6 @@ export function checkCase(caseData: Case, now: Date, rules: Rule[] = getRules())
   return findings;
 }
 
-export function hasContradictoryTimestamps(caseData: Case, now: Date, rules?: Rule[]): boolean {
-  return checkCase(caseData, now, rules).some((item) => item.reason === "events are contradictory");
-}
-
 export function hasMissingTimestamp(caseData: Case): boolean {
   return caseData.events.some((event) => event.at === null || (event.at !== null && parseTime(event.at) === null));
 }
