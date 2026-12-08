@@ -1,0 +1,44 @@
+{
+  "synthetic": true,
+  "metrics": [
+    {
+      "name": "deadline calculation accuracy",
+      "rate": 1,
+      "detail": "127/127 clock outcomes"
+    },
+    {
+      "name": "unknown-state accuracy",
+      "rate": 1,
+      "detail": "4/4 cannot_verify outcomes"
+    },
+    {
+      "name": "correct next owner",
+      "rate": 1,
+      "detail": "25/25 cases"
+    },
+    {
+      "name": "missing-item detection",
+      "rate": 1,
+      "detail": "82/82 items"
+    },
+    {
+      "name": "approval compliance",
+      "rate": 1,
+      "detail": "0 sent without approval"
+    },
+    {
+      "name": "audit completeness",
+      "rate": 1,
+      "detail": "35/35 passes logged"
+    },
+    {
+      "name": "false accusation count",
+      "rate": 1,
+      "detail": "0 accusing drafts"
+    }
+  ],
+  "falseAccusationCount": 0,
+  "approvalCompliance": 1,
+  "failures": [],
+  "limits": "The data is synthetic and hand-built, so these numbers show the logic is correct, not real-world accuracy."
+}

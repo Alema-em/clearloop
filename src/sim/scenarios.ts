@@ -6,7 +6,7 @@ import { nextOwner } from "../domain/owner";
 import type { Case, Event, Party } from "../domain/types";
 import heroScriptJson from "./scripts/dx-1042.json";
 import { parseScript } from "./parties";
-import type { ScenarioScript } from "./types";
+import type { Message, ScenarioScript } from "./types";
 import { World } from "./world";
 
 export const SCENARIO_NAMES = ["hero", "provider-late", "missing-timestamp"] as const;
@@ -41,6 +41,7 @@ export type TranscriptRow = {
 export type ScenarioRun = {
   rows: TranscriptRow[];
   audit: AuditEntry[];
+  outbox: Message[];
 };
 
 export function isScenarioName(value: string): value is ScenarioName {
@@ -236,7 +237,7 @@ export async function runScenario(name: ScenarioName): Promise<ScenarioRun> {
     await pass("hold");
   }
 
-  return { rows, audit: loop.audit() };
+  return { rows, audit: loop.audit(), outbox: world.outbox() };
 }
 
 export function formatTranscript(name: ScenarioName, rows: TranscriptRow[]): string {

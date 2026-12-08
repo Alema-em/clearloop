@@ -2,6 +2,13 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-08 — Evaluation
+
+Done:
+- `npm run eval` scores the 25 cases and the three scenarios against a hand-written key. Deadline accuracy 127/127, unknown-state 4/4, next owner 25/25, missing items 82/82, approval compliance 100% (0 sent without approval, 5 stored), audit 35/35 passes, false accusations 0.
+- The report is eval-report.md and eval-report.json. The Limits section says the data is synthetic and hand-built, so the numbers show the logic is correct, not real-world accuracy.
+- A case is reviewed at its latest recorded time. An insurer-silent case is reviewed 7 hours after receipt. Open payment clocks on the resubmission cases are still pending at that time.
+
 ## 2026-12-08 — Requirement proposals stay on the human review queue
 
 Done:
