@@ -2,6 +2,28 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Final hero escalation screenshots
+
+Done:
+- Looked at the hero escalation screen at 1440 by 900 (viewport and full page), 390, 768, and 1920.
+- "Due 15:40" sits above the insurer lane, right aligned, and no longer covers "Asked for summary" or "Waiting for insurer".
+- At 768 the 14:40 insurer label sits below its marker so it clears the waiting label. "No action required" moved to the left of the regulator lane so the NOW line does not cut it.
+- On the phone board, "Due 15:40" sits in the regulator column and no longer covers "Asked for summary". The case line wraps instead of clipping the insurer name.
+- The board shows 14:40 for the insurer ask and 15:10 for the summary. The clock is 16:00 and the escalation stays unsent.
+- After scrolling the 1440 screen, Approve stayed visible in the sticky panel.
+- Screenshots: `docs/screenshots/hero-1440-escalation.png`, `hero-1440-escalation-full.png`, `hero-390-escalation.png`, `hero-768-escalation.png`, `hero-1920-escalation.png`.
+- `npm test` 104/104, typecheck, and `npm run build` passed.
+
+Could not check:
+- The Next.js development badge covers the lower-left corner of the dev-server screenshots. Production screenshots were not taken.
+- Cluster names on hover and focus were not opened in the browser.
+- The 390 full-page image is too small to read every thread row. The phone board itself was checked in a viewport screenshot.
+- A real phone was not used.
+
+Still open:
+- At 1440 the case screen is 2406px tall, about 2.7 screens of 900px. The 2.2-screen target was not reached.
+- Missing items and the first two documents still land at 09:00.
+
 ## 2026-12-24 — Hero times for the insurer ask and the summary
 
 Done:

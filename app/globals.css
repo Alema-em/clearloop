@@ -464,7 +464,7 @@ h1 {
 
 .lane-idle {
   position: absolute;
-  right: 0.75rem;
+  left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
   color: var(--dim);
@@ -623,11 +623,11 @@ h1 {
 }
 
 .due-tick {
-  top: 2px;
+  top: -20px;
   bottom: auto;
   transform: translateX(-100%);
   color: var(--red);
-  background: var(--lane);
+  background: var(--bg);
   padding: 2px 4px;
   text-align: right;
   z-index: 3;
@@ -1304,6 +1304,12 @@ th button {
 }
 
 @media (max-width: 767px) {
+  .case-line {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+
   .screen {
     padding: 1rem 0.85rem 5.5rem;
   }
@@ -1484,10 +1490,12 @@ th button {
   }
 
   .lane-board.is-vertical .due-tick {
-    left: auto;
-    right: 4px;
+    left: calc(100% + 4px);
+    right: auto;
+    width: max-content;
     transform: none;
-    text-align: right;
+    text-align: left;
+    z-index: 4;
   }
 
   .lane-board.is-vertical .board-overlay {

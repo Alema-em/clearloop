@@ -220,13 +220,13 @@ export function LaneBoard({
                     const pct = plotWidth > 0 ? (marker.x / plotWidth) * 100 : 0;
                     const hot = marker.ids.includes(selectedId ?? "") || marker.ids.includes(hoverId ?? "");
                     const future = marker.ids.every((id) => points.find((point) => point.id === id)?.future);
-                    const nearDue = lane.id === "insurer" && showWindow && Math.abs(pct - windowDuePct) < 12;
-                    const side = nearDue ? "below" : marker.side;
+                    const align = lane.id === "insurer" && pct > 62 ? "end" : marker.align;
+                    const side = lane.id === "insurer" && pct > 62 && plotWidth < 900 ? "below" : marker.side;
                     return (
                       <button
                         key={marker.id}
                         type="button"
-                        className={`marker ${future ? "is-future" : ""} ${hot ? "is-hot" : ""} ${side === "below" ? "label-below" : ""} ${marker.align === "start" ? "label-start" : ""} ${marker.align === "end" ? "label-end" : ""} ${marker.cluster ? "is-cluster" : ""}`}
+                        className={`marker ${future ? "is-future" : ""} ${hot ? "is-hot" : ""} ${side === "below" ? "label-below" : ""} ${align === "start" ? "label-start" : ""} ${align === "end" ? "label-end" : ""} ${marker.cluster ? "is-cluster" : ""}`}
                         style={vertical ? { top: `${place(pct)}%` } : { left: `${pct}%` }}
                         aria-label={marker.lines.join(". ")}
                         title={marker.lines.join("\n")}
