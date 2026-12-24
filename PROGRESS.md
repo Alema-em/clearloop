@@ -2,6 +2,14 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Short board labels and a clear due tick
+
+Done:
+- Board labels use the short titles from the label map, with no ellipsis. The full title stays in the tooltip and in the thread.
+- Cluster markers still show a count badge, and hover or focus lists the event names.
+- "Due 15:40" sits above the due tick, right aligned, and no longer covers the NOW tag, the baton, or the 15:00 insurer label.
+- `npm test` 104/104 and typecheck passed.
+
 ## 2026-12-24 — Shorter case screen
 
 Done:

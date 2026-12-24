@@ -4,6 +4,7 @@ export type LayoutEvent = {
   x: number;
   time: string;
   title: string;
+  fullTitle?: string;
 };
 
 export type LayoutMarker = {
@@ -94,7 +95,7 @@ export function layoutLaneLabels(events: LayoutEvent[], plotWidth: number): Layo
         x,
         time,
         title,
-        lines: group.map((item) => `${item.time} ${item.title}`),
+        lines: group.map((item) => `${item.time} ${item.fullTitle ?? item.title}`),
         side,
         align,
         cluster,

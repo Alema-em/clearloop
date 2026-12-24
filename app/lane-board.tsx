@@ -6,6 +6,7 @@ import { layoutLaneLabels } from "../src/ui/board-layout";
 import {
   boardRange,
   clockLimitLabel,
+  eventBoardTitle,
   eventTitle,
   formatHourMinute,
   hourTicks,
@@ -91,7 +92,8 @@ export function LaneBoard({
     id: event.id,
     lane: laneOf(event.actor),
     pct: positionInRange(Date.parse(event.at as string), range),
-    title: eventTitle(event),
+    title: eventBoardTitle(event, true),
+    fullTitle: eventTitle(event),
     time: formatHourMinute(event.at),
     future: Date.parse(event.at as string) > nowMs,
   }));
@@ -105,6 +107,7 @@ export function LaneBoard({
           x: (point.pct / 100) * plotWidth,
           time: point.time,
           title: point.title,
+          fullTitle: point.fullTitle,
         })),
         plotWidth,
       ),
@@ -217,11 +220,13 @@ export function LaneBoard({
                     const pct = plotWidth > 0 ? (marker.x / plotWidth) * 100 : 0;
                     const hot = marker.ids.includes(selectedId ?? "") || marker.ids.includes(hoverId ?? "");
                     const future = marker.ids.every((id) => points.find((point) => point.id === id)?.future);
+                    const nearDue = lane.id === "insurer" && showWindow && Math.abs(pct - windowDuePct) < 12;
+                    const side = nearDue ? "below" : marker.side;
                     return (
                       <button
                         key={marker.id}
                         type="button"
-                        className={`marker ${future ? "is-future" : ""} ${hot ? "is-hot" : ""} ${marker.side === "below" ? "label-below" : ""} ${marker.align === "start" ? "label-start" : ""} ${marker.align === "end" ? "label-end" : ""} ${marker.cluster ? "is-cluster" : ""}`}
+                        className={`marker ${future ? "is-future" : ""} ${hot ? "is-hot" : ""} ${side === "below" ? "label-below" : ""} ${marker.align === "start" ? "label-start" : ""} ${marker.align === "end" ? "label-end" : ""} ${marker.cluster ? "is-cluster" : ""}`}
                         style={vertical ? { top: `${place(pct)}%` } : { left: `${pct}%` }}
                         aria-label={marker.lines.join(". ")}
                         title={marker.lines.join("\n")}
@@ -248,7 +253,7 @@ export function LaneBoard({
                       >
                         <span className="marker-label">
                           <span className="marker-time">{marker.time}</span>{" "}
-                          <span className="marker-title">{vertical ? shortTitle(marker.title) : marker.title}</span>
+                          <span className="marker-title">{marker.title}</span>
                         </span>
                         <span className="marker-dot" />
                         {marker.cluster ? <span className="cluster-count">{marker.count}</span> : null}
@@ -315,19 +320,6 @@ export function LaneBoard({
       ) : null}
     </section>
   );
-}
-
-function shortTitle(title: string): string {
-  if (title === "2 events" || title.endsWith(" events")) return title;
-  if (title === "Insurance card copy") return "Card copy";
-  if (title === "Pre-authorisation submitted") return "Submitted";
-  if (title === "Insurer received the request") return "Received";
-  if (title === "Asked for clinical summary") return "Asked for summary";
-  if (title === "Attending radiologist's clinical summary") return "Clinical summary";
-  if (title === "Physician order recorded") return "Order";
-  if (title === "Referral letter") return "Referral";
-  const words = title.split(" ");
-  return words.length > 2 ? words.slice(0, 2).join(" ") : title;
 }
 
 function collapsePath(points: Array<{ pct: number; lane: LaneId }>): Array<{ pct: number; lane: LaneId }> {
