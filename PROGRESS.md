@@ -2,6 +2,14 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Language model reader and drafter
+
+Done:
+- LlmReader calls a configured endpoint with plain fetch when LLM_API_KEY, LLM_ENDPOINT, and LLM_MODEL are all set. The output must match the existing schema, the quote must be an exact substring, and times or statuses are rejected. Any failure falls back to the mock reader. The audit log records `reader: llm`, `reader: mock`, or `reader: mock-fallback`.
+- LlmDrafter receives only case facts (labels, item names, rule id, finding outcome and reason). A checker rejects accusation words unless the finding is late_verified, a missing or changed item label or case id, and any new number or time. A failed check uses TemplateDrafter and logs `drafter: template-fallback`.
+- Startup chooses the reader and drafter from the environment. The header shows `Language model: on` or `Language model: off (mock)`. With no key, the repo still runs in mock mode.
+- README and the reader notes say only synthetic text may be sent, and real health data must never go to an overseas model.
+
 ## 2026-12-24 — Hours past due
 
 Done:

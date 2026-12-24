@@ -65,10 +65,16 @@ test("a model output that sets a deadline is rejected", () => {
   assert.match(result.reason, /deadline/);
 });
 
+const LLM_ENV = {
+  LLM_API_KEY: "synthetic-test-key",
+  LLM_ENDPOINT: "https://llm.example.test/read",
+  LLM_MODEL: "demo-model",
+};
+
 test("the LLM adapter falls back to the mock when the call throws", async () => {
   let called = 0;
   const reader = new LlmReader({
-    env: { LLM_API_KEY: "synthetic-test-key", LLM_ENDPOINT: "https://llm.example.test/read" },
+    env: LLM_ENV,
     fetchImpl: async () => {
       called += 1;
       throw new Error("network down");
@@ -76,6 +82,7 @@ test("the LLM adapter falls back to the mock when the call throws", async () => 
   });
   const result = await reader.read(HERO_INSURER_MESSAGE);
   assert.equal(called, 1);
+  assert.equal(reader.lastUse(), "mock-fallback");
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.equal(result.event.type, "info_requested");
@@ -93,5 +100,69 @@ test("the LLM adapter does not call the network when no key is set", async () =>
   });
   const result = await reader.read(HERO_INSURER_MESSAGE);
   assert.equal(called, 0);
+  assert.equal(reader.lastUse(), "mock");
   assert.equal(result.ok, true);
+});
+
+test("the LLM adapter accepts a validated chat completion and records reader llm", async () => {
+  let sentBody = "";
+  const reader = new LlmReader({
+    env: LLM_ENV,
+    fetchImpl: async (_url, init) => {
+      sentBody = String(init?.body ?? "");
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  ok: true,
+                  confidence: 0.91,
+                  event: {
+                    type: "info_requested",
+                    actor: "insurer",
+                    requestedItemLabel: "clinical summary",
+                    evidenceQuote: "clinical summary",
+                  },
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    },
+  });
+  const result = await reader.read(HERO_INSURER_MESSAGE);
+  assert.equal(reader.lastUse(), "llm");
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.event.type, "info_requested");
+  assert.equal(HERO_INSURER_MESSAGE.includes(result.event.evidenceQuote), true);
+  assert.equal(sentBody.includes("synthetic-test-key"), false);
+  assert.match(sentBody, /demo-model/);
+});
+
+test("the LLM adapter falls back when the quote is not in the message", async () => {
+  const reader = new LlmReader({
+    env: LLM_ENV,
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({
+          ok: true,
+          confidence: 0.8,
+          event: {
+            type: "info_requested",
+            actor: "insurer",
+            evidenceQuote: "a sentence the insurer did not write",
+          },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+  });
+  const result = await reader.read(HERO_INSURER_MESSAGE);
+  assert.equal(reader.lastUse(), "mock-fallback");
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.event.requestedItemLabel, "clinical summary");
 });

@@ -140,6 +140,7 @@ test("the hero case ends with an escalation waiting for approval", async () => {
   assert.match(readEvent.detail?.label ?? "", /clinical summary/);
   const insurerText = world.inbox().find((message) => message.body.includes("clinical summary"))?.body ?? "";
   assert.equal(readEvent.evidenceRef !== null && insurerText.includes(readEvent.evidenceRef), true);
+  assert.ok(loop.audit().some((entry) => entry.step === "read" && entry.detail === "reader: mock"));
   const followUp = proposed(loop)[0];
   assert.ok(followUp);
   assert.equal(followUp.kind, "follow_up");

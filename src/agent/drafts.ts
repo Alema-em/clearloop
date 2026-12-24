@@ -1,6 +1,8 @@
 import type { Case, Finding } from "../domain/types";
 import type { DraftRequest } from "./types";
 
+export type DraftText = { subject: string; body: string };
+
 export type DraftContext = {
   caseData: Case;
   itemLabel?: string;
@@ -9,13 +11,86 @@ export type DraftContext = {
   evidenceQuote?: string;
 };
 
+export type DraftFacts = {
+  caseId: string;
+  patientLabel: string;
+  clinicLabel: string;
+  insurerLabel: string;
+  serviceName: string;
+  actionKind: string;
+  toParty: string | null;
+  itemLabel: string | null;
+  proposedItemId: string | null;
+  ruleId: string | null;
+  findingOutcome: string | null;
+  findingReason: string | null;
+};
+
 export interface Drafter {
-  draft(action: DraftRequest, context: DraftContext): { subject: string; body: string };
+  draft(action: DraftRequest, context: DraftContext): DraftText | Promise<DraftText>;
 }
 
-const ACCUSATION = /violated|breach|non-compliant|noncompliant/i;
+export const ACCUSATION = /violated|breach|non-compliant|noncompliant/i;
 
-function facts(caseData: Case): string {
+export function draftFacts(action: DraftRequest, context: DraftContext): DraftFacts {
+  return {
+    caseId: context.caseData.id,
+    patientLabel: context.caseData.patientLabel,
+    clinicLabel: context.caseData.clinicLabel,
+    insurerLabel: context.caseData.insurerLabel,
+    serviceName: context.caseData.service.name,
+    actionKind: action.kind,
+    toParty: action.toParty,
+    itemLabel: context.itemLabel ?? null,
+    proposedItemId: context.proposedItemId ?? null,
+    ruleId: context.finding?.ruleId ?? null,
+    findingOutcome: context.finding?.outcome ?? null,
+    findingReason: context.finding?.reason ?? null,
+  };
+}
+
+function factsText(facts: DraftFacts): string {
+  return [
+    facts.caseId,
+    facts.patientLabel,
+    facts.clinicLabel,
+    facts.insurerLabel,
+    facts.serviceName,
+    facts.actionKind,
+    facts.toParty ?? "",
+    facts.itemLabel ?? "",
+    facts.proposedItemId ?? "",
+    facts.ruleId ?? "",
+    facts.findingOutcome ?? "",
+    facts.findingReason ?? "",
+  ].join("\n");
+}
+
+function tokens(text: string): string[] {
+  return text.match(/\d+(?:\.\d+)?|\d{1,2}:\d{2}/g) ?? [];
+}
+
+export function checkDraft(draft: DraftText, facts: DraftFacts): { ok: true } | { ok: false; reason: string } {
+  const combined = `${draft.subject}\n${draft.body}`;
+  if (facts.findingOutcome !== "late_verified" && ACCUSATION.test(combined)) {
+    return { ok: false, reason: "accusation wording without a late_verified finding" };
+  }
+  if (!combined.includes(facts.caseId)) {
+    return { ok: false, reason: "case id is missing or changed" };
+  }
+  if (facts.itemLabel && !combined.includes(facts.itemLabel)) {
+    return { ok: false, reason: "item label is missing or changed" };
+  }
+  const allowed = factsText(facts);
+  for (const token of tokens(combined)) {
+    if (!allowed.includes(token)) {
+      return { ok: false, reason: "draft introduced a number or time that is not in the facts" };
+    }
+  }
+  return { ok: true };
+}
+
+function factsLine(caseData: Case): string {
   return `Simulated data. Case ${caseData.id}, patient ${caseData.patientLabel}, clinic ${caseData.clinicLabel}, insurer ${caseData.insurerLabel}, service ${caseData.service.name}.`;
 }
 
@@ -49,9 +124,9 @@ function guard(text: string, finding: Finding | undefined): string {
 }
 
 export class TemplateDrafter implements Drafter {
-  draft(action: DraftRequest, context: DraftContext): { subject: string; body: string } {
+  draft(action: DraftRequest, context: DraftContext): DraftText {
     const { caseData } = context;
-    const lead = facts(caseData);
+    const lead = factsLine(caseData);
     let subject = "";
     let body = "";
     if (action.kind === "request_item" || action.kind === "follow_up") {

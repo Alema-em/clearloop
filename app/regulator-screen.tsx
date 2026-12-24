@@ -3,8 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import type { RegulatorSummary } from "../src/domain/regulator";
 import type { FindingOutcome } from "../src/domain/types";
+import type { LanguageModelStatus } from "../src/reader/config";
 import { outcomeBadge, partyLabel } from "../src/ui/badges";
-import { formatHoursPastDue } from "../src/ui/hours";
+import { formatHoursPastDue, languageModelLabel } from "../src/ui/hours";
+
+type RegulatorView = RegulatorSummary & { languageModel: LanguageModelStatus };
 
 const JUMPS = [
   { label: "+1h", hours: 1 },
@@ -48,7 +51,7 @@ function worstRank(outcome: string): number {
 }
 
 export function RegulatorScreen() {
-  const [summary, setSummary] = useState<RegulatorSummary | null>(null);
+  const [summary, setSummary] = useState<RegulatorView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState("all");
@@ -60,7 +63,7 @@ export function RegulatorScreen() {
     const response = await fetch("/api/regulator");
     const payload: unknown = await response.json().catch(() => null);
     if (!response.ok) throw new Error(messageFrom(payload, "The regulator view could not be loaded."));
-    return payload as RegulatorSummary;
+    return payload as RegulatorView;
   }
 
   useEffect(() => {
@@ -186,6 +189,7 @@ export function RegulatorScreen() {
             Regulator view <span className="badge teal">SIMULATED DATA</span>
           </h1>
           <p className="quiet">All 25 synthetic cases at the shared simulated clock.</p>
+          <p className="quiet">{languageModelLabel(summary?.languageModel ?? "off")}</p>
         </div>
         <div className="clock-block">
           <p className="quiet">Simulated time</p>

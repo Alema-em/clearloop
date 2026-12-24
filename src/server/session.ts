@@ -1,4 +1,5 @@
-import { createLoop, type Loop } from "../agent/loop";
+import { createConfiguredLoop } from "../agent/select";
+import type { Loop } from "../agent/loop";
 import type { AuditEntry, ProposedAction } from "../agent/types";
 import { checkCase } from "../domain/check";
 import { nextOwner } from "../domain/owner";
@@ -7,6 +8,7 @@ import { summariseRegulator, type RegulatorSummary } from "../domain/regulator";
 import { getRule } from "../domain/rules";
 import type { FindingOutcome } from "../domain/types";
 import { loadCases, loadRequirements } from "../data/load";
+import { languageModelStatus, type LanguageModelStatus } from "../reader/config";
 import { isScenarioName, loadScenario, type ScenarioName } from "../sim/scenarios";
 import { World } from "../sim/world";
 
@@ -70,6 +72,7 @@ export type CaseView = {
   items: ViewItem[];
   actions: ViewAction[];
   audit: ViewAudit[];
+  languageModel: LanguageModelStatus;
 };
 
 type SessionName = ScenarioName | "fixture";
@@ -85,7 +88,7 @@ const globalStore = globalThis as typeof globalThis & { __clearloop?: Session };
 
 function open(name: ScenarioName): Session {
   const loaded = loadScenario(name);
-  return { name, world: loaded.world, caseId: loaded.caseId, loop: createLoop() };
+  return { name, world: loaded.world, caseId: loaded.caseId, loop: createConfiguredLoop() };
 }
 
 function session(): Session {
@@ -170,6 +173,7 @@ export function readState(): CaseView {
       detail: entry.detail,
       evidence: actions.filter((action) => entry.detail.includes(action.id)).flatMap((action) => action.evidence),
     })),
+    languageModel: languageModelStatus(),
   };
 }
 
@@ -190,7 +194,7 @@ export function openFixtureCase(caseId: string): CaseView {
   if (!caseData) throw new Error("unknown case");
   const now = session().world.now();
   const world = new World(caseData, { caseId, scheduled: [], replies: [] }, now);
-  globalStore.__clearloop = { name: "fixture", world, caseId, loop: createLoop() };
+  globalStore.__clearloop = { name: "fixture", world, caseId, loop: createConfiguredLoop() };
   return readState();
 }
 

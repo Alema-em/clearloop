@@ -18,6 +18,8 @@ npm run demo
 
 `npm run dev` serves the case at http://localhost:3000. The regulator table is at http://localhost:3000/regulator. `npm run eval` prints the metrics and writes `eval-report.md`. `npm run demo` prints the hero transcript in the terminal.
 
+Without `LLM_API_KEY`, `LLM_ENDPOINT`, and `LLM_MODEL`, the reader and the drafter stay in mock mode. The header shows `Language model: off (mock)`. When all three are set, the process calls that endpoint with plain `fetch`. The key is read from the environment and is never written to the log.
+
 ## Design
 
 Clocks, findings, and the next owner are plain deterministic code.
@@ -29,6 +31,8 @@ A missing timestamp or an unverified rule stays unknown.
 ## Privacy and legal
 
 Prototype uses synthetic data only. No live eClaimLink access, no scraping. Any real deployment would need UAE-hosted infrastructure and legal review of the UAE health-data law (Federal Law No. 2 of 2019) and consent. The agent does not replace the regulator, decide medical necessity or adjudicate claims.
+
+Only synthetic text may be sent to a language model. Real health data must never go to an overseas model. UAE health-data law (Federal Law No. 2 of 2019) requires a legal review and, for a live system, UAE-hosted infrastructure.
 
 ## Unverified rules
 

@@ -8,12 +8,14 @@ import {
   readinessCheck,
 } from "../domain/readiness";
 import type { Case, Event, Finding, Party } from "../domain/types";
+import { readerUse } from "../reader/llm";
 import { MockReader } from "../reader/mock";
 import type { MessageReader } from "../reader/types";
 import { senderLabel } from "../sim/sender";
 import type { Message } from "../sim/types";
 import type { World } from "../sim/world";
 import { TemplateDrafter, type Drafter } from "./drafts";
+import { drafterUse } from "./llm-drafter";
 import { HUMAN_REVIEW_QUEUE, type ActionKind, type AuditEntry, type ProposedAction, type ReviewQueue } from "./types";
 
 const MAX_REVISIONS = 2;
@@ -119,7 +121,7 @@ export function createLoop(
     return [...state.planKeyByAction.values()].includes(key);
   }
 
-  function addAction(
+  async function addAction(
     now: Date,
     caseData: Case,
     kind: ActionKind,
@@ -132,7 +134,7 @@ export function createLoop(
     finding: Finding | undefined,
     proposedItemId: string | undefined,
     evidenceQuote?: string,
-  ): void {
+  ): Promise<void> {
     if (knownPlan(planKey)) return;
     const revisions = state.revisions.get(planKey) ?? 0;
     if (revisions >= MAX_REVISIONS) {
@@ -141,10 +143,13 @@ export function createLoop(
     }
     state.sequence += 1;
     const id = `${caseData.id}-action-${state.sequence}`;
-    const drafted = drafter.draft(
+    const drafted = await drafter.draft(
       { kind, caseId: caseData.id, toParty },
       { caseData, itemLabel, finding, proposedItemId, evidenceQuote },
     );
+    const draftedBy = drafterUse(drafter);
+    if (draftedBy === "llm") log(now, "draft", "drafter: llm");
+    if (draftedBy === "template-fallback") log(now, "draft", "drafter: template-fallback");
     const addressedTo = queue === HUMAN_REVIEW_QUEUE ? "human review" : toParty;
     const action: ProposedAction = {
       id,
@@ -163,7 +168,7 @@ export function createLoop(
     log(now, "propose", `${id} ${kind} to ${addressedTo}`);
   }
 
-  function decide(caseData: Case, now: Date): void {
+  async function decide(caseData: Case, now: Date): Promise<void> {
     const findings = checkCase(caseData, now);
     log(
       now,
@@ -182,7 +187,7 @@ export function createLoop(
         log(now, "propose", "no action: missing-timestamp request already on the plan");
         return;
       }
-        addAction(
+        await addAction(
         now,
         caseData,
         "follow_up",
@@ -210,7 +215,7 @@ export function createLoop(
           log(now, "propose", "no action: request already on the plan");
           return;
         }
-        addAction(
+        await addAction(
           now,
           caseData,
           "request_item",
@@ -231,7 +236,7 @@ export function createLoop(
           log(now, "propose", "no action: submission already on the plan");
           return;
         }
-        addAction(
+        await addAction(
           now,
           caseData,
           "submit_preauth",
@@ -260,7 +265,7 @@ export function createLoop(
         return;
       }
       const insurerFinding = findings.find((finding) => finding.ruleId.startsWith("insurer_response"));
-      addAction(
+      await addAction(
         now,
         caseData,
         "follow_up",
@@ -287,7 +292,7 @@ export function createLoop(
         log(now, "propose", "no action: escalation already on the plan");
         return;
       }
-      addAction(
+      await addAction(
         now,
         caseData,
         "escalate",
@@ -311,7 +316,7 @@ export function createLoop(
         log(now, "propose", "no action: requirements proposal already on the plan");
         return;
       }
-      addAction(
+      await addAction(
         now,
         caseData,
         "propose_requirement_update",
@@ -341,6 +346,7 @@ export function createLoop(
       if (state.readMessages.has(message.id)) continue;
       state.readMessages.add(message.id);
       const result = await reader.read(message.body);
+      log(now, "read", `reader: ${readerUse(reader)}`);
       if (!result.ok) {
         notes.push(`${message.id} unreadable: ${result.reason}`);
         continue;
@@ -388,7 +394,7 @@ export function createLoop(
       const sensed = fresh.length === 0 ? "no new events" : `new events: ${fresh.map((event) => event.id).join(", ")}`;
       log(now, "sense", readNotes.length === 0 ? sensed : `${sensed}; ${readNotes.join("; ")}`);
       const before = state.actions.length;
-      decide(caseData, now);
+      await decide(caseData, now);
       if (state.actions.length === before) {
         const last = state.auditLog[state.auditLog.length - 1];
         if (last?.step !== "propose") log(now, "propose", "no action");

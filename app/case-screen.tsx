@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AgentPanel } from "./agent-panel";
 import type { CaseView } from "../src/server/session";
 import { leadOutcome, outcomeBadge, partyLabel } from "../src/ui/badges";
+import { languageModelLabel } from "../src/ui/hours";
 import { demoCaption } from "../src/ui/captions";
 import type { FindingOutcome } from "../src/domain/types";
 import { patientNextStep, roleSeesCaseFile, roleSeesDrafts, type ScreenRole } from "../src/ui/roles";
@@ -164,6 +165,7 @@ export function CaseScreen() {
           <p className="quiet">
             {view.patientLabel} · {view.clinicLabel} · {view.insurerLabel} · {view.serviceName}
           </p>
+          <p className="quiet">{languageModelLabel(view.languageModel)}</p>
         </div>
         <div className="clock-block">
           <p className="quiet">Simulated time</p>
