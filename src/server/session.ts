@@ -9,6 +9,7 @@ import { getRule } from "../domain/rules";
 import type { FindingOutcome } from "../domain/types";
 import { loadCases, loadRequirements } from "../data/load";
 import { languageModelStatus, type LanguageModelStatus } from "../reader/config";
+import { DEMO_APPROVER, DEMO_START, HERO_STORY, type StoryOp } from "../demo/story";
 import { isScenarioName, loadScenario, type ScenarioName } from "../sim/scenarios";
 import { World } from "../sim/world";
 
@@ -190,6 +191,40 @@ export function advanceHours(hours: number): CaseView {
 export function resetSession(): CaseView {
   const name = session().name;
   globalStore.__clearloop = open(isScenarioName(name) ? name : "hero");
+  return readState();
+}
+
+export function resetDemo(): CaseView {
+  globalStore.__clearloop = open("hero");
+  const view = readState();
+  if (view.now !== DEMO_START || view.caseId !== "DX-1042") {
+    throw new Error("demo reset did not return to the 09:00 hero start");
+  }
+  return view;
+}
+
+export function readStateOrReset(): CaseView {
+  try {
+    return readState();
+  } catch {
+    return resetDemo();
+  }
+}
+
+export async function applyStoryOp(op: StoryOp): Promise<CaseView> {
+  const current = readState();
+  if (op.kind === "step") return stepCase(current.caseId);
+  if (op.kind === "advance") return advanceHours(op.hours);
+  const proposed = current.actions.find((action) => action.status === "proposed" && action.kind !== "escalate");
+  if (!proposed) throw new Error("nothing waiting for a scripted approval");
+  return approveAction(proposed.id, DEMO_APPROVER);
+}
+
+export async function playHeroStory(): Promise<CaseView> {
+  resetDemo();
+  for (const op of HERO_STORY) {
+    await applyStoryOp(op);
+  }
   return readState();
 }
 

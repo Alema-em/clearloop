@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Demo reset and Play the whole story
+
+Done:
+- Demo reset always reopens the hero case at 09:00. A warm reset on the dev server took 28 to 35 ms. The first request after the new route compiled took 957 ms.
+- Play the whole story resets the hero case, then advances the scripted steps with a 1.5 second pause and stops at the unsent escalation.
+- The story script is shared by the button and an end-to-end test. The test plays the story through the session API and checks 16:00, 14:40, 15:10, and the waiting escalation.
+- A refresh in the middle of the story restored the open case. An incomplete state falls back to Demo reset instead of crashing.
+- In the browser, Demo reset returned to 09:00, Play the whole story stopped at 16:00 with Approve still waiting, and a mid-story refresh kept the restored case.
+- `npm test` 110/110 and typecheck passed.
+
+Skipped:
+- The older Reset button still resets the current scenario, not always the hero case.
+
 ## 2026-12-24 — Held-out reader evaluation
 
 Done:

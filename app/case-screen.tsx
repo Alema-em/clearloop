@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { AgentPanel, AuditLog } from "./agent-panel";
 import { LaneBoard } from "./lane-board";
 import { StatusMark } from "./status-mark";
+import { HERO_STORY, STORY_PAUSE_MS } from "../src/demo/story";
 import type { CaseView } from "../src/server/session";
 import { partyLabel } from "../src/ui/badges";
+import { isCaseView } from "../src/ui/case-view";
 import { languageModelLabel } from "../src/ui/hours";
 import { demoCaption } from "../src/ui/captions";
 import {
@@ -102,7 +104,21 @@ async function request(url: string, body?: unknown): Promise<CaseView> {
   });
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) throw new Error(messageFrom(payload, "The request failed."));
-  return payload as CaseView;
+  if (!isCaseView(payload)) throw new Error("The case view was incomplete.");
+  return payload;
+}
+
+async function loadState(): Promise<CaseView> {
+  const response = await fetch("/api/state");
+  const payload: unknown = await response.json().catch(() => null);
+  if (response.ok && isCaseView(payload)) return payload;
+  return request("/api/demo-reset");
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
 }
 
 export function CaseScreen() {
@@ -119,8 +135,10 @@ export function CaseScreen() {
   const [showAllClocks, setShowAllClocks] = useState(false);
   const autoRef = useRef(true);
   const lock = useRef(false);
+  const playToken = useRef(0);
   const previousOwner = useRef<string | null>(null);
   const [ownerNote, setOwnerNote] = useState("");
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     autoRef.current = auto;
@@ -133,20 +151,22 @@ export function CaseScreen() {
     (async () => {
       try {
         const requested = new URLSearchParams(window.location.search).get("case");
-        const loaded = requested
-          ? await request("/api/case", { id: requested })
-          : await (async () => {
-              const response = await fetch("/api/state");
-              const payload: unknown = await response.json().catch(() => null);
-              if (!response.ok) throw new Error(messageFrom(payload, "The case could not be loaded."));
-              return payload as CaseView;
-            })();
+        let loaded: CaseView;
+        try {
+          loaded = requested ? await request("/api/case", { id: requested }) : await loadState();
+        } catch {
+          loaded = await request("/api/demo-reset");
+        }
         if (cancel) return;
         setView(loaded);
         const waiting = loaded.actions.some((action) => action.status === "proposed");
         if (autoRef.current && !waiting) {
-          const stepped = await request("/api/step", { caseId: loaded.caseId });
-          if (!cancel) setView(stepped);
+          try {
+            const stepped = await request("/api/step", { caseId: loaded.caseId });
+            if (!cancel) setView(stepped);
+          } catch {
+            if (!cancel) setView(loaded);
+          }
         }
         if (!cancel) setError(null);
       } catch (reason) {
@@ -177,9 +197,57 @@ export function CaseScreen() {
   }
 
   function startDemo() {
+    playToken.current += 1;
+    lock.current = false;
+    setPlaying(false);
     setShowCaptions(true);
     setRole("clinic");
     change("/api/scenario", { name: "hero" });
+  }
+
+  function demoReset() {
+    playToken.current += 1;
+    lock.current = false;
+    setPlaying(false);
+    setRole("clinic");
+    return run(async () => request("/api/demo-reset"));
+  }
+
+  async function playWholeStory() {
+    if (lock.current) return;
+    const token = playToken.current + 1;
+    playToken.current = token;
+    lock.current = true;
+    setBusy(true);
+    setPlaying(true);
+    setError(null);
+    setRole("clinic");
+    setAuto(false);
+    autoRef.current = false;
+    try {
+      let next = await request("/api/demo-reset");
+      if (playToken.current !== token) return;
+      setView(next);
+      for (const op of HERO_STORY) {
+        await wait(STORY_PAUSE_MS);
+        if (playToken.current !== token) return;
+        next = await request("/api/story", op);
+        if (playToken.current !== token) return;
+        setView(next);
+        const escalation = next.actions.find((action) => action.status === "proposed" && action.kind === "escalate");
+        if (escalation) break;
+      }
+    } catch (reason) {
+      if (playToken.current === token) {
+        setError(reason instanceof Error ? reason.message : "The story could not be played.");
+      }
+    } finally {
+      if (playToken.current === token) {
+        lock.current = false;
+        setBusy(false);
+        setPlaying(false);
+      }
+    }
   }
 
   function change(url: string, body: unknown) {
@@ -308,6 +376,12 @@ export function CaseScreen() {
           <button type="button" className="chip-btn" disabled={busy} onClick={startDemo}>
             Replay demo
           </button>
+          <button type="button" className="chip-btn" disabled={busy} onClick={() => void playWholeStory()}>
+            Play the whole story
+          </button>
+          <button type="button" className="chip-btn" disabled={busy && !playing} onClick={() => void demoReset()}>
+            Demo reset
+          </button>
           <button type="button" className="chip-btn" aria-pressed={showCaptions} onClick={() => setShowCaptions((value) => !value)}>
             Captions
           </button>
@@ -379,7 +453,11 @@ export function CaseScreen() {
         </div>
       ) : null}
 
-      {busy ? (
+      {playing ? (
+        <p className="checking" role="status" aria-live="polite">
+          Playing the story
+        </p>
+      ) : busy ? (
         <p className="checking" role="status">
           Agent is checking
         </p>
