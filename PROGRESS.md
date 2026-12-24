@@ -2,6 +2,24 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Final board screenshots
+
+Done:
+- Replaced the hero escalation screenshots at 1440 by 900 (viewport and full page), 390, 768, and 1920, and looked at each image.
+- At 1440 by 900 the hero headline, the past-window number, and the start of the board are visible without scrolling. The ruler shows 09:00. The baton is a 3px path ending in the amber NOW dot with "Waiting for insurer".
+- At 390 the hero and the start of the amber agent panel are on the first screen. Approve and "Also waiting: proposal for human review" are on the second. The vertical board shows short titles at 14px.
+- `npm test` 102/102, typecheck, and `npm run build` passed.
+
+Could not do:
+- The browser's native 200% zoom control was not available. Two substitutes were used. A 720px-wide viewport, which is what a 1440px window becomes at 200% zoom, switched to the stacked layout under 768px and had no horizontal overflow. CSS `zoom: 2` on a 1440px viewport also had no horizontal overflow, but that is not the same as the browser zoom control.
+
+Still to improve:
+- Desktop labels are capped at 170px, so longer titles end in an ellipsis.
+- The Due 15:40 tick still sits on the 15:00 insurer label and the NOW line. On the phone board that due label is hard to read.
+- Phone titles are shortened, for example "Card copy" and "Submitted". The full titles stay in the list under the board.
+- At 390 the case line is cut with an ellipsis so it stays on one line.
+- On the phone board the 09:00 markers sit a little below the 09:00 tick because of the vertical inset.
+
 ## 2026-12-24 — Phone board titles
 
 Done:
