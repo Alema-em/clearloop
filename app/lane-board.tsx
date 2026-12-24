@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ViewEvent, ViewFinding } from "../src/server/session";
+import { layoutLaneLabels } from "../src/ui/board-layout";
 import {
   boardRange,
   clockLimitLabel,
@@ -49,6 +50,9 @@ export function LaneBoard({
   onHover: (id: string | null) => void;
 }) {
   const [vertical, setVertical] = useState(false);
+  const [plotWidth, setPlotWidth] = useState(960);
+  const [openCluster, setOpenCluster] = useState<string | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
@@ -57,6 +61,19 @@ export function LaneBoard({
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
+
+  useEffect(() => {
+    const node = trackRef.current;
+    if (!node) return;
+    const sync = () => {
+      const rect = node.getBoundingClientRect();
+      setPlotWidth((vertical ? rect.height : rect.width) || 960);
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [vertical]);
 
   const range = useMemo(() => boardRange(now, events, findings), [now, events, findings]);
   const ticks = useMemo(() => hourTicks(range), [range]);
@@ -70,20 +87,29 @@ export function LaneBoard({
 
   const missing = events.filter((event) => !event.at || Number.isNaN(Date.parse(event.at)));
 
-  const seenAt = new Map<string, number>();
-  const points = timed.map((event) => {
-    const key = `${laneOf(event.actor)}:${event.at}`;
-    const bump = seenAt.get(key) ?? 0;
-    seenAt.set(key, bump + 1);
-    return {
-      id: event.id,
-      lane: laneOf(event.actor),
-      pct: Math.min(96, positionInRange(Date.parse(event.at as string), range) + bump * 7),
-      title: eventTitle(event),
-      time: formatHourMinute(event.at),
-      future: Date.parse(event.at as string) > nowMs,
-    };
-  });
+  const points = timed.map((event) => ({
+    id: event.id,
+    lane: laneOf(event.actor),
+    pct: positionInRange(Date.parse(event.at as string), range),
+    title: eventTitle(event),
+    time: formatHourMinute(event.at),
+    future: Date.parse(event.at as string) > nowMs,
+  }));
+
+  const laidOut = useMemo(
+    () =>
+      layoutLaneLabels(
+        points.map((point) => ({
+          id: point.id,
+          lane: point.lane,
+          x: (point.pct / 100) * plotWidth,
+          time: point.time,
+          title: point.title,
+        })),
+        plotWidth,
+      ),
+    [points, plotWidth],
+  );
 
   const ownerLane: LaneId =
     ownerParty === "patient" || ownerParty === "clinic" || ownerParty === "insurer" || ownerParty === "regulator"
@@ -141,7 +167,7 @@ export function LaneBoard({
           })}
         </div>
         <div className="board-lanes">
-          {LANES.map((lane) => (
+          {LANES.map((lane, laneNumber) => (
             <div key={lane.id} className={`lane lane-${lane.id}`}>
               <div className="lane-name">
                 <span className={`party-square party-${lane.id}`} />
@@ -151,7 +177,7 @@ export function LaneBoard({
                 </span>
                 <span className="visually-hidden">{lane.label}</span>
               </div>
-              <div className="lane-track">
+              <div className="lane-track" ref={laneNumber === 0 ? trackRef : undefined}>
                 {lane.id === "insurer" && showWindow ? (
                   <>
                     <span
@@ -185,36 +211,53 @@ export function LaneBoard({
                 {lane.id === "regulator" && ownerParty !== "regulator" ? (
                   <span className="lane-idle">No action required</span>
                 ) : null}
-                {points
-                  .filter((point) => point.lane === lane.id)
-                  .map((point, index, list) => {
-                    const close = list.some(
-                      (other, otherIndex) => otherIndex !== index && Math.abs(other.pct - point.pct) < 8,
-                    );
-                    const below = close || index % 2 === 1;
-                    const edge = point.pct < 8 ? "label-start" : point.pct > 92 ? "label-end" : "";
+                {laidOut
+                  .filter((marker) => marker.lane === lane.id)
+                  .map((marker) => {
+                    const pct = plotWidth > 0 ? (marker.x / plotWidth) * 100 : 0;
+                    const hot = marker.ids.includes(selectedId ?? "") || marker.ids.includes(hoverId ?? "");
+                    const future = marker.ids.every((id) => points.find((point) => point.id === id)?.future);
                     return (
                       <button
-                        key={point.id}
+                        key={marker.id}
                         type="button"
-                        className={`marker ${point.future ? "is-future" : ""} ${selectedId === point.id || hoverId === point.id ? "is-hot" : ""} ${below ? "label-below" : ""} ${edge}`}
-                        style={vertical ? { top: `${place(point.pct)}%` } : { left: `${point.pct}%` }}
-                        aria-label={`${point.time} ${point.title}`}
-                        onClick={() => onSelect(point.id)}
-                        onMouseEnter={() => onHover(point.id)}
-                        onMouseLeave={() => onHover(null)}
-                        onFocus={() => onHover(point.id)}
-                        onBlur={() => onHover(null)}
+                        className={`marker ${future ? "is-future" : ""} ${hot ? "is-hot" : ""} ${marker.side === "below" ? "label-below" : ""} ${marker.align === "start" ? "label-start" : ""} ${marker.align === "end" ? "label-end" : ""} ${marker.cluster ? "is-cluster" : ""}`}
+                        style={vertical ? { top: `${place(pct)}%` } : { left: `${pct}%` }}
+                        aria-label={marker.lines.join(". ")}
+                        title={marker.lines.join("\n")}
+                        onClick={() => {
+                          onSelect(marker.ids[0]);
+                          if (marker.cluster) setOpenCluster((current) => (current === marker.id ? null : marker.id));
+                        }}
+                        onMouseEnter={() => {
+                          onHover(marker.ids[0]);
+                          if (marker.cluster) setOpenCluster(marker.id);
+                        }}
+                        onMouseLeave={() => {
+                          onHover(null);
+                          setOpenCluster(null);
+                        }}
+                        onFocus={() => {
+                          onHover(marker.ids[0]);
+                          if (marker.cluster) setOpenCluster(marker.id);
+                        }}
+                        onBlur={() => {
+                          onHover(null);
+                          setOpenCluster(null);
+                        }}
                       >
                         <span className="marker-label">
-                          <span className="marker-time">{point.time}</span>
-                          {points.some(
-                            (other) => other.id !== point.id && other.lane === point.lane && Math.abs(other.pct - point.pct) < 12,
-                          )
-                            ? null
-                            : ` ${point.title}`}
+                          <span className="marker-time">{marker.time}</span> {marker.title}
                         </span>
                         <span className="marker-dot" />
+                        {marker.cluster ? <span className="cluster-count">{marker.count}</span> : null}
+                        {marker.cluster && openCluster === marker.id ? (
+                          <span className="cluster-pop" role="tooltip">
+                            {marker.lines.map((line) => (
+                              <span key={line}>{line}</span>
+                            ))}
+                          </span>
+                        ) : null}
                       </button>
                     );
                   })}

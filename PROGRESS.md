@@ -2,6 +2,24 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Board label collisions
+
+Done:
+- A deterministic layout function sorts events in each lane, caps labels at 170px, keeps them on one line, moves a colliding label below the marker, and merges markers closer than 16px into one cluster with a count badge.
+- Clustered events stay listed in the thread. Hover and focus open a popover with the full list.
+- Labels have a lane-colour background and 4px padding, and they sit above the baton path.
+- Hero escalation screenshots at 1440, 390, 768 and 1920 are in docs/screenshots.
+- `npm test` 100/100 and typecheck passed.
+
+Skipped:
+- The hour ruler, baton path, toolbar height, hero copy, proposal order and phone titles are the next fixes in this pass.
+- 200 percent zoom was not checked in this step.
+
+Still to improve:
+- Long titles are cut with an ellipsis at 170px. The full title is on the marker button and in the thread.
+- 09:00 is still hidden on the hour ruler. The baton still draws a box on the patient and clinic lanes.
+- At 768 the 17:00 tick sits on the NOW tag. The Due 15:40 tick sits on the 15:00 insurer label.
+
 ## 2026-12-24 — Timeline board design pass
 
 Done:
