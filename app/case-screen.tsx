@@ -193,7 +193,6 @@ export function CaseScreen() {
           <p className="case-line">
             {view.caseId} · {view.serviceName} · {view.patientLabel} · {view.clinicLabel} · {view.insurerLabel}
           </p>
-          <p className="quiet">{languageModelLabel(view.languageModel)}</p>
         </div>
         <div className="topbar-meta">
           <span className="sim-box">SIMULATED DATA</span>
@@ -205,20 +204,20 @@ export function CaseScreen() {
 
       <div className="toolbar">
         <fieldset className="roles roles-wide">
-          <legend>View as</legend>
+          <legend className="visually-hidden">View as</legend>
           {ROLES.filter((item) => item !== "regulator").map((item) => (
-            <button key={item} type="button" aria-pressed={role === item} onClick={() => setRole(item)}>
+            <button key={item} type="button" className="chip-btn" aria-pressed={role === item} onClick={() => setRole(item)}>
               <span className={`party-square party-${item}`} />
               {partyLabel(item)}
             </button>
           ))}
-          <a className="role-link" href="/regulator">
+          <a className="role-link chip-btn" href="/regulator">
             <span className="party-square party-regulator" />
             Regulator
           </a>
         </fieldset>
         <label className="roles-narrow" htmlFor="role-select">
-          View as
+          <span className="visually-hidden">View as</span>
           <select
             id="role-select"
             value={role}
@@ -238,7 +237,7 @@ export function CaseScreen() {
           </select>
         </label>
         <label className="scenario" htmlFor="scenario">
-          Scenario
+          <span className="visually-hidden">Scenario</span>
           <select
             id="scenario"
             value={view.scenario}
@@ -257,16 +256,17 @@ export function CaseScreen() {
           </select>
         </label>
         <div className="toolbar-actions">
-          <button type="button" disabled={busy} onClick={startDemo}>
+          <button type="button" className="chip-btn" disabled={busy} onClick={startDemo}>
             Replay demo
           </button>
-          <button type="button" aria-pressed={showCaptions} onClick={() => setShowCaptions((value) => !value)}>
+          <button type="button" className="chip-btn" aria-pressed={showCaptions} onClick={() => setShowCaptions((value) => !value)}>
             Captions
           </button>
-          <button type="button" disabled={busy} onClick={() => change("/api/reset", {})}>
+          <button type="button" className="chip-btn" disabled={busy} onClick={() => change("/api/reset", {})}>
             Reset
           </button>
         </div>
+        <p className="quiet model-chip">{languageModelLabel(view.languageModel)}</p>
       </div>
 
       <section className="hero" aria-labelledby="hero-heading">

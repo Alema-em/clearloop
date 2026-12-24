@@ -2,6 +2,20 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Slim toolbar
+
+Done:
+- View as, Scenario, Replay demo, Captions, Reset and the language-model line sit in one slim toolbar row.
+- The case line stays on one line.
+- At 1440 by 900 the hero headline, the +0:20 past-window number and the start of the board are visible without scrolling.
+- Checked 1440, 390, 768 and 1920. Screenshots replaced in docs/screenshots.
+- `npm test` 100/100 and typecheck passed.
+
+Still to improve:
+- The hero explanation still repeats "Waiting on Northgate Health".
+- The past-window box is still taller than its content.
+- The Due 15:40 tick still sits on the 15:00 insurer label.
+
 ## 2026-12-24 — Baton path
 
 Done:
