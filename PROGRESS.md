@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Hosting readiness
+
+Done:
+- Added `/api/health`. It returns ok, synthetic, and whether the language model is on. No key is included.
+- Wrote `docs/DEPLOY.md` for Vercel or a small VPS from the owner's own account. The three LLM variables are named, with advice to leave them unset for the public demo.
+- A clean clone inside `tmp/clean-clone` installed, built, and started. `/api/health` returned languageModel off. `/`, `/regulator`, and `/api/state` returned the hero case at 09:00.
+- Nothing was deployed or pushed.
+
+Skipped:
+- The clone sat inside this repo, so Next.js warned that a parent package-lock was ignored. The build and start still succeeded.
+
 ## 2026-12-24 — Pitch, demo video, answers, and limits
 
 Done:
