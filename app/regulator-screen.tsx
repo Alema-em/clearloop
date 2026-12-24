@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { RegulatorSummary } from "../src/domain/regulator";
 import type { FindingOutcome } from "../src/domain/types";
 import { outcomeBadge, partyLabel } from "../src/ui/badges";
+import { formatHoursPastDue } from "../src/ui/hours";
 
 const JUMPS = [
   { label: "+1h", hours: 1 },
@@ -32,12 +33,6 @@ function formatWhen(iso: string): string {
   const hours = String(date.getUTCHours()).padStart(2, "0");
   const minutes = String(date.getUTCMinutes()).padStart(2, "0");
   return `${day} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}, ${hours}:${minutes} UTC`;
-}
-
-function formatAge(hours: number | null): string {
-  if (hours === null) return "not timed";
-  const shown = Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
-  return `${shown} h`;
 }
 
 function messageFrom(payload: unknown, fallback: string): string {
@@ -314,7 +309,7 @@ export function RegulatorScreen() {
                     <td>{badge ? <span className={`badge ${badge.tone}`}>{badge.label}</span> : "None"}</td>
                     <td>{partyLabel(row.ownerParty === "none" ? null : row.ownerParty)}</td>
                     <td>{row.ruleId ?? "none"}</td>
-                    <td>{formatAge(row.ageHours)}</td>
+                    <td>{formatHoursPastDue(row.ageHours)}</td>
                   </tr>
                 );
               })}

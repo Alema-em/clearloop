@@ -2,6 +2,12 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Hours past due
+
+Done:
+- The regulator table shows "not yet due" when hours past due would be negative. A missing due time still shows "not timed". Zero and positive hours still show as hours.
+- `formatHoursPastDue` is covered by a test. The domain summary still stores the raw hour difference, including a negative value for a clock that has not reached its limit.
+
 ## 2026-12-08 — Demo polish
 
 Done:
