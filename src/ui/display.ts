@@ -1,0 +1,355 @@
+import type { FindingOutcome } from "../domain/types";
+import { outcomeBadge, partyLabel } from "./badges";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS_LONG = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+export type DisplayFinding = {
+  ruleId: string;
+  outcome: FindingOutcome;
+  reason: string;
+  ownerParty: string;
+  unverified: boolean;
+  dueAt: string | null;
+};
+
+export type DisplayEvent = {
+  id: string;
+  type: string;
+  actor: string;
+  at: string | null;
+  evidenceRef: string | null;
+  detailLabel: string | null;
+};
+
+const CLOCK_LIMITS: Record<string, string> = {
+  preauth_submission: "1 h",
+  insurer_response_elective_outpatient: "6 h",
+  insurer_response_elective_inpatient: "24 h",
+  insurer_response_emergency: "Immediate",
+  written_emergency_approval: "24 h",
+  payment_initial: "45 days",
+  payment_resubmission: "30 days",
+  resubmission_window: "21 days",
+};
+
+const CLOCK_NAMES: Record<string, string> = {
+  preauth_submission: "Pre-authorisation submission",
+  insurer_response_elective_outpatient: "Insurer response",
+  insurer_response_elective_inpatient: "Insurer response",
+  insurer_response_emergency: "Insurer response",
+  written_emergency_approval: "Written emergency approval",
+  payment_initial: "Payment, initial claim",
+  payment_resubmission: "Payment, resubmission",
+  resubmission_window: "Resubmission window",
+};
+
+const EVENT_TITLES: Record<string, string> = {
+  order_created: "Physician order recorded",
+  requirement_requested: "Requirement requested",
+  document_provided: "Document provided",
+  preauth_submitted: "Pre-authorisation submitted",
+  insurer_received: "Insurer received the request",
+  info_requested: "Insurer asked for more information",
+  decision_approved: "Insurer approved",
+  decision_denied: "Insurer denied",
+  claim_submitted: "Claim submitted",
+  claim_rejected: "Claim rejected",
+  resubmitted: "Claim resubmitted",
+  payment_made: "Payment recorded",
+  escalation_sent: "Escalation sent",
+  human_approved: "Human approved",
+  human_rejected: "Human rejected",
+};
+
+function parseIso(iso: string | null): Date | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date;
+}
+
+export function shortPartyName(label: string): string {
+  return label.replace(/\s*\(fictional\)\s*$/i, "").trim() || label;
+}
+
+export function formatClockStamp(iso: string): string {
+  const date = parseIso(iso);
+  if (!date) return "time missing";
+  const weekday = WEEKDAYS[date.getUTCDay()].slice(0, 3).toUpperCase();
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  const month = MONTHS[date.getUTCMonth()].toUpperCase();
+  const hours = String(date.getUTCHours()).padStart(2, "0");
+  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+  const seconds = String(date.getUTCSeconds()).padStart(2, "0");
+  return `${weekday} ${day} ${month} ${hours}:${minutes}:${seconds}`;
+}
+
+export function formatHourMinute(iso: string | null): string {
+  const date = parseIso(iso);
+  if (!date) return "time missing";
+  const hours = String(date.getUTCHours()).padStart(2, "0");
+  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
+
+export function formatDayLine(iso: string): string {
+  const date = parseIso(iso);
+  if (!date) return "Simulated date missing";
+  return `${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTHS_LONG[date.getUTCMonth()]}, simulated`;
+}
+
+export function formatWhen(iso: string | null): string {
+  const date = parseIso(iso);
+  if (!date) return "time missing";
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  const hours = String(date.getUTCHours()).padStart(2, "0");
+  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+  return `${day} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}, ${hours}:${minutes} UTC`;
+}
+
+export function clockLimitLabel(ruleId: string): string {
+  return CLOCK_LIMITS[ruleId] ?? "See rule";
+}
+
+export function clockName(ruleId: string): string {
+  return CLOCK_NAMES[ruleId] ?? ruleId.replaceAll("_", " ");
+}
+
+export function eventTitle(event: DisplayEvent): string {
+  if (event.detailLabel) {
+    if (event.type === "document_provided") return event.detailLabel;
+    if (event.type === "info_requested") return `Asked for ${event.detailLabel}`;
+    if (event.type === "requirement_requested") return event.detailLabel;
+  }
+  return EVENT_TITLES[event.type] ?? event.type.replaceAll("_", " ");
+}
+
+export function eventDetailLine(event: DisplayEvent): string {
+  const actor = partyLabel(event.actor);
+  if (!event.at) return `${actor}. Time missing.`;
+  return `${actor} · ${formatHourMinute(event.at)}`;
+}
+
+export function ownerHeadline(
+  ownerParty: string,
+  labels: { patientLabel: string; clinicLabel: string; insurerLabel: string },
+): { kicker: string; name: string } {
+  if (ownerParty === "patient") return { kicker: "Waiting on", name: shortPartyName(labels.patientLabel) };
+  if (ownerParty === "clinic") return { kicker: "Waiting on", name: shortPartyName(labels.clinicLabel) };
+  if (ownerParty === "insurer") return { kicker: "Waiting on", name: shortPartyName(labels.insurerLabel) };
+  if (ownerParty === "regulator") return { kicker: "Waiting on", name: "Regulator" };
+  return { kicker: "Next owner", name: "Cannot be judged" };
+}
+
+export function heroExplanation(input: {
+  ownerParty: string;
+  ownerReason: string;
+  findings: DisplayFinding[];
+  labels: { patientLabel: string; clinicLabel: string; insurerLabel: string };
+}): string {
+  const headline = ownerHeadline(input.ownerParty, input.labels);
+  const lead = leadFinding(input.findings);
+  const who =
+    input.ownerParty === "unknown"
+      ? "The next owner cannot be judged."
+      : `${headline.kicker} ${headline.name}.`;
+  if (!lead) return `${who} ${sentence(input.ownerReason)}`;
+  if (lead.outcome === "overdue_unverified") {
+    return `${who} ${sentence(lead.reason)} The agent does not call this a confirmed breach.`;
+  }
+  if (lead.outcome === "cannot_verify") {
+    return `${who} ${sentence(lead.reason)}`;
+  }
+  if (lead.outcome === "late_verified") {
+    return `${who} ${sentence(lead.reason)}`;
+  }
+  return `${who} ${sentence(input.ownerReason)}`;
+}
+
+function sentence(text: string): string {
+  const trimmed = text.trim();
+  if (trimmed === "") return "";
+  const capped = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  return /[.!?]$/.test(capped) ? capped : `${capped}.`;
+}
+
+const LEAD_ORDER: FindingOutcome[] = [
+  "cannot_verify",
+  "late_verified",
+  "overdue_unverified",
+  "pending",
+  "on_time",
+];
+
+export function leadFinding(findings: DisplayFinding[]): DisplayFinding | null {
+  for (const outcome of LEAD_ORDER) {
+    const found = findings.find((finding) => finding.outcome === outcome);
+    if (found) return found;
+  }
+  return findings.find((finding) => finding.outcome !== "not_applicable") ?? null;
+}
+
+export type WindowReadout = {
+  label: string;
+  value: string;
+  detail: string;
+  tone: "past" | "remain" | "unknown" | "ok";
+};
+
+export function windowReadout(nowIso: string, findings: DisplayFinding[]): WindowReadout {
+  const lead = leadFinding(findings);
+  if (!lead) {
+    return {
+      label: "Window",
+      value: "—",
+      detail: "No clock is open.",
+      tone: "unknown",
+    };
+  }
+  if (lead.outcome === "cannot_verify" || lead.dueAt === null) {
+    return {
+      label: "Window",
+      value: "Unknown",
+      detail: lead.reason,
+      tone: "unknown",
+    };
+  }
+  const now = parseIso(nowIso);
+  const due = parseIso(lead.dueAt);
+  if (!now || !due) {
+    return {
+      label: "Window",
+      value: "Unknown",
+      detail: "A due time is missing, so the offset cannot be shown.",
+      tone: "unknown",
+    };
+  }
+  const deltaMs = now.getTime() - due.getTime();
+  const limit = clockLimitLabel(lead.ruleId);
+  const dueText = `Due ${formatHourMinute(lead.dueAt)}`;
+  if (lead.outcome === "on_time") {
+    return {
+      label: "On time",
+      value: formatHourMinute(lead.dueAt),
+      detail: `${clockName(lead.ruleId)} · limit ${limit} · ${dueText}`,
+      tone: "ok",
+    };
+  }
+  if (deltaMs > 0) {
+    return {
+      label: lead.outcome === "late_verified" ? "Past window" : "Past window, unverified",
+      value: `+${formatOffset(deltaMs)}`,
+      detail: `${clockName(lead.ruleId)} · limit ${limit} · ${dueText}`,
+      tone: lead.outcome === "late_verified" ? "past" : "past",
+    };
+  }
+  return {
+    label: "Time remaining",
+    value: formatOffset(-deltaMs),
+    detail: `${clockName(lead.ruleId)} · limit ${limit} · ${dueText}`,
+    tone: "remain",
+  };
+}
+
+export function formatOffset(ms: number): string {
+  const totalMinutes = Math.max(0, Math.round(ms / 60_000));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}:${String(minutes).padStart(2, "0")}`;
+}
+
+export function statusWord(outcome: FindingOutcome | "unknown"): string {
+  if (outcome === "unknown") return "Unknown";
+  if (outcome === "pending") return "Not yet due";
+  return outcomeBadge(outcome).label;
+}
+
+export function statusShape(outcome: FindingOutcome | "unknown"): "circle" | "triangle" | "dashed" | "square" | "late" {
+  if (outcome === "on_time") return "circle";
+  if (outcome === "overdue_unverified") return "triangle";
+  if (outcome === "cannot_verify" || outcome === "unknown") return "dashed";
+  if (outcome === "late_verified") return "late";
+  return "square";
+}
+
+export type BoardRange = {
+  startMs: number;
+  endMs: number;
+};
+
+export function boardRange(nowIso: string, events: DisplayEvent[], findings: DisplayFinding[]): BoardRange {
+  const times: number[] = [];
+  const now = parseIso(nowIso);
+  if (now) times.push(now.getTime());
+  for (const event of events) {
+    const at = parseIso(event.at);
+    if (at) times.push(at.getTime());
+  }
+  for (const finding of findings) {
+    const due = parseIso(finding.dueAt);
+    if (due) times.push(due.getTime());
+  }
+  if (times.length === 0) {
+    const fallback = Date.UTC(2026, 3, 6, 9, 0, 0);
+    return { startMs: fallback, endMs: fallback + 8 * 3_600_000 };
+  }
+  const min = Math.min(...times);
+  const max = Math.max(...times);
+  const start = new Date(min);
+  start.setUTCMinutes(0, 0, 0);
+  let endMs = new Date(max).getTime();
+  const end = new Date(endMs);
+  if (end.getUTCMinutes() !== 0 || end.getUTCSeconds() !== 0 || end.getUTCMilliseconds() !== 0) {
+    end.setUTCHours(end.getUTCHours() + 1, 0, 0, 0);
+    endMs = end.getTime();
+  }
+  const minSpan = 8 * 3_600_000;
+  if (endMs - start.getTime() < minSpan) endMs = start.getTime() + minSpan;
+  return { startMs: start.getTime(), endMs };
+}
+
+export function hourTicks(range: BoardRange): number[] {
+  const ticks: number[] = [];
+  const spanHours = (range.endMs - range.startMs) / 3_600_000;
+  const step = spanHours > 36 ? 6 : spanHours > 16 ? 2 : 1;
+  for (let time = range.startMs; time <= range.endMs; time += step * 3_600_000) {
+    ticks.push(time);
+  }
+  if (ticks[ticks.length - 1] !== range.endMs) ticks.push(range.endMs);
+  return ticks;
+}
+
+export function positionInRange(timeMs: number, range: BoardRange): number {
+  const span = range.endMs - range.startMs;
+  if (span <= 0) return 0;
+  return Math.min(100, Math.max(0, ((timeMs - range.startMs) / span) * 100));
+}
+
+export function regulatorHeadline(input: {
+  caseCount: number;
+  overdueUnverified: number;
+  lateVerified: number;
+  cannotVerify: number;
+}): string {
+  const past = input.overdueUnverified + input.lateVerified;
+  const breach =
+    input.lateVerified === 0
+      ? "None is a confirmed breach."
+      : `${input.lateVerified} ${input.lateVerified === 1 ? "is" : "are"} late verified.`;
+  return `${past} of ${input.caseCount} cases are past a window. ${breach}`;
+}

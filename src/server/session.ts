@@ -19,6 +19,7 @@ export type ViewEvent = {
   at: string | null;
   source: string;
   evidenceRef: string | null;
+  detailLabel: string | null;
   provenance: "synthetic";
 };
 
@@ -28,6 +29,7 @@ export type ViewFinding = {
   reason: string;
   ownerParty: string;
   unverified: boolean;
+  dueAt: string | null;
 };
 
 export type ViewItem = {
@@ -140,6 +142,7 @@ export function readState(): CaseView {
       at: event.at,
       source: event.source,
       evidenceRef: event.evidenceRef,
+      detailLabel: event.detail?.label ?? null,
       provenance: "synthetic" as const,
     })),
     findings: checkCase(caseData, now).map((finding) => ({
@@ -148,6 +151,7 @@ export function readState(): CaseView {
       reason: finding.reason,
       ownerParty: finding.ownerParty,
       unverified: unverified(finding.ruleId, finding.outcome),
+      dueAt: finding.dueAt,
     })),
     items: readiness.items.map((item) => ({
       itemId: item.itemId,

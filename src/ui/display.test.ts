@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  boardRange,
+  formatClockStamp,
+  formatOffset,
+  heroExplanation,
+  ownerHeadline,
+  regulatorHeadline,
+  windowReadout,
+  type DisplayFinding,
+} from "./display";
+
+const LABELS = {
+  patientLabel: "Sara Demo",
+  clinicLabel: "Palm Clinic (fictional)",
+  insurerLabel: "Northgate Health (fictional)",
+};
+
+function finding(partial: Partial<DisplayFinding> & Pick<DisplayFinding, "outcome" | "reason">): DisplayFinding {
+  return {
+    ruleId: "insurer_response_elective_outpatient",
+    ownerParty: "insurer",
+    unverified: true,
+    dueAt: "2026-04-06T15:40:00.000Z",
+    ...partial,
+  };
+}
+
+test("the clock stamp uses the simulated UTC time", () => {
+  assert.equal(formatClockStamp("2026-04-06T16:00:00.000Z"), "MON 06 APR 16:00:00");
+});
+
+test("the hero headline names the party who owns the next action", () => {
+  assert.deepEqual(ownerHeadline("insurer", LABELS), { kicker: "Waiting on", name: "Northgate Health" });
+  assert.deepEqual(ownerHeadline("clinic", LABELS), { kicker: "Waiting on", name: "Palm Clinic" });
+  assert.equal(ownerHeadline("unknown", LABELS).name, "Cannot be judged");
+});
+
+test("an unverified overdue finding is not called a confirmed breach", () => {
+  const text = heroExplanation({
+    ownerParty: "insurer",
+    ownerReason: "the pre-authorisation is submitted and the insurer has not decided",
+    findings: [
+      finding({
+        outcome: "overdue_unverified",
+        reason: "past the limit, but this rule is not yet verified against the directive",
+      }),
+    ],
+    labels: LABELS,
+  });
+  assert.match(text, /Waiting on Northgate Health/);
+  assert.match(text, /not yet verified/);
+  assert.match(text, /does not call this a confirmed breach/);
+  assert.doesNotMatch(text, /late verified/i);
+});
+
+test("the window readout uses the checker due time and does not invent one", () => {
+  const overdue = windowReadout("2026-04-06T16:00:00.000Z", [
+    finding({
+      outcome: "overdue_unverified",
+      reason: "past the limit, but this rule is not yet verified against the directive",
+    }),
+  ]);
+  assert.equal(overdue.value, "+0:20");
+  assert.match(overdue.detail, /Due 15:40/);
+
+  const unknown = windowReadout("2026-04-06T16:00:00.000Z", [
+    finding({
+      outcome: "cannot_verify",
+      reason: "Whether an information request pauses the insurer clock is unknown, and an information request is still unanswered.",
+      dueAt: null,
+    }),
+  ]);
+  assert.equal(unknown.value, "Unknown");
+  assert.equal(unknown.tone, "unknown");
+});
+
+test("offset formatting stays in hours and minutes", () => {
+  assert.equal(formatOffset(20 * 60_000), "0:20");
+  assert.equal(formatOffset(80 * 60_000), "1:20");
+});
+
+test("the board range covers the events, the due time and now", () => {
+  const range = boardRange(
+    "2026-04-06T09:00:00.000Z",
+    [{ id: "order", type: "order_created", actor: "clinic", at: "2026-04-06T09:00:00.000Z", evidenceRef: null, detailLabel: null }],
+    [finding({ outcome: "pending", reason: "not yet due", dueAt: "2026-04-06T10:00:00.000Z", ruleId: "preauth_submission" })],
+  );
+  assert.equal(range.startMs, Date.parse("2026-04-06T09:00:00.000Z"));
+  assert.ok(range.endMs - range.startMs >= 8 * 3_600_000);
+});
+
+test("the regulator headline counts past windows without calling unverified clocks a breach", () => {
+  assert.equal(
+    regulatorHeadline({ caseCount: 25, overdueUnverified: 10, lateVerified: 0, cannotVerify: 3 }),
+    "10 of 25 cases are past a window. None is a confirmed breach.",
+  );
+});
