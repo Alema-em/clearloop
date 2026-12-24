@@ -226,6 +226,19 @@ export function rejectAction(actionId: string, who: string, reason: string): Cas
   return readState();
 }
 
+export async function playInsurer(body: string): Promise<CaseView> {
+  const text = typeof body === "string" ? body.trim() : "";
+  if (text === "") throw new Error("The reader could not understand that message. Nothing was changed.");
+  const current = session();
+  const result = await current.loop.interpret(text);
+  if (!result.ok || result.event.type === "other") {
+    throw new Error("The reader could not understand that message. Nothing was changed.");
+  }
+  current.world.receiveInsurer(current.caseId, text);
+  await current.loop.step(current.world, current.caseId, current.world.now());
+  return readState();
+}
+
 export function editAction(actionId: string, body: string): CaseView {
   const current = session();
   const before = current.loop.actions().find((action) => action.id === actionId)?.draftBody;

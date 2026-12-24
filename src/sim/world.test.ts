@@ -95,6 +95,16 @@ test("the hero script plays from the order through the insurer reply", () => {
   assert.equal(world.inbox()[0]?.body, INFO_TEXT);
 });
 
+test("a live insurer reply lands in the inbox and reset clears it", () => {
+  const world = heroWorld();
+  const message = world.receiveInsurer("DX-1042", "Your pre-authorisation is approved.");
+  assert.equal(message.from, "insurer");
+  assert.equal(world.inbox().length, 1);
+  assert.equal(world.getCase("DX-1042").events.length, 1);
+  world.reset();
+  assert.equal(world.inbox().length, 0);
+});
+
 test("reset restores the clock, the case, and the messages", () => {
   const world = heroWorld();
   world.send(approved({ id: "m-referral", to: "clinic", body: "Please send the Referral letter." }));

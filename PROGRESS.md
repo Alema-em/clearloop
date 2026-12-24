@@ -2,6 +2,12 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Play the insurer
+
+Done:
+- The case screen has a Play the insurer box: a text area, three example buttons (asks for a report, approves, denies with a reason), and Submit insurer reply.
+- A readable reply is placed in the inbox, the reader turns it into an event, and the agent runs a step. If the reader returns a failure or `other`, the screen says the message could not be understood and the case does not change.
+
 ## 2026-12-24 — Language model reader and drafter
 
 Done:

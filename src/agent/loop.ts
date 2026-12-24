@@ -10,7 +10,7 @@ import {
 import type { Case, Event, Finding, Party } from "../domain/types";
 import { readerUse } from "../reader/llm";
 import { MockReader } from "../reader/mock";
-import type { MessageReader } from "../reader/types";
+import type { MessageReader, ReaderResult } from "../reader/types";
 import { senderLabel } from "../sim/sender";
 import type { Message } from "../sim/types";
 import type { World } from "../sim/world";
@@ -33,6 +33,7 @@ type LoopState = {
 
 export type Loop = {
   step(world: World, caseId: string, now: Date): Promise<void>;
+  interpret(message: string): Promise<ReaderResult>;
   approve(world: World, actionId: string, who: string): void;
   reject(actionId: string, who: string, reason: string): void;
   edit(actionId: string, newBody: string): void;
@@ -383,6 +384,10 @@ export function createLoop(
   }
 
   return {
+    interpret(message) {
+      return reader.read(message);
+    },
+
     async step(world, caseId, now) {
       state.lastNow = new Date(now.getTime());
       const readNotes = await readInsurerMessages(world, caseId, now);

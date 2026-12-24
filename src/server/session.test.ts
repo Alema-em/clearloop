@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advanceHours, approveAction, loadNamedScenario, openFixtureCase, readRegulator, stepCase } from "./session";
+import {
+  advanceHours,
+  approveAction,
+  loadNamedScenario,
+  openFixtureCase,
+  playInsurer,
+  readRegulator,
+  readState,
+  stepCase,
+} from "./session";
 
 test("approve clicks and a 7 hour jump reach the escalation still unsent", async () => {
   let view = loadNamedScenario("hero");
@@ -38,6 +47,25 @@ test("approve clicks and a 7 hour jump reach the escalation still unsent", async
     view.actions.some((action) => action.kind === "escalate" && action.status === "sent"),
     false,
   );
+});
+
+test("a typed insurer reply becomes an event, and an unreadable reply changes nothing", async () => {
+  let view = loadNamedScenario("hero");
+  view = await stepCase(view.caseId);
+  const before = view.events.map((event) => event.id);
+  await assert.rejects(() => playInsurer("The purple calendar sang at noon."), /could not understand/);
+  const unchanged = readState();
+  assert.deepEqual(
+    unchanged.events.map((event) => event.id),
+    before,
+  );
+  view = await playInsurer("Please send the attending radiologist's clinical summary.");
+  const read = view.events.find((event) => event.type === "info_requested");
+  assert.ok(read);
+  assert.equal(read.source, "message-reader");
+  assert.match(read.evidenceRef ?? "", /clinical summary/);
+  view = await playInsurer("Your pre-authorisation is approved.");
+  assert.equal(view.events.some((event) => event.type === "decision_approved"), true);
 });
 
 test("a dataset case opens at the current simulated time and the regulator list stays at 25", () => {

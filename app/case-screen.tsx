@@ -26,6 +26,12 @@ const JUMPS = [
 
 const APPROVER = "demo reviewer";
 
+const INSURER_EXAMPLES = [
+  { label: "Asks for a report", body: "Please send the attending radiologist's clinical summary." },
+  { label: "Approves", body: "Your pre-authorisation is approved." },
+  { label: "Denies with a reason", body: "The request is denied because the notes are incomplete." },
+];
+
 function formatWhen(iso: string | null): string {
   if (!iso) return "time missing";
   const date = new Date(iso);
@@ -69,6 +75,7 @@ export function CaseScreen() {
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(true);
   const [showCaptions, setShowCaptions] = useState(false);
+  const [insurerText, setInsurerText] = useState("");
   const autoRef = useRef(true);
   const lock = useRef(false);
 
@@ -250,6 +257,45 @@ export function CaseScreen() {
           {error}
         </p>
       ) : null}
+
+      <section className="card insurer-box" aria-labelledby="insurer-heading">
+        <h2 id="insurer-heading">Play the insurer</h2>
+        <p className="quiet">Type any reply as the insurer. The reader turns it into an event. Simulated data only.</p>
+        <div className="jumps" role="group" aria-label="Example insurer replies">
+          {INSURER_EXAMPLES.map((example) => (
+            <button
+              key={example.label}
+              type="button"
+              disabled={busy}
+              onClick={() => setInsurerText(example.body)}
+            >
+              {example.label}
+            </button>
+          ))}
+        </div>
+        <label className="insurer-label" htmlFor="insurer-reply">
+          Insurer reply
+          <textarea
+            id="insurer-reply"
+            value={insurerText}
+            disabled={busy}
+            onChange={(event) => setInsurerText(event.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              const next = await request("/api/insurer-reply", { body: insurerText });
+              setInsurerText("");
+              return next;
+            })
+          }
+        >
+          Submit insurer reply
+        </button>
+      </section>
 
       {showCaptions ? (
         <p className="caption" aria-live="polite">

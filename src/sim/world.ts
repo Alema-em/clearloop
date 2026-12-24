@@ -62,6 +62,23 @@ export class World {
     return clone(this.received);
   }
 
+  /** A live insurer reply typed on the case screen. Incoming, so it needs no approver. */
+  receiveInsurer(caseId: string, body: string): Message {
+    if (!this.cases.has(caseId)) throw new Error(`unknown case ${caseId}`);
+    const message: Message = {
+      id: `live-insurer-${this.received.length + 1}`,
+      caseId,
+      from: "insurer",
+      to: "clinic",
+      channel: "simulated",
+      subject: "Insurer reply",
+      body,
+      approvedBy: null,
+    };
+    this.received.push(clone(message));
+    return clone(message);
+  }
+
   send(message: Message): void {
     if (message.channel !== "simulated") {
       throw new Error("message rejected: channel must be simulated");

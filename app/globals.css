@@ -250,6 +250,18 @@ h2 {
   color: var(--muted);
 }
 
+.insurer-box {
+  margin: 0 0 1rem;
+}
+
+.insurer-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.75rem 0;
+  color: var(--muted);
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
