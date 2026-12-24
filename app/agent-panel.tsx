@@ -3,18 +3,8 @@
 import { useEffect, useState } from "react";
 import type { ViewAction, ViewAudit, ViewFinding } from "../src/server/session";
 import { partyLabel } from "../src/ui/badges";
+import { formatHourMinute, formatWhen } from "../src/ui/display";
 import type { ScreenRole } from "../src/ui/roles";
-
-function formatWhen(iso: string | null): string {
-  if (!iso) return "time missing";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "time missing";
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  const hours = String(date.getUTCHours()).padStart(2, "0");
-  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
-  return `${day} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}, ${hours}:${minutes} UTC`;
-}
 
 type AgentPanelProps = {
   role: ScreenRole;
@@ -24,6 +14,7 @@ type AgentPanelProps = {
   error: string | null;
   busy: boolean;
   auto: boolean;
+  checking: boolean;
   onAuto: (value: boolean) => void;
   onStep: () => void;
   onApprove: (id: string, body: string) => void;
@@ -36,21 +27,26 @@ export function AgentPanel(props: AgentPanelProps) {
   const settled = props.actions.filter((action) => action.status !== "proposed");
 
   return (
-    <aside className="card agent" aria-labelledby="agent-heading">
-      <div className="agent-head">
-        <h2 id="agent-heading">Agent</h2>
+    <aside className="agent-panel" aria-labelledby="agent-heading">
+      <div className="agent-strip">
+        <p className="agent-kicker">AGENT PROPOSES</p>
+        <p className="agent-wait">{proposed.length > 0 ? "Waiting for you" : "Nothing waiting"}</p>
+      </div>
+      <div className="agent-tools">
         <button type="button" disabled={props.busy} onClick={props.onStep}>
           Run agent step
         </button>
         <label className="auto">
-          <input
-            type="checkbox"
-            checked={props.auto}
-            onChange={(event) => props.onAuto(event.target.checked)}
-          />
+          <input type="checkbox" checked={props.auto} onChange={(event) => props.onAuto(event.target.checked)} />
           Auto
         </label>
       </div>
+
+      {props.checking ? (
+        <p className="checking" role="status">
+          Agent is checking
+        </p>
+      ) : null}
 
       {props.error ? (
         <p className="alert" role="alert">
@@ -58,7 +54,7 @@ export function AgentPanel(props: AgentPanelProps) {
         </p>
       ) : null}
 
-      {proposed.length === 0 ? <p>Nothing is waiting for approval.</p> : null}
+      {proposed.length === 0 && !props.checking ? <p className="agent-empty">Nothing is waiting for approval.</p> : null}
       {proposed.map((action) => (
         <ActionCard
           key={action.id}
@@ -78,9 +74,7 @@ export function AgentPanel(props: AgentPanelProps) {
             {action.queue === "human_review" ? "Human review" : partyLabel(action.toParty)} · {action.subject}
           </p>
           {action.status === "sent" ? (
-            <p>
-              Sent (simulated){action.sentAt ? ` · ${formatWhen(action.sentAt)}` : ""}
-            </p>
+            <p>Sent (simulated){action.sentAt ? ` · ${formatWhen(action.sentAt)}` : ""}</p>
           ) : action.status === "accepted" ? (
             <p>Accepted for review</p>
           ) : (
@@ -92,27 +86,45 @@ export function AgentPanel(props: AgentPanelProps) {
         </article>
       ))}
 
-      <h3>Audit log</h3>
-      {props.audit.length === 0 ? <p>No audit entries yet.</p> : null}
-      <ul className="audit">
-        {props.audit.map((entry, index) => (
+      <p className="agent-footer">Nothing leaves until you approve. The agent cannot change the rules.</p>
+    </aside>
+  );
+}
+
+export function AuditLog({ audit }: { audit: ViewAudit[] }) {
+  const [open, setOpen] = useState(false);
+  const newest = [...audit].slice(0, 3);
+  const rows = open ? audit : newest;
+
+  return (
+    <section className="audit-block" aria-labelledby="audit-heading">
+      <div className="audit-head">
+        <h2 id="audit-heading">Audit log</h2>
+        <p className="quiet">{audit.length} entries</p>
+      </div>
+      {audit.length === 0 ? <p>No audit entries yet.</p> : null}
+      <ol className="audit">
+        {rows.map((entry, index) => (
           <li key={`${entry.at}-${entry.step}-${index}`}>
-            <details>
-              <summary>
-                {formatWhen(entry.at)} · {entry.step}
-              </summary>
-              <p>{entry.detail}</p>
-              {entry.evidence.length === 0 ? <p className="quiet">No evidence reference on this line.</p> : null}
-              {entry.evidence.map((ref) => (
-                <p key={ref} className="evidence">
-                  Evidence: {ref}
-                </p>
-              ))}
-            </details>
+            <p className="audit-meta">
+              <span className="mono">{formatHourMinute(entry.at)}</span>
+              <span className="kind-chip">{entry.step}</span>
+            </p>
+            <p className="audit-text">{entry.detail}</p>
+            {entry.evidence.map((ref) => (
+              <p key={ref} className="evidence">
+                {ref}
+              </p>
+            ))}
           </li>
         ))}
-      </ul>
-    </aside>
+      </ol>
+      {audit.length > 3 ? (
+        <button type="button" className="text-button" onClick={() => setOpen((value) => !value)}>
+          {open ? "Show newest" : "Show all"}
+        </button>
+      ) : null}
+    </section>
   );
 }
 
@@ -134,74 +146,71 @@ function ActionCard({
   onReject: (id: string) => void;
 }) {
   const [draft, setDraft] = useState(action.body);
+  const proposal = action.kind === "propose_requirement_update";
 
   useEffect(() => {
     setDraft(action.body);
   }, [action.id, action.body]);
 
   const linked = action.findingIds.map((ruleId) => findings.find((finding) => finding.ruleId === ruleId) ?? null);
+  const recipient = action.queue === "human_review" ? "Human review queue" : partyLabel(action.toParty);
 
   return (
     <article className="action" aria-labelledby={`action-${action.id}`}>
-      {action.kind === "propose_requirement_update" ? (
-        <p className="tag">Proposal for human review. The agent cannot change the rules.</p>
-      ) : null}
-      <h3 id={`action-${action.id}`}>Proposed action</h3>
-      {action.queue === "human_review" ? (
-        <>
-          <p>Human review queue</p>
-          <p className="event-title">{action.subject}</p>
-          <label htmlFor={`draft-${action.id}`}>Draft body</label>
-          <textarea id={`draft-${action.id}`} value={draft} onChange={(event) => setDraft(event.target.value)} />
-        </>
-      ) : role === "insurer" ? (
-        <dl className="fields">
-          <div>
-            <dt>Recipient</dt>
-            <dd>{partyLabel(action.toParty)}</dd>
-          </div>
-          <div>
-            <dt>Subject</dt>
-            <dd>{action.subject}</dd>
-          </div>
-          <div>
-            <dt>
-              <label htmlFor={`draft-${action.id}`}>Request</label>
-            </dt>
-            <dd>
-              <textarea id={`draft-${action.id}`} value={draft} onChange={(event) => setDraft(event.target.value)} />
-            </dd>
-          </div>
-        </dl>
-      ) : (
-        <>
-          <p>For the {partyLabel(action.toParty).toLowerCase()}</p>
-          <p className="event-title">{action.subject}</p>
-          <label htmlFor={`draft-${action.id}`}>Draft body</label>
-          <textarea id={`draft-${action.id}`} value={draft} onChange={(event) => setDraft(event.target.value)} />
-        </>
-      )}
-      <p className="quiet">Based on</p>
-      <ul className="links">
-        {linked.length === 0 ? <li>No timing finding is attached.</li> : null}
+      {proposal ? <p className="proposal-label">Proposal for human review</p> : null}
+      <h2 id={`action-${action.id}`}>{action.subject}</h2>
+      <p className="based-label">Based on</p>
+      <ul className="chips">
+        {linked.length === 0 ? <li className="chip">No timing finding is attached</li> : null}
         {linked.map((finding, index) =>
           finding ? (
             <li key={finding.ruleId}>
-              <a href={`#finding-${finding.ruleId}`}>{finding.ruleId}</a>
+              <a className="chip" href={`#finding-${finding.ruleId}`}>
+                {finding.ruleId}
+              </a>
             </li>
           ) : (
-            <li key={action.findingIds[index]}>{action.findingIds[index]}</li>
+            <li key={action.findingIds[index]} className="chip">
+              {action.findingIds[index]}
+            </li>
           ),
         )}
+        {action.evidence.map((ref) => (
+          <li key={ref} className="chip">
+            {ref}
+          </li>
+        ))}
       </ul>
-      <div className="jumps">
-        <button type="button" disabled={busy || draft.trim() === ""} onClick={() => onApprove(action.id, draft)}>
-          Approve
+      {role === "insurer" && !proposal ? (
+        <p className="quiet">Recipient, subject, and request</p>
+      ) : null}
+      <div className="draft-box">
+        <p className="draft-route">
+          To {recipient} · From Clearloop agent
+        </p>
+        <label className="visually-hidden" htmlFor={`draft-${action.id}`}>
+          Draft body
+        </label>
+        <textarea
+          id={`draft-${action.id}`}
+          aria-label="Draft body"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+      </div>
+      <div className="agent-buttons">
+        <button
+          type="button"
+          className="approve"
+          disabled={busy || draft.trim() === ""}
+          onClick={() => onApprove(action.id, draft)}
+        >
+          {proposal ? "Accept for review" : "Approve and send (simulated)"}
         </button>
         <button type="button" disabled={busy || draft.trim() === ""} onClick={() => onEdit(action.id, draft)}>
           Edit
         </button>
-        <button type="button" disabled={busy} onClick={() => onReject(action.id)}>
+        <button type="button" className="text-button" disabled={busy} onClick={() => onReject(action.id)}>
           Reject
         </button>
       </div>

@@ -1,12 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AgentPanel } from "./agent-panel";
+import { AgentPanel, AuditLog } from "./agent-panel";
+import { LaneBoard } from "./lane-board";
+import { StatusMark } from "./status-mark";
 import type { CaseView } from "../src/server/session";
-import { leadOutcome, outcomeBadge, partyLabel } from "../src/ui/badges";
+import { partyLabel } from "../src/ui/badges";
 import { languageModelLabel } from "../src/ui/hours";
 import { demoCaption } from "../src/ui/captions";
-import type { FindingOutcome } from "../src/domain/types";
+import {
+  clockLimitLabel,
+  clockName,
+  eventDetailLine,
+  eventTitle,
+  formatClockStamp,
+  formatDayLine,
+  formatHourMinute,
+  heroExplanation,
+  ownerHeadline,
+  windowReadout,
+} from "../src/ui/display";
 import { patientNextStep, roleSeesCaseFile, roleSeesDrafts, type ScreenRole } from "../src/ui/roles";
 
 const ROLES: ScreenRole[] = ["patient", "clinic", "insurer", "regulator"];
@@ -17,11 +30,11 @@ const SCENARIOS = [
 ];
 
 const JUMPS = [
-  { label: "+1h", hours: 1 },
-  { label: "+6h", hours: 6 },
-  { label: "+7h", hours: 7 },
-  { label: "+24h", hours: 24 },
-  { label: "+7d", hours: 24 * 7 },
+  { label: "+1 h", hours: 1 },
+  { label: "+6 h", hours: 6 },
+  { label: "+7 h", hours: 7 },
+  { label: "+24 h", hours: 24 },
+  { label: "+7 d", hours: 24 * 7 },
 ];
 
 const APPROVER = "demo reviewer";
@@ -31,24 +44,6 @@ const INSURER_EXAMPLES = [
   { label: "Approves", body: "Your pre-authorisation is approved." },
   { label: "Denies with a reason", body: "The request is denied because the notes are incomplete." },
 ];
-
-function formatWhen(iso: string | null): string {
-  if (!iso) return "time missing";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "time missing";
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  const hours = String(date.getUTCHours()).padStart(2, "0");
-  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
-  return `${day} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}, ${hours}:${minutes} UTC`;
-}
-
-function roleHeading(role: ScreenRole): string {
-  if (role === "patient") return "What this means for the patient";
-  if (role === "clinic") return "What this means for the clinic";
-  if (role === "insurer") return "What this means for the insurer";
-  return "What this means for the regulator";
-}
 
 function messageFrom(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") {
@@ -76,8 +71,12 @@ export function CaseScreen() {
   const [auto, setAuto] = useState(true);
   const [showCaptions, setShowCaptions] = useState(false);
   const [insurerText, setInsurerText] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoverId, setHoverId] = useState<string | null>(null);
   const autoRef = useRef(true);
   const lock = useRef(false);
+  const previousOwner = useRef<string | null>(null);
+  const [ownerNote, setOwnerNote] = useState("");
 
   useEffect(() => {
     autoRef.current = auto;
@@ -147,6 +146,20 @@ export function CaseScreen() {
     });
   }
 
+  function selectEvent(id: string) {
+    setSelectedId(id);
+    const row = document.getElementById(`event-${id}`);
+    row?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  useEffect(() => {
+    if (!view) return;
+    if (previousOwner.current !== null && previousOwner.current !== view.ownerParty) {
+      setOwnerNote(`The baton is now with ${partyLabel(view.ownerParty)}.`);
+    }
+    previousOwner.current = view.ownerParty;
+  }, [view]);
+
   if (!view) {
     return (
       <main className="screen">
@@ -155,60 +168,75 @@ export function CaseScreen() {
     );
   }
 
-  const lead = leadOutcome(view.findings.map((finding) => finding.outcome));
-  const leadBadge = lead ? outcomeBadge(lead) : { label: "No open clock", tone: "neutral" as const };
   const missing = view.items.filter((item) => item.status === "missing");
   const seesFile = roleSeesCaseFile(role);
   const seesDrafts = roleSeesDrafts(role);
+  const headline = ownerHeadline(view.ownerParty, view);
+  const explanation =
+    role === "patient"
+      ? patientNextStep(view.items)
+      : heroExplanation({
+          ownerParty: view.ownerParty,
+          ownerReason: view.ownerReason,
+          findings: view.findings,
+          labels: view,
+          missing: missing.map((item) => ({ label: item.label, heldBy: item.heldBy })),
+        });
+  const windowBox = windowReadout(view.now, view.findings);
+  const proposed = view.actions.find((action) => action.status === "proposed") ?? null;
 
   return (
-    <main className="screen">
-      <header className="top">
-        <div>
-          <p className="brand">Clearloop</p>
-          <h1>
-            Case {view.caseId} <span className="badge teal">SIMULATED DATA</span>
-          </h1>
-          <p className="quiet">
-            {view.patientLabel} · {view.clinicLabel} · {view.insurerLabel} · {view.serviceName}
+    <main className="screen case-screen">
+      <header className="topbar">
+        <div className="topbar-brand">
+          <p className="brand">CLEARLOOP</p>
+          <p className="case-line">
+            {view.caseId} · {view.serviceName} · {view.patientLabel} · {view.clinicLabel} · {view.insurerLabel}
           </p>
           <p className="quiet">{languageModelLabel(view.languageModel)}</p>
         </div>
-        <div className="clock-block">
-          <p className="quiet">Simulated time</p>
-          <p className="clock" aria-live="polite">
-            {formatWhen(view.now)}
+        <div className="topbar-meta">
+          <span className="sim-box">SIMULATED DATA</span>
+          <p className="clock-box" aria-live="polite">
+            {formatClockStamp(view.now)}
           </p>
-          <div className="jumps" role="group" aria-label="Move the simulated clock">
-            {JUMPS.map((jump) => (
-              <button
-                key={jump.label}
-                type="button"
-                disabled={busy}
-                onClick={() => change("/api/advance", { hours: jump.hours })}
-              >
-                {jump.label}
-              </button>
-            ))}
-            <button type="button" disabled={busy} onClick={() => change("/api/reset", {})}>
-              Reset
-            </button>
-          </div>
         </div>
       </header>
 
       <div className="toolbar">
-        <fieldset className="roles">
+        <fieldset className="roles roles-wide">
           <legend>View as</legend>
           {ROLES.filter((item) => item !== "regulator").map((item) => (
             <button key={item} type="button" aria-pressed={role === item} onClick={() => setRole(item)}>
+              <span className={`party-square party-${item}`} />
               {partyLabel(item)}
             </button>
           ))}
           <a className="role-link" href="/regulator">
+            <span className="party-square party-regulator" />
             Regulator
           </a>
         </fieldset>
+        <label className="roles-narrow" htmlFor="role-select">
+          View as
+          <select
+            id="role-select"
+            value={role}
+            onChange={(event) => {
+              const next = event.target.value;
+              if (next === "regulator") {
+                window.location.href = "/regulator";
+                return;
+              }
+              setRole(next as ScreenRole);
+            }}
+          >
+            <option value="patient">Patient</option>
+            <option value="clinic">Clinic</option>
+            <option value="insurer">Insurer</option>
+            <option value="regulator">Regulator</option>
+          </select>
+        </label>
         <label className="scenario" htmlFor="scenario">
           Scenario
           <select
@@ -228,29 +256,73 @@ export function CaseScreen() {
             ))}
           </select>
         </label>
-        <div className="jumps">
+        <div className="toolbar-actions">
           <button type="button" disabled={busy} onClick={startDemo}>
-            Demo mode
+            Replay demo
           </button>
           <button type="button" aria-pressed={showCaptions} onClick={() => setShowCaptions((value) => !value)}>
             Captions
           </button>
+          <button type="button" disabled={busy} onClick={() => change("/api/reset", {})}>
+            Reset
+          </button>
         </div>
       </div>
 
-      <section className="card" aria-labelledby="role-heading">
-        <h2 id="role-heading">{roleHeading(role)}</h2>
-        {role === "patient" ? (
-          <p className="turn">{patientNextStep(view.items)}</p>
-        ) : (
-          <p className="turn">
-            <strong>{partyLabel(view.ownerParty)}</strong> — {view.ownerReason}
+      <section className="hero" aria-labelledby="hero-heading">
+        <div className="hero-copy">
+          <p className="next-kicker">NEXT ACTION</p>
+          <h1 id="hero-heading">
+            <span className="hero-wait">{headline.kicker}</span>
+            <span className="hero-who">{headline.name}</span>
+          </h1>
+          <p className="hero-explain">{explanation}</p>
+          <p className="live-region" aria-live="polite">
+            {ownerNote}
+            {proposed ? ` The agent proposes: ${proposed.subject}.` : ""}
           </p>
-        )}
-        <p>
-          Clock status <span className={`badge ${leadBadge.tone}`}>{leadBadge.label}</span>
-        </p>
+        </div>
+        <div className={`window-box tone-${windowBox.tone}`}>
+          <p className="window-label">{windowBox.label}</p>
+          <p className="window-value">{windowBox.value}</p>
+          <p className="window-detail">{windowBox.detail}</p>
+        </div>
       </section>
+
+      {seesDrafts ? (
+        <div className="agent-slot agent-phone">
+          <AgentPanel
+            role={role}
+            actions={view.actions}
+            audit={view.audit}
+            findings={view.findings}
+            error={error}
+            busy={busy}
+            auto={auto}
+            checking={busy}
+            onAuto={setAuto}
+            onStep={() => run(() => request("/api/step", { caseId: view.caseId }))}
+            onApprove={(id, body) =>
+              run(async () => {
+                const current = view.actions.find((action) => action.id === id);
+                if (current && body !== current.body) {
+                  await request(`/api/action/${encodeURIComponent(id)}/edit`, { body });
+                }
+                let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER });
+                if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
+                return next;
+              })
+            }
+            onEdit={(id, body) => change(`/api/action/${encodeURIComponent(id)}/edit`, { body })}
+            onReject={(id) =>
+              change(`/api/action/${encodeURIComponent(id)}/reject`, {
+                who: APPROVER,
+                reason: "rejected from the case screen",
+              })
+            }
+          />
+        </div>
+      ) : null}
 
       {error && !seesDrafts ? (
         <p className="alert" role="alert">
@@ -258,17 +330,49 @@ export function CaseScreen() {
         </p>
       ) : null}
 
-      <section className="card insurer-box" aria-labelledby="insurer-heading">
+      <p className="guide">Read left to right. The amber line is the baton: it shows who had the case and who has it now.</p>
+
+      {seesFile || role === "patient" ? (
+        <LaneBoard
+          now={view.now}
+          events={view.events}
+          findings={view.findings}
+          ownerParty={view.ownerParty}
+          selectedId={selectedId}
+          hoverId={hoverId}
+          onSelect={selectEvent}
+          onHover={setHoverId}
+        />
+      ) : null}
+
+      <div className="fast-forward" role="group" aria-label="Move the simulated clock">
+        {JUMPS.map((jump) => (
+          <button
+            key={jump.label}
+            type="button"
+            disabled={busy}
+            onClick={() => change("/api/advance", { hours: jump.hours })}
+          >
+            {jump.label}
+          </button>
+        ))}
+        <button type="button" className="replay" disabled={busy} onClick={startDemo}>
+          Replay demo
+        </button>
+      </div>
+
+      {showCaptions ? (
+        <p className="caption" aria-live="polite">
+          {demoCaption(proposed ?? view.actions[view.actions.length - 1] ?? null)}
+        </p>
+      ) : null}
+
+      <section className="insurer-box" aria-labelledby="insurer-heading">
         <h2 id="insurer-heading">Play the insurer</h2>
         <p className="quiet">Type any reply as the insurer. The reader turns it into an event. Simulated data only.</p>
-        <div className="jumps" role="group" aria-label="Example insurer replies">
+        <div className="example-row" role="group" aria-label="Example insurer replies">
           {INSURER_EXAMPLES.map((example) => (
-            <button
-              key={example.label}
-              type="button"
-              disabled={busy}
-              onClick={() => setInsurerText(example.body)}
-            >
+            <button key={example.label} type="button" disabled={busy} onClick={() => setInsurerText(example.body)}>
               {example.label}
             </button>
           ))}
@@ -297,23 +401,13 @@ export function CaseScreen() {
         </button>
       </section>
 
-      {showCaptions ? (
-        <p className="caption" aria-live="polite">
-          {demoCaption(
-            [...view.actions].reverse().find((action) => action.status === "proposed") ??
-              view.actions[view.actions.length - 1] ??
-              null,
-          )}
-        </p>
-      ) : null}
-
-      <div className="board">
-        <div className="case-column">
+      <div className="detail">
+        <div className="detail-left">
           {role === "clinic" ? (
-            <section className="card" aria-labelledby="missing-heading">
+            <section className="missing-block" aria-labelledby="missing-heading">
               <h2 id="missing-heading">Missing items</h2>
               {missing.length === 0 ? <p>No required items are missing.</p> : null}
-              <ul className="findings">
+              <ul>
                 {missing.map((item) => (
                   <li key={item.itemId}>
                     {item.label} — held by {partyLabel(item.heldBy).toLowerCase()}
@@ -324,84 +418,143 @@ export function CaseScreen() {
           ) : null}
 
           {seesFile ? (
-            <div className="columns">
-              <section className="card" aria-labelledby="timeline-heading">
-                <h2 id="timeline-heading">Timeline</h2>
-                {view.events.length === 0 ? <p>No events yet.</p> : null}
-                <ol className="timeline">
-                  {view.events.map((event) => (
-                    <li key={event.id}>
-                      <p className="event-title">
-                        {event.type.replaceAll("_", " ")} · {partyLabel(event.actor)}
-                      </p>
-                      <p className={event.at ? "" : "missing-time"}>{event.at ? formatWhen(event.at) : "time missing"}</p>
-                      <p className="quiet">Source: {event.source}</p>
-                      <p>
-                        <span className="badge neutral">synthetic</span>{" "}
-                        <span className="evidence">Evidence: {event.evidenceRef ?? "none recorded"}</span>
-                      </p>
-                    </li>
-                  ))}
-                </ol>
-              </section>
+            <section className="thread-block" aria-labelledby="thread-heading">
+              <h2 id="thread-heading">What happened</h2>
+              <p className="day-line">{formatDayLine(view.now)}</p>
+              {view.events.length === 0 ? <p>No events yet.</p> : null}
+              <ol className="thread">
+                {view.events.map((event) => (
+                  <li
+                    key={event.id}
+                    id={`event-${event.id}`}
+                    className={`${selectedId === event.id || hoverId === event.id ? "is-hot" : ""} ${event.at ? "" : "is-missing"}`}
+                    onMouseEnter={() => setHoverId(event.id)}
+                    onMouseLeave={() => setHoverId(null)}
+                  >
+                    <p className="thread-time mono">{event.at ? formatHourMinute(event.at) : "time missing"}</p>
+                    <span className={`thread-dot party-${event.actor} ${event.at ? "" : "is-missing"}`} />
+                    <div className="thread-body">
+                      <p className="thread-title">{eventTitle(event)}</p>
+                      <p className="thread-detail">{eventDetailLine(event)}</p>
+                      {event.evidenceRef ? <p className="evidence-chip">{event.evidenceRef}</p> : null}
+                    </div>
+                  </li>
+                ))}
+                <li className="thread-open">
+                  <p className="thread-time mono">{formatHourMinute(view.now)}</p>
+                  <span className="thread-dot is-open" />
+                  <div className="thread-body">
+                    <p className="thread-title">No response yet</p>
+                    <p className="thread-detail">{view.ownerReason}</p>
+                  </div>
+                </li>
+              </ol>
+            </section>
+          ) : (
+            <section className="thread-block">
+              <h2>What this means for the patient</h2>
+              <p>{patientNextStep(view.items)}</p>
+            </section>
+          )}
 
-              <section className="card" aria-labelledby="findings-heading">
-                <h2 id="findings-heading">Timing findings</h2>
-                {view.findings.length === 0 ? <p>No timing findings yet.</p> : null}
-                <ul className="findings">
-                  {view.findings.map((finding, index) => {
-                    const badge = outcomeBadge(finding.outcome as FindingOutcome);
-                    return (
-                      <li key={`${finding.ruleId}-${index}`} id={`finding-${finding.ruleId}`}>
-                        <p>
-                          <span className={`badge ${badge.tone}`}>{badge.label}</span>{" "}
-                          <span className="rule">{finding.ruleId}</span>
-                        </p>
-                        <p>{finding.reason}</p>
-                        {finding.unverified ? <p className="tag">rule not yet verified</p> : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            </div>
-          ) : null}
+          <AuditLog audit={view.audit} />
         </div>
 
-        {seesDrafts ? (
-          <AgentPanel
-            role={role}
-            actions={view.actions}
-            audit={view.audit}
-            findings={view.findings}
-            error={error}
-            busy={busy}
-            auto={auto}
-            onAuto={setAuto}
-            onStep={() => run(() => request("/api/step", { caseId: view.caseId }))}
-            onApprove={(id, body) =>
-              run(async () => {
-                const current = view.actions.find((action) => action.id === id);
-                if (current && body !== current.body) {
-                  await request(`/api/action/${encodeURIComponent(id)}/edit`, { body });
+        <div className="detail-right">
+          {seesDrafts ? (
+            <div className="agent-slot agent-desktop">
+              <AgentPanel
+                role={role}
+                actions={view.actions}
+                audit={view.audit}
+                findings={view.findings}
+                error={error}
+                busy={busy}
+                auto={auto}
+                checking={busy}
+                onAuto={setAuto}
+                onStep={() => run(() => request("/api/step", { caseId: view.caseId }))}
+                onApprove={(id, body) =>
+                  run(async () => {
+                    const current = view.actions.find((action) => action.id === id);
+                    if (current && body !== current.body) {
+                      await request(`/api/action/${encodeURIComponent(id)}/edit`, { body });
+                    }
+                    let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER });
+                    if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
+                    return next;
+                  })
                 }
-                let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER });
-                if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
-                return next;
-              })
-            }
-            onEdit={(id, body) => change(`/api/action/${encodeURIComponent(id)}/edit`, { body })}
-            onReject={(id) =>
-              change(`/api/action/${encodeURIComponent(id)}/reject`, {
-                who: APPROVER,
-                reason: "rejected from the case screen",
-              })
-            }
-          />
-        ) : null}
-      </div>
+                onEdit={(id, body) => change(`/api/action/${encodeURIComponent(id)}/edit`, { body })}
+                onReject={(id) =>
+                  change(`/api/action/${encodeURIComponent(id)}/reject`, {
+                    who: APPROVER,
+                    reason: "rejected from the case screen",
+                  })
+                }
+              />
+            </div>
+          ) : null}
 
-      <p className="note">This agent checks documented timing only. It does not judge coverage or medical necessity.</p>
+          {seesFile ? (
+            <section className="findings-block" aria-labelledby="findings-heading">
+              <h2 id="findings-heading">Timing findings</h2>
+              <h3 className="status-title">Status of each clock</h3>
+              <div className="status-table" role="table" aria-label="Status of each clock">
+                <div className="status-row status-head" role="row">
+                  <span role="columnheader">Clock</span>
+                  <span role="columnheader">Limit</span>
+                  <span role="columnheader">Due</span>
+                  <span role="columnheader">Status</span>
+                </div>
+                {view.findings.map((finding, index) => (
+                  <div
+                    key={`${finding.ruleId}-${index}`}
+                    id={`finding-${finding.ruleId}`}
+                    className="status-row"
+                    role="row"
+                  >
+                    <span role="cell" data-label="Clock">
+                      {clockName(finding.ruleId)}
+                    </span>
+                    <span role="cell" data-label="Limit" className="mono">
+                      {clockLimitLabel(finding.ruleId)}
+                    </span>
+                    <span role="cell" data-label="Due" className="mono">
+                      {finding.dueAt ? formatHourMinute(finding.dueAt) : "—"}
+                    </span>
+                    <span role="cell" data-label="Status">
+                      <StatusMark outcome={finding.outcome} />
+                    </span>
+                    <p className="finding-reason">{finding.reason}</p>
+                    {finding.unverified ? <p className="tag">Rule not yet verified</p> : null}
+                  </div>
+                ))}
+                <div className="status-row" role="row">
+                  <span role="cell" data-label="Clock">
+                    Info request pauses clock?
+                  </span>
+                  <span role="cell" data-label="Limit">
+                    Unknown
+                  </span>
+                  <span role="cell" data-label="Due" className="mono">
+                    —
+                  </span>
+                  <span role="cell" data-label="Status">
+                    <StatusMark outcome="cannot_verify" />
+                  </span>
+                  <p className="finding-reason">
+                    Whether an information request pauses the insurer clock is unknown.
+                  </p>
+                </div>
+              </div>
+              <p className="note">This agent checks documented timing only. It does not judge coverage or medical necessity.</p>
+            </section>
+          ) : (
+            <p className="note">This agent checks documented timing only. It does not judge coverage or medical necessity.</p>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

@@ -161,6 +161,7 @@ export function heroExplanation(input: {
   ownerReason: string;
   findings: DisplayFinding[];
   labels: { patientLabel: string; clinicLabel: string; insurerLabel: string };
+  missing?: Array<{ label: string; heldBy: string }>;
 }): string {
   const headline = ownerHeadline(input.ownerParty, input.labels);
   const lead = leadFinding(input.findings);
@@ -168,6 +169,13 @@ export function heroExplanation(input: {
     input.ownerParty === "unknown"
       ? "The next owner cannot be judged."
       : `${headline.kicker} ${headline.name}.`;
+  const missing = input.missing ?? [];
+  if (missing.length > 0) {
+    const listed = missing
+      .map((item) => `${item.label} held by the ${item.heldBy}`)
+      .join("; ");
+    return `${who} Still missing: ${listed}.`;
+  }
   if (!lead) return `${who} ${sentence(input.ownerReason)}`;
   if (lead.outcome === "overdue_unverified") {
     return `${who} ${sentence(lead.reason)} The agent does not call this a confirmed breach.`;

@@ -1,0 +1,294 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { ViewEvent, ViewFinding } from "../src/server/session";
+import {
+  boardRange,
+  clockLimitLabel,
+  eventTitle,
+  formatHourMinute,
+  hourTicks,
+  positionInRange,
+} from "../src/ui/display";
+
+const LANES = [
+  { id: "patient", label: "Patient", short: "P" },
+  { id: "clinic", label: "Clinic", short: "C" },
+  { id: "insurer", label: "Insurer", short: "I" },
+  { id: "regulator", label: "Regulator", short: "R" },
+] as const;
+
+type LaneId = (typeof LANES)[number]["id"];
+
+function laneOf(actor: string): LaneId {
+  if (actor === "patient" || actor === "clinic" || actor === "insurer" || actor === "regulator") return actor;
+  return "clinic";
+}
+
+function laneIndex(id: LaneId): number {
+  return LANES.findIndex((lane) => lane.id === id);
+}
+
+export function LaneBoard({
+  now,
+  events,
+  findings,
+  ownerParty,
+  selectedId,
+  hoverId,
+  onSelect,
+  onHover,
+}: {
+  now: string;
+  events: ViewEvent[];
+  findings: ViewFinding[];
+  ownerParty: string;
+  selectedId: string | null;
+  hoverId: string | null;
+  onSelect: (id: string) => void;
+  onHover: (id: string | null) => void;
+}) {
+  const [vertical, setVertical] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const sync = () => setVertical(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  const range = useMemo(() => boardRange(now, events, findings), [now, events, findings]);
+  const ticks = useMemo(() => hourTicks(range), [range]);
+  const nowMs = Date.parse(now);
+  const nowPct = Number.isNaN(nowMs) ? 0 : positionInRange(nowMs, range);
+
+  const timed = events
+    .filter((event) => event.at && !Number.isNaN(Date.parse(event.at)))
+    .slice()
+    .sort((a, b) => Date.parse(a.at as string) - Date.parse(b.at as string));
+
+  const missing = events.filter((event) => !event.at || Number.isNaN(Date.parse(event.at)));
+
+  const seenAt = new Map<string, number>();
+  const points = timed.map((event) => {
+    const key = `${laneOf(event.actor)}:${event.at}`;
+    const bump = seenAt.get(key) ?? 0;
+    seenAt.set(key, bump + 1);
+    return {
+      id: event.id,
+      lane: laneOf(event.actor),
+      pct: Math.min(96, positionInRange(Date.parse(event.at as string), range) + bump * 7),
+      title: eventTitle(event),
+      time: formatHourMinute(event.at),
+      future: Date.parse(event.at as string) > nowMs,
+    };
+  });
+
+  const ownerLane: LaneId =
+    ownerParty === "patient" || ownerParty === "clinic" || ownerParty === "insurer" || ownerParty === "regulator"
+      ? ownerParty
+      : "clinic";
+
+  const pathPoints = [
+    ...points.map((point) => ({ pct: point.pct, lane: point.lane })),
+    { pct: nowPct, lane: ownerLane },
+  ];
+
+  const receipt = events.find((event) => event.type === "insurer_received" && event.at);
+  const insurerFinding = findings.find((finding) => finding.ruleId.startsWith("insurer_response"));
+  const windowStart = receipt?.at ? Date.parse(receipt.at) : NaN;
+  const windowDue = insurerFinding?.dueAt ? Date.parse(insurerFinding.dueAt) : NaN;
+  const showWindow = !Number.isNaN(windowStart) && !Number.isNaN(windowDue);
+  const windowLeft = showWindow ? positionInRange(windowStart, range) : 0;
+  const windowDuePct = showWindow ? positionInRange(windowDue, range) : 0;
+  const overdue = showWindow && nowMs > windowDue;
+  const overdueEnd = overdue ? nowPct : windowDuePct;
+
+  const place = (pct: number) => (vertical ? 8 + pct * 0.84 : pct);
+  const path = orthogonalPath(
+    pathPoints.map((point) => ({ ...point, pct: place(point.pct) })),
+    vertical,
+  );
+
+  return (
+    <section className={`lane-board ${vertical ? "is-vertical" : "is-horizontal"}`} aria-labelledby="board-heading">
+      <h2 id="board-heading" className="visually-hidden">
+        Case timeline board
+      </h2>
+      <div className="board-legend" aria-hidden="true">
+        {LANES.map((lane) => (
+          <span key={lane.id} className="legend-party">
+            <span className={`party-square party-${lane.id}`} />
+            {vertical ? lane.short : lane.label}
+          </span>
+        ))}
+      </div>
+      <div className="board-frame">
+        <div className="board-ruler" aria-hidden="true">
+          {ticks.map((tick) => {
+            const pct = positionInRange(tick, range);
+            if (Math.abs(pct - nowPct) < 4) return null;
+            return (
+              <span
+                key={tick}
+                className="ruler-tick"
+                style={vertical ? { top: `${place(pct)}%` } : { left: `${pct}%` }}
+              >
+                {formatHourMinute(new Date(tick).toISOString())}
+              </span>
+            );
+          })}
+        </div>
+        <div className="board-lanes">
+          {LANES.map((lane) => (
+            <div key={lane.id} className={`lane lane-${lane.id}`}>
+              <div className="lane-name">
+                <span className={`party-square party-${lane.id}`} />
+                <span className="lane-full">{lane.label}</span>
+                <span className="lane-short" aria-hidden="true">
+                  {lane.short}
+                </span>
+                <span className="visually-hidden">{lane.label}</span>
+              </div>
+              <div className="lane-track">
+                {lane.id === "insurer" && showWindow ? (
+                  <>
+                    <span
+                      className="window-bar"
+                      style={
+                        vertical
+                          ? { top: `${place(windowLeft)}%`, height: `${Math.max(0, place(windowDuePct) - place(windowLeft))}%` }
+                          : { left: `${windowLeft}%`, width: `${Math.max(0, windowDuePct - windowLeft)}%` }
+                      }
+                    >
+                      <span className="window-label">{clockLimitLabel(insurerFinding?.ruleId ?? "")} window</span>
+                    </span>
+                    {overdue ? (
+                      <span
+                        className="overdue-bar"
+                        style={
+                          vertical
+                            ? { top: `${place(windowDuePct)}%`, height: `${Math.max(0, place(overdueEnd) - place(windowDuePct))}%` }
+                            : { left: `${windowDuePct}%`, width: `${Math.max(0, overdueEnd - windowDuePct)}%` }
+                        }
+                      />
+                    ) : null}
+                    <span
+                      className="due-tick"
+                      style={vertical ? { top: `${place(windowDuePct)}%` } : { left: `${windowDuePct}%` }}
+                    >
+                      Due {formatHourMinute(insurerFinding?.dueAt ?? null)}
+                    </span>
+                  </>
+                ) : null}
+                {lane.id === "regulator" && ownerParty !== "regulator" ? (
+                  <span className="lane-idle">No action required</span>
+                ) : null}
+                {points
+                  .filter((point) => point.lane === lane.id)
+                  .map((point, index, list) => {
+                    const close = list.some(
+                      (other, otherIndex) => otherIndex !== index && Math.abs(other.pct - point.pct) < 8,
+                    );
+                    const below = close || index % 2 === 1;
+                    const edge = point.pct < 8 ? "label-start" : point.pct > 92 ? "label-end" : "";
+                    return (
+                      <button
+                        key={point.id}
+                        type="button"
+                        className={`marker ${point.future ? "is-future" : ""} ${selectedId === point.id || hoverId === point.id ? "is-hot" : ""} ${below ? "label-below" : ""} ${edge}`}
+                        style={vertical ? { top: `${place(point.pct)}%` } : { left: `${point.pct}%` }}
+                        aria-label={`${point.time} ${point.title}`}
+                        onClick={() => onSelect(point.id)}
+                        onMouseEnter={() => onHover(point.id)}
+                        onMouseLeave={() => onHover(null)}
+                        onFocus={() => onHover(point.id)}
+                        onBlur={() => onHover(null)}
+                      >
+                        <span className="marker-label">
+                          <span className="marker-time">{point.time}</span>
+                          {points.some(
+                            (other) => other.id !== point.id && other.lane === point.lane && Math.abs(other.pct - point.pct) < 12,
+                          )
+                            ? null
+                            : ` ${point.title}`}
+                        </span>
+                        <span className="marker-dot" />
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+          ))}
+          <div className="board-overlay">
+            <svg className="baton-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d={path} className="baton-path" />
+            </svg>
+            <div
+              className={`now-line ${nowPct < 6 ? "now-start" : ""} ${nowPct > 94 ? "now-end" : ""}`}
+              style={vertical ? { top: `${place(nowPct)}%` } : { left: `${nowPct}%` }}
+            >
+              <span className="now-tag">NOW</span>
+            </div>
+            <div
+              className="wait-dot"
+              style={
+                vertical
+                  ? { top: `${place(nowPct)}%`, left: `${(laneIndex(ownerLane) + 0.5) * 25}%` }
+                  : { left: `${nowPct}%`, top: `${(laneIndex(ownerLane) + 0.5) * 25}%` }
+              }
+            >
+              <span className="wait-word">Waiting</span>
+            </div>
+            <div
+              className="future-dim"
+              style={
+                vertical
+                  ? { top: `${place(nowPct)}%`, height: `${Math.max(0, 100 - place(nowPct))}%` }
+                  : { left: `${nowPct}%`, width: `${Math.max(0, 100 - nowPct)}%` }
+              }
+            />
+          </div>
+        </div>
+      </div>
+      {vertical ? (
+        <ol className="board-event-list">
+          {timed.map((event) => (
+            <li key={event.id}>
+              <button type="button" onClick={() => onSelect(event.id)}>
+                <span className="marker-time">{formatHourMinute(event.at)}</span> {eventTitle(event)}
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      {missing.length > 0 ? (
+        <p className="missing-board">
+          {missing.length === 1 ? "One event has no time." : `${missing.length} events have no time.`} Time missing stays
+          unjudged.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function orthogonalPath(
+  points: Array<{ pct: number; lane: LaneId }>,
+  vertical: boolean,
+): string {
+  if (points.length === 0) return "";
+  const coords = points.map((point) => {
+    const lane = laneIndex(point.lane) + 0.5;
+    if (vertical) return { x: lane * 25, y: point.pct };
+    return { x: point.pct, y: lane * 25 };
+  });
+  let d = `M ${coords[0].x} ${coords[0].y}`;
+  for (let index = 1; index < coords.length; index += 1) {
+    const prev = coords[index - 1];
+    const next = coords[index];
+    if (vertical) d += ` L ${prev.x} ${next.y} L ${next.x} ${next.y}`;
+    else d += ` L ${next.x} ${prev.y} L ${next.x} ${next.y}`;
+  }
+  return d;
+}

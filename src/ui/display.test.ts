@@ -37,6 +37,17 @@ test("the hero headline names the party who owns the next action", () => {
   assert.equal(ownerHeadline("unknown", LABELS).name, "Cannot be judged");
 });
 
+test("missing items are named from the readiness list", () => {
+  const text = heroExplanation({
+    ownerParty: "clinic",
+    ownerReason: "the order is recorded and the pre-authorisation has not been submitted",
+    findings: [finding({ outcome: "pending", reason: "not yet due", ruleId: "preauth_submission" })],
+    labels: LABELS,
+    missing: [{ label: "Insurance card copy", heldBy: "patient" }],
+  });
+  assert.match(text, /Insurance card copy held by the patient/);
+});
+
 test("an unverified overdue finding is not called a confirmed breach", () => {
   const text = heroExplanation({
     ownerParty: "insurer",
