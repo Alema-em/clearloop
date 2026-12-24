@@ -2,6 +2,26 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Timeline board design pass
+
+Done:
+- The case screen and the regulator view now follow docs/DESIGN.md v2.2, v2.1 and v2: dark board, amber baton path, Inter and JetBrains Mono, square corners, no cream paper and no serif.
+- The case view now includes each finding's `dueAt` and each event's detail label so the board can show the checker due time without recomputing a clock.
+- Hero at 16:00 reads "Waiting on Northgate Health", "+0:20", and "Past window, unverified". An unanswered information request still shows Unknown. The agent panel stays amber, and nothing is sent until Approve.
+- Checked the case screen and the regulator view at 360, 390, 768, 1024, 1440 and 1920 px. None of those widths overflowed. Screenshots are in docs/screenshots.
+- `npm test` 96/96, typecheck, and `npm run build` passed.
+
+Skipped:
+- No PNG exports were in docs/design, so the screens were built from DESIGN.md.
+- The rejected v1 cream, serif and monogram-baton ideas were not used.
+- Browser zoom at 200 percent was not checked.
+
+Still to improve:
+- Clinic labels at 09:00 and 09:40 still sit close together on the board.
+- On a phone the vertical board shows times more clearly than titles; the event list under the board carries the titles.
+- After the summary arrives, a requirements proposal and an escalation can both be waiting. The screen shows both cards.
+- nextOwner still names the clinic while only the patient-held card is missing, because the hero case has no requirement_requested events. The hero sentence now also lists the readiness gaps.
+
 ## 2026-12-24 — Build and viewport check
 
 Done:
