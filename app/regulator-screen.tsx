@@ -8,6 +8,7 @@ import type { LanguageModelStatus } from "../src/reader/config";
 import { partyLabel } from "../src/ui/badges";
 import { formatClockStamp, regulatorHeadline } from "../src/ui/display";
 import { formatHoursPastDue, languageModelLabel } from "../src/ui/hours";
+import { ruleLabel } from "../src/ui/labels";
 
 type RegulatorView = RegulatorSummary & { languageModel: LanguageModelStatus };
 
@@ -332,7 +333,7 @@ export function RegulatorScreen() {
                     <span className={`party-square party-${row.ownerParty}`} />{" "}
                     {partyLabel(row.ownerParty === "none" ? null : row.ownerParty)}
                   </td>
-                  <td data-label="Rule">{row.ruleId ?? "none"}</td>
+                  <td data-label="Rule">{row.ruleId ? ruleLabel(row.ruleId) : "none"}</td>
                   <td data-label="Past due">{formatHoursPastDue(row.ageHours)}</td>
                 </tr>
               ))}
@@ -360,6 +361,7 @@ export function RegulatorScreen() {
           {rows.length} of {summary?.caseCount ?? 0} cases shown.
         </p>
       </section>
+      <footer className="site-footer">Simulated data. Fictional parties only. Nothing is sent outside this demo.</footer>
     </main>
   );
 }

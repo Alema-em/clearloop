@@ -2,6 +2,20 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Human labels instead of machine ids
+
+Done:
+- Added one display-label map for rule ids, event kinds, and source ids, with a test that every id used by the hero case and the 25 cases has a label.
+- Chips, thread evidence, finding reasons, the regulator rule column, and drafts now use those labels. Raw ids stay in the audit log and a Details disclosure.
+- The insurer draft reads as a short human note. It no longer starts with the simulated-data preface and it no longer names a rule id. The simulated notice stays in the header chip and a new footer.
+- `npm test` 104/104 and typecheck passed.
+
+Skipped:
+- Board short titles, the agent panel layout, page length, and hero times are later steps.
+
+Unclear:
+- None for this step.
+
 ## 2026-12-24 — Final board screenshots
 
 Done:

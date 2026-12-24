@@ -11,6 +11,8 @@ import { demoCaption } from "../src/ui/captions";
 import {
   clockLimitLabel,
   clockName,
+  displayFindingReason,
+  displayOwnerReason,
   eventDetailLine,
   eventTitle,
   formatClockStamp,
@@ -21,6 +23,7 @@ import {
   primaryProposedAction,
   windowReadout,
 } from "../src/ui/display";
+import { sourceChipLabel } from "../src/ui/labels";
 import { patientNextStep, roleSeesCaseFile, roleSeesDrafts, type ScreenRole } from "../src/ui/roles";
 
 const ROLES: ScreenRole[] = ["patient", "clinic", "insurer", "regulator"];
@@ -299,6 +302,7 @@ export function CaseScreen() {
             actions={view.actions}
             audit={view.audit}
             findings={view.findings}
+            events={view.events}
             error={error}
             busy={busy}
             auto={auto}
@@ -439,7 +443,7 @@ export function CaseScreen() {
                     <div className="thread-body">
                       <p className="thread-title">{eventTitle(event)}</p>
                       <p className="thread-detail">{eventDetailLine(event)}</p>
-                      {event.evidenceRef ? <p className="evidence-chip">{event.evidenceRef}</p> : null}
+                      {event.evidenceRef ? <p className="evidence-chip">{sourceChipLabel(event)}</p> : null}
                     </div>
                   </li>
                 ))}
@@ -448,7 +452,7 @@ export function CaseScreen() {
                   <span className="thread-dot is-open" />
                   <div className="thread-body">
                     <p className="thread-title">No response yet</p>
-                    <p className="thread-detail">{view.ownerReason}</p>
+                    <p className="thread-detail">{displayOwnerReason(view.ownerReason)}</p>
                   </div>
                 </li>
               </ol>
@@ -459,6 +463,23 @@ export function CaseScreen() {
               <p>{patientNextStep(view.items)}</p>
             </section>
           )}
+
+          <details className="raw-details">
+            <summary>Details</summary>
+            <ul>
+              {view.events.map((event) => (
+                <li key={event.id}>
+                  {event.id} · {event.type} · {event.source}
+                  {event.evidenceRef ? ` · ${event.evidenceRef}` : ""}
+                </li>
+              ))}
+              {view.findings.map((finding, index) => (
+                <li key={`${finding.ruleId}-${index}`}>
+                  {finding.ruleId} · {finding.outcome}
+                </li>
+              ))}
+            </ul>
+          </details>
 
           <AuditLog audit={view.audit} />
         </div>
@@ -471,6 +492,7 @@ export function CaseScreen() {
                 actions={view.actions}
                 audit={view.audit}
                 findings={view.findings}
+                events={view.events}
                 error={error}
                 busy={busy}
                 auto={auto}
@@ -529,7 +551,7 @@ export function CaseScreen() {
                     <span role="cell" data-label="Status">
                       <StatusMark outcome={finding.outcome} />
                     </span>
-                    <p className="finding-reason">{finding.reason}</p>
+                    <p className="finding-reason">{displayFindingReason(finding.reason)}</p>
                     {finding.unverified ? <p className="tag">Rule not yet verified</p> : null}
                   </div>
                 ))}
@@ -558,6 +580,7 @@ export function CaseScreen() {
           )}
         </div>
       </div>
+      <footer className="site-footer">Simulated data. Fictional parties only. Nothing is sent outside this demo.</footer>
     </main>
   );
 }

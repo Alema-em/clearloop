@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ViewAction, ViewAudit, ViewFinding } from "../src/server/session";
+import type { ViewAction, ViewAudit, ViewEvent, ViewFinding } from "../src/server/session";
 import { partyLabel } from "../src/ui/badges";
 import { formatHourMinute, formatWhen } from "../src/ui/display";
+import { evidenceChipLabel, ruleLabel, sourceChipLabel } from "../src/ui/labels";
 import type { ScreenRole } from "../src/ui/roles";
 
 type AgentPanelProps = {
@@ -11,6 +12,7 @@ type AgentPanelProps = {
   actions: ViewAction[];
   audit: ViewAudit[];
   findings: ViewFinding[];
+  events: ViewEvent[];
   error: string | null;
   busy: boolean;
   auto: boolean;
@@ -64,6 +66,7 @@ export function AgentPanel(props: AgentPanelProps) {
           action={action}
           role={props.role}
           findings={props.findings}
+          events={props.events}
           busy={props.busy}
           onApprove={props.onApprove}
           onEdit={props.onEdit}
@@ -77,6 +80,7 @@ export function AgentPanel(props: AgentPanelProps) {
             action={action}
             role={props.role}
             findings={props.findings}
+            events={props.events}
             busy={props.busy}
             onApprove={props.onApprove}
             onEdit={props.onEdit}
@@ -149,6 +153,7 @@ function ActionCard({
   action,
   role,
   findings,
+  events,
   busy,
   onApprove,
   onEdit,
@@ -157,6 +162,7 @@ function ActionCard({
   action: ViewAction;
   role: ScreenRole;
   findings: ViewFinding[];
+  events: ViewEvent[];
   busy: boolean;
   onApprove: (id: string, body: string) => void;
   onEdit: (id: string, body: string) => void;
@@ -183,20 +189,23 @@ function ActionCard({
           finding ? (
             <li key={finding.ruleId}>
               <a className="chip" href={`#finding-${finding.ruleId}`}>
-                {finding.ruleId}
+                {ruleLabel(finding.ruleId)}
               </a>
             </li>
           ) : (
             <li key={action.findingIds[index]} className="chip">
-              {action.findingIds[index]}
+              {ruleLabel(action.findingIds[index])}
             </li>
           ),
         )}
-        {action.evidence.map((ref) => (
-          <li key={ref} className="chip">
-            {ref}
-          </li>
-        ))}
+        {action.evidence.map((ref) => {
+          const event = events.find((item) => item.evidenceRef === ref) ?? null;
+          return (
+            <li key={ref} className="chip">
+              {event ? sourceChipLabel(event) : evidenceChipLabel(ref)}
+            </li>
+          );
+        })}
       </ul>
       {role === "insurer" && !proposal ? (
         <p className="quiet">Recipient, subject, and request</p>

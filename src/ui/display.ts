@@ -1,5 +1,6 @@
 import type { FindingOutcome } from "../domain/types";
 import { outcomeBadge, partyLabel } from "./badges";
+import { displayReason, eventKindLabel, eventShortTitle, ruleLabel } from "./labels";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -127,7 +128,7 @@ export function clockLimitLabel(ruleId: string): string {
 }
 
 export function clockName(ruleId: string): string {
-  return CLOCK_NAMES[ruleId] ?? ruleId.replaceAll("_", " ");
+  return CLOCK_NAMES[ruleId] ?? ruleLabel(ruleId);
 }
 
 export function eventTitle(event: DisplayEvent): string {
@@ -136,13 +137,26 @@ export function eventTitle(event: DisplayEvent): string {
     if (event.type === "info_requested") return `Asked for ${event.detailLabel}`;
     if (event.type === "requirement_requested") return event.detailLabel;
   }
-  return EVENT_TITLES[event.type] ?? event.type.replaceAll("_", " ");
+  return EVENT_TITLES[event.type] ?? eventKindLabel(event.type);
+}
+
+export function eventBoardTitle(event: DisplayEvent, short: boolean): string {
+  if (!short) return eventTitle(event);
+  return eventShortTitle(event.type, event.detailLabel);
 }
 
 export function eventDetailLine(event: DisplayEvent): string {
   const actor = partyLabel(event.actor);
   if (!event.at) return `${actor}. Time missing.`;
   return `${actor} · ${formatHourMinute(event.at)}`;
+}
+
+export function displayOwnerReason(reason: string): string {
+  return displayReason(reason);
+}
+
+export function displayFindingReason(reason: string): string {
+  return displayReason(reason);
 }
 
 export function ownerHeadline(
@@ -172,19 +186,19 @@ export function heroExplanation(input: {
       .join("; ");
     return `Still missing: ${listed}.`;
   }
-  if (!lead) return sentence(input.ownerReason);
+  if (!lead) return sentence(displayReason(input.ownerReason));
   if (lead.outcome === "overdue_unverified") {
     const past = minutesPastDue(input.now, lead.dueAt);
     const lateBy = past === null ? "Past the limit" : `${past} ${past === 1 ? "minute" : "minutes"} past the ${formatHourMinute(lead.dueAt)} limit`;
     return `${lateBy}. This rule is not yet verified against the directive, so the agent does not call this a confirmed breach.`;
   }
   if (lead.outcome === "cannot_verify") {
-    return sentence(lead.reason);
+    return sentence(displayReason(lead.reason));
   }
   if (lead.outcome === "late_verified") {
-    return sentence(lead.reason);
+    return sentence(displayReason(lead.reason));
   }
-  return sentence(input.ownerReason);
+  return sentence(displayReason(input.ownerReason));
 }
 
 function minutesPastDue(nowIso: string | undefined, dueIso: string | null): number | null {
@@ -240,7 +254,7 @@ export function windowReadout(nowIso: string, findings: DisplayFinding[], window
     return {
       label: "Window",
       value: "Unknown",
-      detail: lead.reason,
+      detail: displayReason(lead.reason),
       tone: "unknown",
     };
   }

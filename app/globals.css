@@ -897,6 +897,20 @@ textarea {
   font-size: 14px;
 }
 
+.site-footer,
+.raw-details {
+  margin: 1.25rem 0 0;
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.raw-details summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
 .also-waiting {
   margin: 0.75rem 0;
   border: 1px solid var(--bg);

@@ -31,9 +31,11 @@ test("an unverified overdue draft does not accuse anyone", () => {
   const combined = `${text.subject}\n${text.body}`;
   assert.equal(ACCUSATION.test(combined), false);
   assert.match(combined, /we cannot confirm whether the response window has passed because/i);
-  assert.match(combined, /insurer_response_elective_outpatient/);
-  assert.match(combined, /Sara Demo/);
-  assert.match(combined, /Northgate Health \(fictional\)/);
+  assert.match(combined, /Please confirm the status of case DX-1042/);
+  assert.doesNotMatch(combined, /insurer_response_elective_outpatient/);
+  assert.doesNotMatch(combined, /Simulated data/);
+  assert.doesNotMatch(combined, /_/);
+  assert.match(combined, /DX-1042/);
 });
 
 test("a cannot_verify draft stays neutral and quotes the reason", () => {

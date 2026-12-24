@@ -26,7 +26,7 @@ const DRAFTER_SYSTEM = [
   "Do not compute a deadline or decide who is late.",
   "Do not use the words violated, breach, non-compliant, or noncompliant unless findingOutcome is late_verified.",
   "If the finding is cannot_verify or overdue_unverified, say the window cannot be confirmed and quote the reason.",
-  "Keep the text short and factual. Label the data as simulated.",
+  "Keep the text short and factual, as a person would write it. Do not use rule ids, source ids, or underscores. Do not start with a simulated-data preface.",
 ].join(" ");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
