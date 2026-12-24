@@ -152,13 +152,13 @@ export function LaneBoard({
       </div>
       <div className="board-frame">
         <div className="board-ruler" aria-hidden="true">
-          {ticks.map((tick) => {
+          {ticks.map((tick, index) => {
             const pct = positionInRange(tick, range);
-            if (Math.abs(pct - nowPct) < 4) return null;
+            const edge = index === 0 ? "ruler-start" : index === ticks.length - 1 ? "ruler-end" : "";
             return (
               <span
                 key={tick}
-                className="ruler-tick"
+                className={`ruler-tick ${edge}`}
                 style={vertical ? { top: `${place(pct)}%` } : { left: `${pct}%` }}
               >
                 {formatHourMinute(new Date(tick).toISOString())}

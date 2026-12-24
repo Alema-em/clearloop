@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Hour ruler shows 09:00
+
+Done:
+- The lane label column is 96px. The first hour tick sits on the left edge of the plotting area, and 09:00 is visible.
+- Every hour tick from 09:00 to 17:00 stays on the ruler. The NOW tag sits below the ruler so it no longer covers 16:00.
+- Checked the hero escalation board at 1440, 390, 768 and 1920. Screenshots replaced in docs/screenshots.
+- `npm test` 100/100 and typecheck passed.
+
+Still to improve:
+- The baton still draws a box on the patient and clinic lanes.
+- The Due 15:40 tick still sits on the 15:00 insurer label.
+- On a phone the 09:00 markers sit a little below the 09:00 tick because the vertical board insets the ends.
+
 ## 2026-12-24 — Board label collisions
 
 Done:

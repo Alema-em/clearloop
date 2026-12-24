@@ -369,8 +369,8 @@ h1 {
 .board-ruler {
   position: relative;
   height: 36px;
-  margin-left: 132px;
-  margin-right: 12px;
+  margin-left: 96px;
+  margin-right: 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -384,11 +384,11 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-.ruler-tick:first-child {
+.ruler-tick.ruler-start {
   transform: none;
 }
 
-.ruler-tick:last-child {
+.ruler-tick.ruler-end {
   transform: translateX(-100%);
 }
 
@@ -398,7 +398,7 @@ h1 {
 
 .lane {
   display: grid;
-  grid-template-columns: 132px 1fr;
+  grid-template-columns: 96px 1fr;
   min-height: 136px;
   border-top: 1px solid var(--line);
   background: var(--lane);
@@ -596,7 +596,7 @@ h1 {
 
 .board-overlay {
   position: absolute;
-  left: 132px;
+  left: 96px;
   right: 0;
   top: 0;
   bottom: 0;
@@ -630,19 +630,15 @@ h1 {
 
 .now-tag {
   position: absolute;
-  top: -20px;
+  top: 4px;
   left: 6px;
   color: var(--amber);
   font-size: 13px;
 }
 
 .now-start .now-tag {
-  top: -20px;
+  top: 4px;
   left: 10px;
-}
-
-.lane-board .ruler-tick:first-child {
-  opacity: 0;
 }
 
 .now-end .now-tag {
