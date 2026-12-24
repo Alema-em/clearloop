@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Pitch, demo video, answers, and limits
+
+Done:
+- Wrote `docs/PITCH.md` as a 10-slide five-minute outline with the eval-report numbers and the held-out caveat.
+- Wrote `docs/DEMO-VIDEO.md` as a 3-minute shot list that uses Play the whole story, plus a recording checklist.
+- Wrote `docs/ANSWERS.md`. Each answer is under 150 words and has no comma before and.
+- Wrote `docs/LIMITS.md` with what would close each gap.
+
+Skipped:
+- The pitch still points at older start and regulator screenshots until the overnight set is retaken.
+
 ## 2026-12-24 — Accessibility, contrast, and reduced motion
 
 Done:
