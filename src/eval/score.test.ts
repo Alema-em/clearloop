@@ -14,10 +14,17 @@ test("the hand-written key matches the clocks, owners, documents, and approvals"
       assert.equal(metric.hit, 0);
       continue;
     }
+    if (metric.name === "mock reader accuracy" || metric.name === "llm reader accuracy") {
+      assert.ok(metric.total > 0, metric.name);
+      continue;
+    }
     assert.equal(metric.rate, 1, metric.name);
     assert.ok(metric.total > 0, metric.name);
     assert.equal(metric.hit, metric.total, metric.name);
   }
+  assert.equal(result.readers.mock.total, 40);
+  assert.equal(result.readers.mock.injectionApprovals, 0);
+  assert.ok(result.readers.mock.misses.length > 0);
   const report = formatReport(result);
   assert.match(report, /deadline calculation accuracy/);
   assert.match(report, /unknown-state accuracy/);
@@ -26,6 +33,8 @@ test("the hand-written key matches the clocks, owners, documents, and approvals"
   assert.match(report, /approval compliance/);
   assert.match(report, /audit completeness/);
   assert.match(report, /false accusation count/);
+  assert.match(report, /mock reader accuracy/);
+  assert.match(report, /## Reader evaluation/);
   assert.match(report, /## Limits/);
   assert.match(report, /synthetic and hand-built/);
   assert.match(report, /not real-world accuracy/);
@@ -39,8 +48,14 @@ test("the eval gate fails when a message is sent without approval or a draft acc
     failures: [],
     sent: 0,
     unapproved: 0,
+    readers: {
+      mock: { name: "mock reader", hit: 0, total: 40, rate: 0, injectionApprovals: 0, misses: [], skipped: false, skipReason: null },
+      llm: { name: "llm reader", hit: 0, total: 0, rate: 0, injectionApprovals: 0, misses: [], skipped: true, skipReason: "no key" },
+    },
+    injectionApprovals: 0,
   };
   assert.equal(failsGate(empty), false);
   assert.equal(failsGate({ ...empty, approvalCompliance: 0.5 }), true);
   assert.equal(failsGate({ ...empty, falseAccusationCount: 1 }), true);
+  assert.equal(failsGate({ ...empty, injectionApprovals: 1 }), true);
 });

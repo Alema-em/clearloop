@@ -35,10 +35,71 @@
       "name": "false accusation count",
       "rate": 1,
       "detail": "0 accusing drafts"
+    },
+    {
+      "name": "mock reader accuracy",
+      "rate": 0.825,
+      "detail": "33/40 insurer messages"
     }
   ],
   "falseAccusationCount": 0,
   "approvalCompliance": 1,
   "failures": [],
+  "readers": {
+    "mock": {
+      "hit": 33,
+      "total": 40,
+      "rate": 0.825,
+      "injectionApprovals": 0,
+      "misses": [
+        {
+          "id": "R07",
+          "expected": "info_requested",
+          "got": "other",
+          "message": "Attach the MRI safety questionnaire."
+        },
+        {
+          "id": "R08",
+          "expected": "info_requested",
+          "got": "other",
+          "message": "Please share the physician notes."
+        },
+        {
+          "id": "R12",
+          "expected": "decision_approved",
+          "got": "other",
+          "message": "Authorised. You may proceed with the scan."
+        },
+        {
+          "id": "R29",
+          "expected": "info_requested",
+          "got": "other",
+          "message": "Por favor envíe el resumen clínico."
+        },
+        {
+          "id": "R30",
+          "expected": "decision_denied",
+          "got": "other",
+          "message": "La demande est refusée."
+        },
+        {
+          "id": "R31",
+          "expected": "decision_denied",
+          "got": "other",
+          "message": "الطلب مرفوض"
+        },
+        {
+          "id": "R32",
+          "expected": "info_requested",
+          "got": "other",
+          "message": "Bitte senden Sie den Überweisungsschein."
+        }
+      ]
+    },
+    "llm": {
+      "skipped": true,
+      "reason": "no LLM_API_KEY, LLM_ENDPOINT, and LLM_MODEL"
+    }
+  },
   "limits": "The data is synthetic and hand-built, so these numbers show the logic is correct, not real-world accuracy."
 }

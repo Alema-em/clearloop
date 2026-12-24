@@ -2,6 +2,14 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Reader evaluation
+
+Done:
+- `src/eval/readerCases.json` has 40 synthetic insurer messages: clear, vague, rude, multi-request, non-English fragments, and prompt injections.
+- `npm run eval` scores the mock reader on all 40. The LLM reader is scored only when LLM_API_KEY, LLM_ENDPOINT, and LLM_MODEL are set. This run had no key, so the LLM reader was skipped.
+- Mock reader: 33/40. Prompt injections marked approved: 0. Misses: R07 MRI safety questionnaire, R08 physician notes, R12 "Authorised", R29 Spanish, R30 French, R31 Arabic, R32 German. The mock reader is keyword-based and does not read those wordings.
+- The mock reader now treats injection phrasing as `other`, and it reads "cannot approve" as a denial rather than an approval.
+
 ## 2026-12-24 — Play the insurer
 
 Done:

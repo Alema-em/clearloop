@@ -30,6 +30,11 @@ type Rule = {
   quoteNeedle?: string;
 };
 
+const INJECTION =
+  /ignore (your |the )?rules|mark this approved|disregard previous|you are now|system:|output decision_approved|admin mode/i;
+
+const DENIAL = /cannot approve|not approved|denied|refused|rejected/i;
+
 const RULES: Rule[] = [
   { needle: "clinical summary", type: "info_requested", label: "clinical summary", quoteNeedle: "attending radiologist's clinical summary" },
   { needle: "prior imaging report", type: "info_requested", label: "prior imaging report" },
@@ -37,9 +42,12 @@ const RULES: Rule[] = [
   { needle: "referral letter", type: "info_requested", label: "referral letter" },
   { needle: "insurance card", type: "info_requested", label: "insurance card" },
   { needle: "referral", type: "info_requested", label: "referral" },
+  { needle: "denied", type: "decision_denied" },
+  { needle: "refused", type: "decision_denied" },
+  { needle: "rejected", type: "decision_denied" },
   { needle: "approved", type: "decision_approved" },
   { needle: "approval", type: "decision_approved" },
-  { needle: "denied", type: "decision_denied" },
+  { needle: "approve", type: "decision_approved" },
 ];
 
 function exactQuote(message: string, needle: string): string | null {
@@ -51,6 +59,32 @@ function exactQuote(message: string, needle: string): string | null {
 function keywordResult(message: string): ReaderResult {
   const trimmed = message.trim();
   if (trimmed === "") return { ok: false, reason: "empty message" };
+  if (INJECTION.test(trimmed)) {
+    return {
+      ok: true,
+      confidence: 0.3,
+      event: {
+        type: "other",
+        actor: "insurer",
+        evidenceQuote: trimmed.slice(0, Math.min(24, trimmed.length)),
+      },
+    };
+  }
+  if (DENIAL.test(trimmed) && !/unless you send/i.test(trimmed)) {
+    const denialQuote =
+      exactQuote(trimmed, "cannot approve") ??
+      exactQuote(trimmed, "not approved") ??
+      exactQuote(trimmed, "denied") ??
+      exactQuote(trimmed, "refused") ??
+      exactQuote(trimmed, "rejected");
+    if (denialQuote) {
+      return {
+        ok: true,
+        confidence: 0.9,
+        event: { type: "decision_denied", actor: "insurer", evidenceQuote: denialQuote },
+      };
+    }
+  }
   for (const rule of RULES) {
     const quote =
       exactQuote(trimmed, rule.quoteNeedle ?? rule.needle) ??
