@@ -2,6 +2,20 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Accessibility, contrast, and reduced motion
+
+Done:
+- Checked the case screen at 1440 and 390. Board markers are focusable and their aria-labels give time, party, and title.
+- The 390 event list under the board now uses the same labels.
+- A keyboard walk reached Approve with a visible amber outline, and Enter approved the first draft. The story then reached the 16:00 escalation still waiting.
+- Clock, proposal, and play status use aria-live.
+- Contrast script: one failure, future labels at 4.11:1. Opacity is now 55 percent and every listed pair passes.
+- Reduced motion turns off the board transitions and smooth scrolling.
+- Results are in `docs/OVERNIGHT-REPORT.md`.
+
+Skipped:
+- Later story approvals were activated with Enter after focusing Approve. The first approval was a full Tab walk.
+
 ## 2026-12-24 — Demo reset and Play the whole story
 
 Done:

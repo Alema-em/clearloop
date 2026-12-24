@@ -263,7 +263,8 @@ export function CaseScreen() {
     setShowAllEvents(true);
     window.setTimeout(() => {
       const row = document.getElementById(`event-${id}`);
-      row?.scrollIntoView({ block: "center", behavior: "smooth" });
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      row?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
     }, 0);
   }
 

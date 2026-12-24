@@ -228,7 +228,12 @@ export function LaneBoard({
                         type="button"
                         className={`marker ${future ? "is-future" : ""} ${hot ? "is-hot" : ""} ${side === "below" ? "label-below" : ""} ${align === "start" ? "label-start" : ""} ${align === "end" ? "label-end" : ""} ${marker.cluster ? "is-cluster" : ""}`}
                         style={vertical ? { top: `${place(pct)}%` } : { left: `${pct}%` }}
-                        aria-label={marker.lines.join(". ")}
+                        aria-label={marker.ids
+                          .map((id) => {
+                            const point = points.find((item) => item.id === id);
+                            return point ? `${point.time}, ${lane.label}, ${point.fullTitle}` : marker.lines.join(". ");
+                          })
+                          .join(". ")}
                         title={marker.lines.join("\n")}
                         onClick={() => {
                           onSelect(marker.ids[0]);
@@ -303,10 +308,14 @@ export function LaneBoard({
       </div>
       {vertical ? (
         <ol className="board-event-list">
-          {timed.map((event) => (
+          {points.map((event) => (
             <li key={event.id}>
-              <button type="button" onClick={() => onSelect(event.id)}>
-                <span className="marker-time">{formatHourMinute(event.at)}</span> {eventTitle(event)}
+              <button
+                type="button"
+                aria-label={`${event.time}, ${LANES.find((lane) => lane.id === event.lane)?.label ?? "Clinic"}, ${event.fullTitle}`}
+                onClick={() => onSelect(event.id)}
+              >
+                <span className="marker-time">{event.time}</span> {event.title}
               </button>
             </li>
           ))}
