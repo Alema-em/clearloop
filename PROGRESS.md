@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Baton path
+
+Done:
+- The baton is a 3px amber line with rounded joins. It steps to the next lane at the current event, then runs along that lane, so it no longer draws a box around empty space on the patient and clinic lanes.
+- The path sits behind the labels and ends in the ringed amber NOW dot with the words "Waiting for insurer".
+- Checked the hero escalation board at 1440, 390, 768 and 1920. Screenshots replaced in docs/screenshots.
+- `npm test` 100/100 and typecheck passed.
+
+Still to improve:
+- The Due 15:40 tick still sits on the 15:00 insurer label.
+- The top of the page is still too tall for the hero, the past-window number and the board to share a 1440 by 900 screen.
+
 ## 2026-12-24 — Hour ruler shows 09:00
 
 Done:

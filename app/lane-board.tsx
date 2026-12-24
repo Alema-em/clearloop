@@ -116,10 +116,10 @@ export function LaneBoard({
       ? ownerParty
       : "clinic";
 
-  const pathPoints = [
+  const pathPoints = collapsePath([
     ...points.map((point) => ({ pct: point.pct, lane: point.lane })),
     { pct: nowPct, lane: ownerLane },
-  ];
+  ]);
 
   const receipt = events.find((event) => event.type === "insurer_received" && event.at);
   const insurerFinding = findings.find((finding) => finding.ruleId.startsWith("insurer_response"));
@@ -275,14 +275,14 @@ export function LaneBoard({
               <span className="now-tag">NOW</span>
             </div>
             <div
-              className="wait-dot"
+              className={`wait-dot ${nowPct > 78 ? "wait-end" : ""}`}
               style={
                 vertical
                   ? { top: `${place(nowPct)}%`, left: `${(laneIndex(ownerLane) + 0.5) * 25}%` }
                   : { left: `${nowPct}%`, top: `${(laneIndex(ownerLane) + 0.5) * 25}%` }
               }
             >
-              <span className="wait-word">Waiting</span>
+              <span className="wait-word">Waiting for {ownerLane}</span>
             </div>
             <div
               className="future-dim"
@@ -316,6 +316,16 @@ export function LaneBoard({
   );
 }
 
+function collapsePath(points: Array<{ pct: number; lane: LaneId }>): Array<{ pct: number; lane: LaneId }> {
+  const collapsed: Array<{ pct: number; lane: LaneId }> = [];
+  for (const point of points) {
+    const last = collapsed[collapsed.length - 1];
+    if (last && last.lane === point.lane && Math.abs(last.pct - point.pct) < 0.05) continue;
+    collapsed.push(point);
+  }
+  return collapsed;
+}
+
 function orthogonalPath(
   points: Array<{ pct: number; lane: LaneId }>,
   vertical: boolean,
@@ -330,8 +340,12 @@ function orthogonalPath(
   for (let index = 1; index < coords.length; index += 1) {
     const prev = coords[index - 1];
     const next = coords[index];
-    if (vertical) d += ` L ${prev.x} ${next.y} L ${next.x} ${next.y}`;
-    else d += ` L ${next.x} ${prev.y} L ${next.x} ${next.y}`;
+    if (prev.x === next.x || prev.y === next.y) {
+      d += ` L ${next.x} ${next.y}`;
+      continue;
+    }
+    if (vertical) d += ` L ${next.x} ${prev.y} L ${next.x} ${next.y}`;
+    else d += ` L ${prev.x} ${next.y} L ${next.x} ${next.y}`;
   }
   return d;
 }
