@@ -2,6 +2,14 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Build and viewport check
+
+Done:
+- `npm run build` succeeded.
+- The case screen and the regulator view were checked at 390, 800, and 1440 px. Neither page overflowed. The header says `Language model: off (mock)`.
+- Play the insurer: the report example became an `info_requested` event. "The purple calendar sang at noon." showed "The reader could not understand that message. Nothing was changed." and added no event. Reset restored the hero case.
+- DX-1042 at 09:00 shows "not yet due". Cases whose events sit after the shared clock still show overdue unverified with "not yet due", because the due time is in the future.
+
 ## 2026-12-24 — Chatbot baseline
 
 Done:
