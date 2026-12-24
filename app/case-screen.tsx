@@ -49,6 +49,44 @@ const INSURER_EXAMPLES = [
   { label: "Denies with a reason", body: "The request is denied because the notes are incomplete." },
 ];
 
+function threadRows(view: CaseView): Array<{
+  id: string;
+  at: string | null;
+  dot: string;
+  title: string;
+  detail: string;
+  evidence: string | null;
+}> {
+  const events = view.events.map((event) => ({
+    id: event.id,
+    at: event.at,
+    dot: `party-${event.actor}`,
+    title: eventTitle(event),
+    detail: eventDetailLine(event),
+    evidence: event.evidenceRef ? sourceChipLabel(event) : null,
+  }));
+  const sent = view.actions
+    .filter((action) => action.status !== "proposed")
+    .map((action) => ({
+      id: action.id,
+      at: action.sentAt,
+      dot: "party-agent",
+      title: action.subject,
+      detail:
+        action.status === "sent"
+          ? "Sent (simulated)"
+          : action.status === "accepted"
+            ? "Accepted for review"
+            : "Rejected",
+      evidence: null,
+    }));
+  return [...events, ...sent].sort((a, b) => {
+    const left = a.at ? Date.parse(a.at) : Number.POSITIVE_INFINITY;
+    const right = b.at ? Date.parse(b.at) : Number.POSITIVE_INFINITY;
+    return left - right;
+  });
+}
+
 function messageFrom(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") {
     return payload.error;
@@ -271,6 +309,17 @@ export function CaseScreen() {
           <button type="button" className="chip-btn" disabled={busy} onClick={() => change("/api/reset", {})}>
             Reset
           </button>
+          {seesDrafts ? (
+            <>
+              <button type="button" className="chip-btn" disabled={busy} onClick={() => run(() => request("/api/step", { caseId: view.caseId }))}>
+                Run agent step
+              </button>
+              <label className="auto chip-btn">
+                <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
+                Auto
+              </label>
+            </>
+          ) : null}
         </div>
         <p className="quiet model-chip">{languageModelLabel(view.languageModel)}</p>
       </div>
@@ -298,17 +347,10 @@ export function CaseScreen() {
       {seesDrafts ? (
         <div className="agent-slot agent-phone">
           <AgentPanel
-            role={role}
             actions={view.actions}
-            audit={view.audit}
             findings={view.findings}
             events={view.events}
-            error={error}
             busy={busy}
-            auto={auto}
-            checking={busy}
-            onAuto={setAuto}
-            onStep={() => run(() => request("/api/step", { caseId: view.caseId }))}
             onApprove={(id, body) =>
               run(async () => {
                 const current = view.actions.find((action) => action.id === id);
@@ -331,7 +373,13 @@ export function CaseScreen() {
         </div>
       ) : null}
 
-      {error && !seesDrafts ? (
+      {busy ? (
+        <p className="checking" role="status">
+          Agent is checking
+        </p>
+      ) : null}
+
+      {error ? (
         <p className="alert" role="alert">
           {error}
         </p>
@@ -430,20 +478,20 @@ export function CaseScreen() {
               <p className="day-line">{formatDayLine(view.now)}</p>
               {view.events.length === 0 ? <p>No events yet.</p> : null}
               <ol className="thread">
-                {view.events.map((event) => (
+                {threadRows(view).map((row) => (
                   <li
-                    key={event.id}
-                    id={`event-${event.id}`}
-                    className={`${selectedId === event.id || hoverId === event.id ? "is-hot" : ""} ${event.at ? "" : "is-missing"}`}
-                    onMouseEnter={() => setHoverId(event.id)}
+                    key={row.id}
+                    id={`event-${row.id}`}
+                    className={`${selectedId === row.id || hoverId === row.id ? "is-hot" : ""} ${row.at ? "" : "is-missing"}`}
+                    onMouseEnter={() => setHoverId(row.id)}
                     onMouseLeave={() => setHoverId(null)}
                   >
-                    <p className="thread-time mono">{event.at ? formatHourMinute(event.at) : "time missing"}</p>
-                    <span className={`thread-dot party-${event.actor} ${event.at ? "" : "is-missing"}`} />
+                    <p className="thread-time mono">{row.at ? formatHourMinute(row.at) : "time missing"}</p>
+                    <span className={`thread-dot ${row.dot} ${row.at ? "" : "is-missing"}`} />
                     <div className="thread-body">
-                      <p className="thread-title">{eventTitle(event)}</p>
-                      <p className="thread-detail">{eventDetailLine(event)}</p>
-                      {event.evidenceRef ? <p className="evidence-chip">{sourceChipLabel(event)}</p> : null}
+                      <p className="thread-title">{row.title}</p>
+                      <p className="thread-detail">{row.detail}</p>
+                      {row.evidence ? <p className="evidence-chip">{row.evidence}</p> : null}
                     </div>
                   </li>
                 ))}
@@ -488,17 +536,10 @@ export function CaseScreen() {
           {seesDrafts ? (
             <div className="agent-slot agent-desktop">
               <AgentPanel
-                role={role}
                 actions={view.actions}
-                audit={view.audit}
                 findings={view.findings}
                 events={view.events}
-                error={error}
                 busy={busy}
-                auto={auto}
-                checking={busy}
-                onAuto={setAuto}
-                onStep={() => run(() => request("/api/step", { caseId: view.caseId }))}
                 onApprove={(id, body) =>
                   run(async () => {
                     const current = view.actions.find((action) => action.id === id);

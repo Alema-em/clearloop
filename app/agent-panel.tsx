@@ -3,22 +3,14 @@
 import { useEffect, useState } from "react";
 import type { ViewAction, ViewAudit, ViewEvent, ViewFinding } from "../src/server/session";
 import { partyLabel } from "../src/ui/badges";
-import { formatHourMinute, formatWhen } from "../src/ui/display";
+import { formatHourMinute } from "../src/ui/display";
 import { evidenceChipLabel, ruleLabel, sourceChipLabel } from "../src/ui/labels";
-import type { ScreenRole } from "../src/ui/roles";
 
 type AgentPanelProps = {
-  role: ScreenRole;
   actions: ViewAction[];
-  audit: ViewAudit[];
   findings: ViewFinding[];
   events: ViewEvent[];
-  error: string | null;
   busy: boolean;
-  auto: boolean;
-  checking: boolean;
-  onAuto: (value: boolean) => void;
-  onStep: () => void;
   onApprove: (id: string, body: string) => void;
   onEdit: (id: string, body: string) => void;
   onReject: (id: string) => void;
@@ -29,42 +21,16 @@ export function AgentPanel(props: AgentPanelProps) {
   const escalationWaiting = proposed.some((action) => action.kind === "escalate");
   const primary = proposed.filter((action) => !(escalationWaiting && action.kind === "propose_requirement_update"));
   const secondary = proposed.filter((action) => escalationWaiting && action.kind === "propose_requirement_update");
-  const settled = props.actions.filter((action) => action.status !== "proposed");
 
   return (
     <aside className="agent-panel" aria-labelledby="agent-heading">
       <div className="agent-strip">
         <p className="agent-kicker">AGENT PROPOSES</p>
-        <p className="agent-wait">{proposed.length > 0 ? "Waiting for you" : "Nothing waiting"}</p>
       </div>
-      <div className="agent-tools">
-        <button type="button" disabled={props.busy} onClick={props.onStep}>
-          Run agent step
-        </button>
-        <label className="auto">
-          <input type="checkbox" checked={props.auto} onChange={(event) => props.onAuto(event.target.checked)} />
-          Auto
-        </label>
-      </div>
-
-      {props.checking ? (
-        <p className="checking" role="status">
-          Agent is checking
-        </p>
-      ) : null}
-
-      {props.error ? (
-        <p className="alert" role="alert">
-          {props.error}
-        </p>
-      ) : null}
-
-      {proposed.length === 0 && !props.checking ? <p className="agent-empty">Nothing is waiting for approval.</p> : null}
       {primary.map((action) => (
         <ActionCard
           key={action.id}
           action={action}
-          role={props.role}
           findings={props.findings}
           events={props.events}
           busy={props.busy}
@@ -78,7 +44,6 @@ export function AgentPanel(props: AgentPanelProps) {
           <summary>Also waiting: proposal for human review</summary>
           <ActionCard
             action={action}
-            role={props.role}
             findings={props.findings}
             events={props.events}
             busy={props.busy}
@@ -88,25 +53,6 @@ export function AgentPanel(props: AgentPanelProps) {
           />
         </details>
       ))}
-
-      {settled.map((action) => (
-        <article key={action.id} className="action settled">
-          <p className="event-title">
-            {action.queue === "human_review" ? "Human review" : partyLabel(action.toParty)} · {action.subject}
-          </p>
-          {action.status === "sent" ? (
-            <p>Sent (simulated){action.sentAt ? ` · ${formatWhen(action.sentAt)}` : ""}</p>
-          ) : action.status === "accepted" ? (
-            <p>Accepted for review</p>
-          ) : (
-            <p>Rejected</p>
-          )}
-          {action.kind === "propose_requirement_update" ? (
-            <p className="tag">Proposal for human review. The agent cannot change the rules.</p>
-          ) : null}
-        </article>
-      ))}
-
       <p className="agent-footer">Nothing leaves until you approve. The agent cannot change the rules.</p>
     </aside>
   );
@@ -151,7 +97,6 @@ export function AuditLog({ audit }: { audit: ViewAudit[] }) {
 
 function ActionCard({
   action,
-  role,
   findings,
   events,
   busy,
@@ -160,7 +105,6 @@ function ActionCard({
   onReject,
 }: {
   action: ViewAction;
-  role: ScreenRole;
   findings: ViewFinding[];
   events: ViewEvent[];
   busy: boolean;
@@ -177,11 +121,12 @@ function ActionCard({
 
   const linked = action.findingIds.map((ruleId) => findings.find((finding) => finding.ruleId === ruleId) ?? null);
   const recipient = action.queue === "human_review" ? "Human review queue" : partyLabel(action.toParty);
+  const titleId = `action-${action.id}`;
 
   return (
-    <article className="action" aria-labelledby={`action-${action.id}`}>
+    <article className="action" aria-labelledby={titleId}>
       {proposal ? <p className="proposal-label">Proposal for human review</p> : null}
-      <h2 id={`action-${action.id}`}>{action.subject}</h2>
+      <h2 id={titleId}>{action.subject}</h2>
       <p className="based-label">Based on</p>
       <ul className="chips">
         {linked.length === 0 ? <li className="chip">No timing finding is attached</li> : null}
@@ -207,9 +152,6 @@ function ActionCard({
           );
         })}
       </ul>
-      {role === "insurer" && !proposal ? (
-        <p className="quiet">Recipient, subject, and request</p>
-      ) : null}
       <div className="draft-box">
         <p className="draft-route">
           To {recipient} · From Clearloop agent

@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Cleaner agent panel
+
+Done:
+- The escalation title is "Ask Northgate Health to confirm the status of DX-1042".
+- Run agent step and Auto sit in the top toolbar. The amber panel now holds the label, title, Based on chips, draft, Approve, Edit, Reject, and the footer sentence.
+- Previously sent items appear as thread rows in What happened. They remain in the audit log.
+- At 1280px and wider the panel sticks 16px from the top, and Approve stayed visible while scrolling the 1440px case screen.
+- `npm test` 104/104 and typecheck passed.
+
+Skipped:
+- Page length, board labels, and hero times are later steps.
+
 ## 2026-12-24 — Human labels instead of machine ids
 
 Done:

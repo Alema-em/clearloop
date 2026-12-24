@@ -25,7 +25,7 @@ body {
   margin: 0;
   padding: 0;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -263,6 +263,14 @@ button:disabled {
 .party-clinic { background: var(--clinic); }
 .party-insurer { background: var(--insurer); }
 .party-regulator { background: var(--regulator); }
+.party-agent,
+.thread-dot.party-agent { background: var(--text); }
+
+.toolbar .auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
 
 .hero {
   justify-content: space-between;
@@ -1209,6 +1217,17 @@ th button {
 @keyframes pulse {
   50% {
     opacity: 0.55;
+  }
+}
+
+@media (min-width: 1280px) {
+  .detail-right {
+    align-self: stretch;
+  }
+
+  .agent-desktop {
+    position: sticky;
+    top: 16px;
   }
 }
 
