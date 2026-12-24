@@ -131,7 +131,7 @@ export function LaneBoard({
   const overdue = showWindow && nowMs > windowDue;
   const overdueEnd = overdue ? nowPct : windowDuePct;
 
-  const place = (pct: number) => (vertical ? 8 + pct * 0.84 : pct);
+  const place = (pct: number) => (vertical ? 16 + pct * 0.74 : pct);
   const path = orthogonalPath(
     pathPoints.map((point) => ({ ...point, pct: place(point.pct) })),
     vertical,
@@ -247,7 +247,8 @@ export function LaneBoard({
                         }}
                       >
                         <span className="marker-label">
-                          <span className="marker-time">{marker.time}</span> {marker.title}
+                          <span className="marker-time">{marker.time}</span>{" "}
+                          <span className="marker-title">{vertical ? shortTitle(marker.title) : marker.title}</span>
                         </span>
                         <span className="marker-dot" />
                         {marker.cluster ? <span className="cluster-count">{marker.count}</span> : null}
@@ -314,6 +315,19 @@ export function LaneBoard({
       ) : null}
     </section>
   );
+}
+
+function shortTitle(title: string): string {
+  if (title === "2 events" || title.endsWith(" events")) return title;
+  if (title === "Insurance card copy") return "Card copy";
+  if (title === "Pre-authorisation submitted") return "Submitted";
+  if (title === "Insurer received the request") return "Received";
+  if (title === "Asked for clinical summary") return "Asked for summary";
+  if (title === "Attending radiologist's clinical summary") return "Clinical summary";
+  if (title === "Physician order recorded") return "Order";
+  if (title === "Referral letter") return "Referral";
+  const words = title.split(" ");
+  return words.length > 2 ? words.slice(0, 2).join(" ") : title;
 }
 
 function collapsePath(points: Array<{ pct: number; lane: LaneId }>): Array<{ pct: number; lane: LaneId }> {

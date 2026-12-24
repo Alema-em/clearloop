@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Phone board titles
+
+Done:
+- Under 768px the vertical board shows a short title next to each marker at 14px, with the time above it.
+- The amber agent panel still sits directly after the hero, before the board. On a 390px screen the hero and the start of the agent panel are on the first screen, and the Approve button is on the second.
+- Checked 1440, 390, 768, 1920, and 360. Screenshots replaced in docs/screenshots.
+- `npm test` 102/102 and typecheck passed.
+
+Still to improve:
+- Phone titles are shortened, for example "Card copy" and "Submitted". The full titles stay in the list under the board.
+- The Due 15:40 tick still sits near the 15:00 insurer label and the NOW line.
+- At 360 the case line is cut with an ellipsis so it stays on one line.
+
 ## 2026-12-24 — Escalation before the requirements proposal
 
 Done:
