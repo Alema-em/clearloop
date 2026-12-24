@@ -2,6 +2,11 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Chatbot baseline
+
+Done:
+- `scripts/chatbot-baseline.md` holds a paste-in prompt with the DX-1042 event list and the question "is the insurer late and who must act", the correct answer, and why a chatbot typically cannot be trusted with it: no clock, no memory across steps, no approval gate. No model was called.
+
 ## 2026-12-24 — Reader evaluation
 
 Done:
