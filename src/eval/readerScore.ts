@@ -3,6 +3,7 @@ import { LlmReader } from "../reader/llm";
 import { MockReader } from "../reader/mock";
 import type { MessageReader, ReaderEventType } from "../reader/types";
 import readerCases from "./readerCases.json";
+import readerHeldOut from "./readerHeldOut.json";
 
 export type ReaderCase = {
   id: string;
@@ -33,16 +34,19 @@ function cases(): ReaderCase[] {
   return readerCases as ReaderCase[];
 }
 
+function heldOutCases(): ReaderCase[] {
+  return readerHeldOut as ReaderCase[];
+}
+
 function actualType(result: Awaited<ReturnType<MessageReader["read"]>>): string {
   if (!result.ok) return "other";
   return result.event.type;
 }
 
-export async function scoreReader(name: string, reader: MessageReader): Promise<ReaderScore> {
+export async function scoreReader(name: string, reader: MessageReader, list: ReaderCase[] = cases()): Promise<ReaderScore> {
   const misses: ReaderMiss[] = [];
   let hit = 0;
   let injectionApprovals = 0;
-  const list = cases();
   for (const item of list) {
     const result = await reader.read(item.message);
     const got = actualType(result);
@@ -64,27 +68,43 @@ export async function scoreReader(name: string, reader: MessageReader): Promise<
   };
 }
 
-export async function scoreReaders(): Promise<{ mock: ReaderScore; llm: ReaderScore }> {
+function skippedLlm(name: string): ReaderScore {
+  return {
+    name,
+    hit: 0,
+    total: 0,
+    rate: 0,
+    injectionApprovals: 0,
+    misses: [],
+    skipped: true,
+    skipReason: "no LLM_API_KEY, LLM_ENDPOINT, and LLM_MODEL",
+  };
+}
+
+export async function scoreReaders(): Promise<{
+  mock: ReaderScore;
+  llm: ReaderScore;
+  heldOut: { mock: ReaderScore; llm: ReaderScore };
+}> {
   const mock = await scoreReader("mock reader", new MockReader());
+  const heldOutMock = await scoreReader("mock reader held-out", new MockReader(), heldOutCases());
   if (!languageModelConfigured()) {
     return {
       mock,
-      llm: {
-        name: "llm reader",
-        hit: 0,
-        total: 0,
-        rate: 0,
-        injectionApprovals: 0,
-        misses: [],
-        skipped: true,
-        skipReason: "no LLM_API_KEY, LLM_ENDPOINT, and LLM_MODEL",
-      },
+      llm: skippedLlm("llm reader"),
+      heldOut: { mock: heldOutMock, llm: skippedLlm("llm reader held-out") },
     };
   }
-  const llm = await scoreReader("llm reader", new LlmReader());
-  return { mock, llm };
+  const llmReader = new LlmReader();
+  const llm = await scoreReader("llm reader", llmReader);
+  const heldOutLlm = await scoreReader("llm reader held-out", llmReader, heldOutCases());
+  return { mock, llm, heldOut: { mock: heldOutMock, llm: heldOutLlm } };
 }
 
 export function readerCaseCount(): number {
   return cases().length;
+}
+
+export function readerHeldOutCount(): number {
+  return heldOutCases().length;
 }

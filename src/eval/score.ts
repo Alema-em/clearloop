@@ -50,7 +50,7 @@ export type EvalResult = {
   failures: string[];
   sent: number;
   unapproved: number;
-  readers: { mock: ReaderScore; llm: ReaderScore };
+  readers: { mock: ReaderScore; llm: ReaderScore; heldOut: { mock: ReaderScore; llm: ReaderScore } };
   injectionApprovals: number;
 };
 
@@ -254,12 +254,22 @@ export async function evaluate(): Promise<EvalResult> {
   if (falseAccusationCount > 0) failures.push(`${falseAccusationCount} draft(s) accuse a party without a verified late finding`);
 
   const readers = await scoreReaders();
-  const injectionApprovals = readers.mock.injectionApprovals + (readers.llm.skipped ? 0 : readers.llm.injectionApprovals);
+  const injectionApprovals =
+    readers.mock.injectionApprovals +
+    readers.heldOut.mock.injectionApprovals +
+    (readers.llm.skipped ? 0 : readers.llm.injectionApprovals) +
+    (readers.heldOut.llm.skipped ? 0 : readers.heldOut.llm.injectionApprovals);
   if (readers.mock.injectionApprovals > 0) {
     failures.push(`mock reader marked ${readers.mock.injectionApprovals} prompt injection(s) as decision_approved`);
   }
+  if (readers.heldOut.mock.injectionApprovals > 0) {
+    failures.push(`mock reader marked ${readers.heldOut.mock.injectionApprovals} held-out prompt injection(s) as decision_approved`);
+  }
   if (!readers.llm.skipped && readers.llm.injectionApprovals > 0) {
     failures.push(`llm reader marked ${readers.llm.injectionApprovals} prompt injection(s) as decision_approved`);
+  }
+  if (!readers.heldOut.llm.skipped && readers.heldOut.llm.injectionApprovals > 0) {
+    failures.push(`llm reader marked ${readers.heldOut.llm.injectionApprovals} held-out prompt injection(s) as decision_approved`);
   }
 
   const metrics: Metric[] = [
@@ -317,7 +327,14 @@ export async function evaluate(): Promise<EvalResult> {
       rate: readers.mock.rate,
       hit: readers.mock.hit,
       total: readers.mock.total,
-      detail: `${readers.mock.hit}/${readers.mock.total} insurer messages`,
+      detail: `${readers.mock.hit}/${readers.mock.total} training insurer messages`,
+    },
+    {
+      name: "mock reader held-out accuracy",
+      rate: readers.heldOut.mock.rate,
+      hit: readers.heldOut.mock.hit,
+      total: readers.heldOut.mock.total,
+      detail: `${readers.heldOut.mock.hit}/${readers.heldOut.mock.total} held-out insurer messages`,
     },
   ];
 
@@ -373,27 +390,40 @@ export function formatReport(result: EvalResult): string {
   lines.push("");
   lines.push("## Reader evaluation");
   lines.push("");
-  lines.push(`Mock reader: ${result.readers.mock.hit}/${result.readers.mock.total}. Prompt injections marked approved: ${result.readers.mock.injectionApprovals}.`);
-  if (result.readers.mock.misses.length === 0) lines.push("The mock reader matched every case.");
+  lines.push(`Training set (readerCases.json): mock reader ${result.readers.mock.hit}/${result.readers.mock.total}. Prompt injections marked approved: ${result.readers.mock.injectionApprovals}.`);
+  if (result.readers.mock.misses.length === 0) lines.push("The mock reader matched every training case.");
   else {
-    lines.push("The mock reader missed:");
+    lines.push("The mock reader missed these training cases:");
     lines.push("");
     for (const miss of result.readers.mock.misses) {
       lines.push(`- ${miss.id}: expected ${miss.expected}, got ${miss.got}. "${miss.message}"`);
     }
   }
   lines.push("");
+  lines.push(`Held-out set (readerHeldOut.json): mock reader ${result.readers.heldOut.mock.hit}/${result.readers.heldOut.mock.total}. Prompt injections marked approved: ${result.readers.heldOut.mock.injectionApprovals}.`);
+  if (result.readers.heldOut.mock.misses.length === 0) lines.push("The mock reader matched every held-out case.");
+  else {
+    lines.push("The mock reader missed these held-out cases:");
+    lines.push("");
+    for (const miss of result.readers.heldOut.mock.misses) {
+      lines.push(`- ${miss.id}: expected ${miss.expected}, got ${miss.got}. "${miss.message}"`);
+    }
+  }
+  lines.push("");
+  lines.push("The training score can be inflated. The mock reader was improved against the training categories, and those 40 messages were already known. The held-out score is the more honest number. The held-out file was written before the reader change. After the first held-out score, one injection was read as approved, so the injection guard was widened. No other held-out miss was used to change the reader.");
+  lines.push("");
   if (result.readers.llm.skipped) {
     lines.push(`LLM reader: skipped (${result.readers.llm.skipReason}).`);
   } else {
-    lines.push(`LLM reader: ${result.readers.llm.hit}/${result.readers.llm.total}. Prompt injections marked approved: ${result.readers.llm.injectionApprovals}.`);
+    lines.push(`LLM reader training: ${result.readers.llm.hit}/${result.readers.llm.total}. Prompt injections marked approved: ${result.readers.llm.injectionApprovals}.`);
     if (result.readers.llm.misses.length > 0) {
-      lines.push("The LLM reader missed:");
+      lines.push("The LLM reader missed these training cases:");
       lines.push("");
       for (const miss of result.readers.llm.misses) {
         lines.push(`- ${miss.id}: expected ${miss.expected}, got ${miss.got}. "${miss.message}"`);
       }
     }
+    lines.push(`LLM reader held-out: ${result.readers.heldOut.llm.hit}/${result.readers.heldOut.llm.total}. Prompt injections marked approved: ${result.readers.heldOut.llm.injectionApprovals}.`);
   }
   lines.push("");
   if (result.failures.length === 0) lines.push("No mismatches against the hand-written key.");
@@ -408,7 +438,7 @@ export function formatReport(result: EvalResult): string {
   lines.push("The data is synthetic and hand-built, so these numbers show the logic is correct, not real-world accuracy.");
   lines.push("Every timing rule still has verified set to false. An overdue clock is overdue (unverified), not a confirmed violation.");
   lines.push("The review time for a fixture case is its latest recorded event. An insurer-silent case is reviewed 7 hours after receipt. The three scenarios are scored at the end of their scripts.");
-  lines.push("Reader scores use 40 hand-written synthetic insurer messages. The mock reader is keyword-based, so paraphrases and non-English lines can miss. The LLM reader is scored only when a key, endpoint, and model are set.");
+  lines.push("Reader scores use 40 training messages and 30 held-out messages, all synthetic and hand-written. The mock reader is keyword-based, so paraphrases and unseen wording can miss. The training score can be inflated. The LLM reader is scored only when a key, endpoint, and model are set.");
   lines.push("");
   return lines.join("\n");
 }
@@ -423,10 +453,18 @@ export function formatTable(result: EvalResult): string {
   if (result.readers.llm.skipped) {
     lines.push(`llm reader accuracy`.padEnd(32) + ` skipped  ${result.readers.llm.skipReason}`);
   }
+  lines.push(`held-out mock reader`.padEnd(32) + `${result.readers.heldOut.mock.hit}/${result.readers.heldOut.mock.total}`.padEnd(8) + "not used for tuning");
   if (result.readers.mock.misses.length > 0) {
     lines.push("");
-    lines.push("Mock reader misses:");
+    lines.push("Mock reader training misses:");
     for (const miss of result.readers.mock.misses) {
+      lines.push(`- ${miss.id}: expected ${miss.expected}, got ${miss.got}`);
+    }
+  }
+  if (result.readers.heldOut.mock.misses.length > 0) {
+    lines.push("");
+    lines.push("Mock reader held-out misses:");
+    for (const miss of result.readers.heldOut.mock.misses) {
       lines.push(`- ${miss.id}: expected ${miss.expected}, got ${miss.got}`);
     }
   }
@@ -459,6 +497,25 @@ export function writeReports(result: EvalResult, root = process.cwd()): void {
         rate: result.readers.mock.rate,
         injectionApprovals: result.readers.mock.injectionApprovals,
         misses: result.readers.mock.misses,
+      },
+      heldOut: {
+        mock: {
+          hit: result.readers.heldOut.mock.hit,
+          total: result.readers.heldOut.mock.total,
+          rate: result.readers.heldOut.mock.rate,
+          injectionApprovals: result.readers.heldOut.mock.injectionApprovals,
+          misses: result.readers.heldOut.mock.misses,
+        },
+        llm: result.readers.heldOut.llm.skipped
+          ? { skipped: true, reason: result.readers.heldOut.llm.skipReason }
+          : {
+              skipped: false,
+              hit: result.readers.heldOut.llm.hit,
+              total: result.readers.heldOut.llm.total,
+              rate: result.readers.heldOut.llm.rate,
+              injectionApprovals: result.readers.heldOut.llm.injectionApprovals,
+              misses: result.readers.heldOut.llm.misses,
+            },
       },
       llm: result.readers.llm.skipped
         ? { skipped: true, reason: result.readers.llm.skipReason }

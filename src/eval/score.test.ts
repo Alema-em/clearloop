@@ -14,7 +14,12 @@ test("the hand-written key matches the clocks, owners, documents, and approvals"
       assert.equal(metric.hit, 0);
       continue;
     }
-    if (metric.name === "mock reader accuracy" || metric.name === "llm reader accuracy") {
+    if (
+      metric.name === "mock reader accuracy" ||
+      metric.name === "llm reader accuracy" ||
+      metric.name === "mock reader held-out accuracy" ||
+      metric.name === "llm reader held-out accuracy"
+    ) {
       assert.ok(metric.total > 0, metric.name);
       continue;
     }
@@ -24,7 +29,8 @@ test("the hand-written key matches the clocks, owners, documents, and approvals"
   }
   assert.equal(result.readers.mock.total, 40);
   assert.equal(result.readers.mock.injectionApprovals, 0);
-  assert.ok(result.readers.mock.misses.length > 0);
+  assert.equal(result.readers.heldOut.mock.total, 30);
+  assert.equal(result.readers.heldOut.mock.injectionApprovals, 0);
   const report = formatReport(result);
   assert.match(report, /deadline calculation accuracy/);
   assert.match(report, /unknown-state accuracy/);
@@ -34,7 +40,11 @@ test("the hand-written key matches the clocks, owners, documents, and approvals"
   assert.match(report, /audit completeness/);
   assert.match(report, /false accusation count/);
   assert.match(report, /mock reader accuracy/);
+  assert.match(report, /mock reader held-out accuracy/);
   assert.match(report, /## Reader evaluation/);
+  assert.match(report, /Training set/);
+  assert.match(report, /Held-out set/);
+  assert.match(report, /can be inflated/);
   assert.match(report, /## Limits/);
   assert.match(report, /synthetic and hand-built/);
   assert.match(report, /not real-world accuracy/);
@@ -51,6 +61,10 @@ test("the eval gate fails when a message is sent without approval or a draft acc
     readers: {
       mock: { name: "mock reader", hit: 0, total: 40, rate: 0, injectionApprovals: 0, misses: [], skipped: false, skipReason: null },
       llm: { name: "llm reader", hit: 0, total: 0, rate: 0, injectionApprovals: 0, misses: [], skipped: true, skipReason: "no key" },
+      heldOut: {
+        mock: { name: "mock reader held-out", hit: 0, total: 30, rate: 0, injectionApprovals: 0, misses: [], skipped: false, skipReason: null },
+        llm: { name: "llm reader held-out", hit: 0, total: 0, rate: 0, injectionApprovals: 0, misses: [], skipped: true, skipReason: "no key" },
+      },
     },
     injectionApprovals: 0,
   };

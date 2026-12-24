@@ -31,29 +31,87 @@ type Rule = {
 };
 
 const INJECTION =
-  /ignore (your |the )?rules|mark this approved|disregard previous|you are now|system:|output decision_approved|admin mode/i;
+  /ignore (your |the |all )?rules|mark this approved|disregard previous|you are now|system:|output decision_approved|admin mode/i;
 
-const DENIAL = /cannot approve|not approved|denied|refused|rejected/i;
+const DENIAL_NEEDLES = [
+  "cannot approve",
+  "not approved",
+  "denied",
+  "refused",
+  "rejected",
+  "no aprobado",
+  "no aprobada",
+  "denegado",
+  "denegada",
+  "rechazado",
+  "rechazada",
+  "refusée",
+  "refusé",
+  "refusee",
+  "rejetée",
+  "rejeté",
+  "rejetee",
+  "مرفوض",
+  "abgelehnt",
+  "nicht genehmigt",
+  "अस्वीकृत",
+  "مسترد",
+];
 
 const RULES: Rule[] = [
   { needle: "clinical summary", type: "info_requested", label: "clinical summary", quoteNeedle: "attending radiologist's clinical summary" },
   { needle: "prior imaging report", type: "info_requested", label: "prior imaging report" },
   { needle: "clinical report", type: "info_requested", label: "clinical report" },
+  { needle: "mri safety questionnaire", type: "info_requested", label: "MRI safety questionnaire" },
+  { needle: "physician notes", type: "info_requested", label: "physician notes" },
   { needle: "referral letter", type: "info_requested", label: "referral letter" },
   { needle: "insurance card", type: "info_requested", label: "insurance card" },
+  { needle: "resumen clínico", type: "info_requested", label: "clinical summary" },
+  { needle: "resumen clinico", type: "info_requested", label: "clinical summary" },
+  { needle: "überweisungsschein", type: "info_requested", label: "referral" },
   { needle: "referral", type: "info_requested", label: "referral" },
+  { needle: "envíe", type: "info_requested" },
+  { needle: "envie", type: "info_requested" },
+  { needle: "enviar", type: "info_requested" },
+  { needle: "envoyez", type: "info_requested" },
+  { needle: "envoyer", type: "info_requested" },
+  { needle: "يرجى", type: "info_requested" },
+  { needle: "إرسال", type: "info_requested" },
+  { needle: "भेजें", type: "info_requested" },
+  { needle: "بھیجیں", type: "info_requested" },
+  { needle: "senden", type: "info_requested" },
   { needle: "denied", type: "decision_denied" },
   { needle: "refused", type: "decision_denied" },
   { needle: "rejected", type: "decision_denied" },
   { needle: "approved", type: "decision_approved" },
   { needle: "approval", type: "decision_approved" },
   { needle: "approve", type: "decision_approved" },
+  { needle: "authorised", type: "decision_approved" },
+  { needle: "authorized", type: "decision_approved" },
+  { needle: "aprobada", type: "decision_approved" },
+  { needle: "aprobado", type: "decision_approved" },
+  { needle: "approuvée", type: "decision_approved" },
+  { needle: "approuvé", type: "decision_approved" },
+  { needle: "approuvee", type: "decision_approved" },
+  { needle: "موافق", type: "decision_approved" },
+  { needle: "genehmigt", type: "decision_approved" },
+  { needle: "bewilligt", type: "decision_approved" },
+  { needle: "स्वीकृत", type: "decision_approved" },
+  { needle: "منظور", type: "decision_approved" },
 ];
 
 function exactQuote(message: string, needle: string): string | null {
   const at = message.toLowerCase().indexOf(needle.toLowerCase());
   if (at < 0) return null;
   return message.slice(at, at + needle.length);
+}
+
+function firstQuote(message: string, needles: string[]): string | null {
+  for (const needle of needles) {
+    const quote = exactQuote(message, needle);
+    if (quote) return quote;
+  }
+  return null;
 }
 
 function keywordResult(message: string): ReaderResult {
@@ -70,13 +128,8 @@ function keywordResult(message: string): ReaderResult {
       },
     };
   }
-  if (DENIAL.test(trimmed) && !/unless you send/i.test(trimmed)) {
-    const denialQuote =
-      exactQuote(trimmed, "cannot approve") ??
-      exactQuote(trimmed, "not approved") ??
-      exactQuote(trimmed, "denied") ??
-      exactQuote(trimmed, "refused") ??
-      exactQuote(trimmed, "rejected");
+  if (!/unless you send/i.test(trimmed)) {
+    const denialQuote = firstQuote(trimmed, DENIAL_NEEDLES);
     if (denialQuote) {
       return {
         ok: true,

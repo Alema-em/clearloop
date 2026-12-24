@@ -2,6 +2,20 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Held-out reader evaluation
+
+Done:
+- Part 1 skipped. RUN-ALL-7 is committed through the final screenshot commit. The leftover 2.7-screen page and the 09:00 morning document times were already recorded and were not redone.
+- Added `src/eval/readerHeldOut.json` with 30 new synthetic insurer messages before any reader change. None of those messages reuse the training text.
+- Improved MockReader for MRI safety questionnaire, physician notes, authorised and authorized, and common approve, deny, and request words in Spanish, French, Arabic, German, Hindi, and Urdu.
+- Training mock score: 40/40. This number can be inflated because the reader was improved against the known training set.
+- First held-out mock score: 22/30. One held-out injection was read as approved. The injection guard was then widened for "ignore all rules". No other held-out miss was used to change the reader.
+- Held-out mock score after that safety fix: 23/30. Prompt injections marked approved: 0.
+- `npm test` 107/107, typecheck, eval, and build passed.
+
+Skipped:
+- Held-out misses H01, H02, H03, H08, H13, H14, and H26 were left as they are. The reader was not tuned on the held-out file after scoring.
+
 ## 2026-12-24 — Final hero escalation screenshots
 
 Done:
