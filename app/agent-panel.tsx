@@ -78,11 +78,13 @@ export function AuditLog({ audit }: { audit: ViewAudit[] }) {
               <span className="kind-chip">{entry.step}</span>
             </p>
             <p className="audit-text">{entry.detail}</p>
-            {entry.evidence.map((ref) => (
-              <p key={ref} className="evidence">
-                {ref}
-              </p>
-            ))}
+            {open
+              ? entry.evidence.map((ref) => (
+                  <p key={ref} className="evidence">
+                    {ref}
+                  </p>
+                ))
+              : null}
           </li>
         ))}
       </ol>

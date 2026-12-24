@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Shorter case screen
+
+Done:
+- Play the insurer is a closed drawer titled "Demo: play the insurer", with the same three example buttons.
+- The Missing items card is hidden when the file is complete, and the hero shows a green "File complete" mark.
+- Thread rows are compact. The newest 7 events show first, with "Show all (N)".
+- Timing findings hide clocks that are not applicable until "Show all clocks".
+- At 1440 by 900 the case screen measured 2458px, about 2.7 screens. The 2.2-screen target was not reached. The board, the agent panel, and the findings block still take most of the height.
+- `npm test` 104/104 and typecheck passed.
+
+Skipped:
+- Board labels and hero times are later steps.
+
 ## 2026-12-24 — Cleaner agent panel
 
 Done:

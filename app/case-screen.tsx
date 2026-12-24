@@ -115,6 +115,8 @@ export function CaseScreen() {
   const [insurerText, setInsurerText] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [showAllEvents, setShowAllEvents] = useState(false);
+  const [showAllClocks, setShowAllClocks] = useState(false);
   const autoRef = useRef(true);
   const lock = useRef(false);
   const previousOwner = useRef<string | null>(null);
@@ -190,8 +192,11 @@ export function CaseScreen() {
 
   function selectEvent(id: string) {
     setSelectedId(id);
-    const row = document.getElementById(`event-${id}`);
-    row?.scrollIntoView({ block: "center", behavior: "smooth" });
+    setShowAllEvents(true);
+    window.setTimeout(() => {
+      const row = document.getElementById(`event-${id}`);
+      row?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 0);
   }
 
   useEffect(() => {
@@ -332,6 +337,7 @@ export function CaseScreen() {
             <span className="hero-who">{headline.name}</span>
           </h1>
           <p className="hero-explain">{explanation}</p>
+          {missing.length === 0 ? <p className="file-complete">File complete</p> : null}
           <p className="live-region" aria-live="polite">
             {ownerNote}
             {proposed ? ` The agent proposes: ${proposed.subject}.` : ""}
@@ -422,8 +428,8 @@ export function CaseScreen() {
         </p>
       ) : null}
 
-      <section className="insurer-box" aria-labelledby="insurer-heading">
-        <h2 id="insurer-heading">Play the insurer</h2>
+      <details className="insurer-box">
+        <summary id="insurer-heading">Demo: play the insurer</summary>
         <p className="quiet">Type any reply as the insurer. The reader turns it into an event. Simulated data only.</p>
         <div className="example-row" role="group" aria-label="Example insurer replies">
           {INSURER_EXAMPLES.map((example) => (
@@ -454,14 +460,13 @@ export function CaseScreen() {
         >
           Submit insurer reply
         </button>
-      </section>
+      </details>
 
       <div className="detail">
         <div className="detail-left">
-          {role === "clinic" ? (
+          {role === "clinic" && missing.length > 0 ? (
             <section className="missing-block" aria-labelledby="missing-heading">
               <h2 id="missing-heading">Missing items</h2>
-              {missing.length === 0 ? <p>No required items are missing.</p> : null}
               <ul>
                 {missing.map((item) => (
                   <li key={item.itemId}>
@@ -478,7 +483,7 @@ export function CaseScreen() {
               <p className="day-line">{formatDayLine(view.now)}</p>
               {view.events.length === 0 ? <p>No events yet.</p> : null}
               <ol className="thread">
-                {threadRows(view).map((row) => (
+                {(showAllEvents ? threadRows(view) : threadRows(view).slice(-7)).map((row) => (
                   <li
                     key={row.id}
                     id={`event-${row.id}`}
@@ -490,8 +495,10 @@ export function CaseScreen() {
                     <span className={`thread-dot ${row.dot} ${row.at ? "" : "is-missing"}`} />
                     <div className="thread-body">
                       <p className="thread-title">{row.title}</p>
-                      <p className="thread-detail">{row.detail}</p>
-                      {row.evidence ? <p className="evidence-chip">{row.evidence}</p> : null}
+                      <p className="thread-detail">
+                        <span>{row.detail}</span>
+                        {row.evidence ? <span className="evidence-chip">{row.evidence}</span> : null}
+                      </p>
                     </div>
                   </li>
                 ))}
@@ -504,6 +511,11 @@ export function CaseScreen() {
                   </div>
                 </li>
               </ol>
+              {threadRows(view).length > 7 ? (
+                <button type="button" className="text-button" onClick={() => setShowAllEvents((value) => !value)}>
+                  {showAllEvents ? "Show newest" : `Show all (${threadRows(view).length})`}
+                </button>
+              ) : null}
             </section>
           ) : (
             <section className="thread-block">
@@ -573,7 +585,9 @@ export function CaseScreen() {
                   <span role="columnheader">Due</span>
                   <span role="columnheader">Status</span>
                 </div>
-                {view.findings.map((finding, index) => (
+                {view.findings
+                  .filter((finding) => showAllClocks || finding.outcome !== "not_applicable")
+                  .map((finding, index) => (
                   <div
                     key={`${finding.ruleId}-${index}`}
                     id={`finding-${finding.ruleId}`}
@@ -614,6 +628,11 @@ export function CaseScreen() {
                   </p>
                 </div>
               </div>
+              {view.findings.some((finding) => finding.outcome === "not_applicable") ? (
+                <button type="button" className="text-button" onClick={() => setShowAllClocks((value) => !value)}>
+                  {showAllClocks ? "Hide clocks that do not apply" : "Show all clocks"}
+                </button>
+              ) : null}
               <p className="note">This agent checks documented timing only. It does not judge coverage or medical necessity.</p>
             </section>
           ) : (
