@@ -181,8 +181,10 @@ export function CaseScreen() {
           findings: view.findings,
           labels: view,
           missing: missing.map((item) => ({ label: item.label, heldBy: item.heldBy })),
+          now: view.now,
         });
-  const windowBox = windowReadout(view.now, view.findings);
+  const receiptAt = view.events.find((event) => event.type === "insurer_received" && event.at)?.at ?? null;
+  const windowBox = windowReadout(view.now, view.findings, receiptAt);
   const proposed = view.actions.find((action) => action.status === "proposed") ?? null;
 
   return (

@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Hero copy and past-window box
+
+Done:
+- The hero explanation no longer repeats the headline. At 16:00 it says the case is 20 minutes past the 15:40 limit, and that the agent does not call this a confirmed breach because the rule is unverified.
+- The past-window box fits its content and reads "Window 6 h from 09:40, due 15:40" under +0:20.
+- The display tests now match that copy. Domain, rule and API tests were left unchanged.
+- Checked 1440, 390, 768 and 1920. Screenshots replaced in docs/screenshots.
+- `npm test` 101/101 and typecheck passed.
+
+Still to improve:
+- The hero line still names the requirements proposal while the escalation is also waiting.
+- The Due 15:40 tick still sits on the 15:00 insurer label.
+
 ## 2026-12-24 — Slim toolbar
 
 Done:

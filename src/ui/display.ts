@@ -162,31 +162,38 @@ export function heroExplanation(input: {
   findings: DisplayFinding[];
   labels: { patientLabel: string; clinicLabel: string; insurerLabel: string };
   missing?: Array<{ label: string; heldBy: string }>;
+  now?: string;
 }): string {
-  const headline = ownerHeadline(input.ownerParty, input.labels);
   const lead = leadFinding(input.findings);
-  const who =
-    input.ownerParty === "unknown"
-      ? "The next owner cannot be judged."
-      : `${headline.kicker} ${headline.name}.`;
   const missing = input.missing ?? [];
   if (missing.length > 0) {
     const listed = missing
       .map((item) => `${item.label} held by the ${item.heldBy}`)
       .join("; ");
-    return `${who} Still missing: ${listed}.`;
+    return `Still missing: ${listed}.`;
   }
-  if (!lead) return `${who} ${sentence(input.ownerReason)}`;
+  if (!lead) return sentence(input.ownerReason);
   if (lead.outcome === "overdue_unverified") {
-    return `${who} ${sentence(lead.reason)} The agent does not call this a confirmed breach.`;
+    const past = minutesPastDue(input.now, lead.dueAt);
+    const lateBy = past === null ? "Past the limit" : `${past} ${past === 1 ? "minute" : "minutes"} past the ${formatHourMinute(lead.dueAt)} limit`;
+    return `${lateBy}. This rule is not yet verified against the directive, so the agent does not call this a confirmed breach.`;
   }
   if (lead.outcome === "cannot_verify") {
-    return `${who} ${sentence(lead.reason)}`;
+    return sentence(lead.reason);
   }
   if (lead.outcome === "late_verified") {
-    return `${who} ${sentence(lead.reason)}`;
+    return sentence(lead.reason);
   }
-  return `${who} ${sentence(input.ownerReason)}`;
+  return sentence(input.ownerReason);
+}
+
+function minutesPastDue(nowIso: string | undefined, dueIso: string | null): number | null {
+  if (!nowIso || !dueIso) return null;
+  const now = parseIso(nowIso);
+  const due = parseIso(dueIso);
+  if (!now || !due) return null;
+  const minutes = Math.round((now.getTime() - due.getTime()) / 60_000);
+  return minutes > 0 ? minutes : null;
 }
 
 function sentence(text: string): string {
@@ -219,7 +226,7 @@ export type WindowReadout = {
   tone: "past" | "remain" | "unknown" | "ok";
 };
 
-export function windowReadout(nowIso: string, findings: DisplayFinding[]): WindowReadout {
+export function windowReadout(nowIso: string, findings: DisplayFinding[], windowStart?: string | null): WindowReadout {
   const lead = leadFinding(findings);
   if (!lead) {
     return {
@@ -249,12 +256,14 @@ export function windowReadout(nowIso: string, findings: DisplayFinding[]): Windo
   }
   const deltaMs = now.getTime() - due.getTime();
   const limit = clockLimitLabel(lead.ruleId);
-  const dueText = `Due ${formatHourMinute(lead.dueAt)}`;
+  const dueText = `due ${formatHourMinute(lead.dueAt)}`;
+  const startText = windowStart ? ` from ${formatHourMinute(windowStart)}` : "";
+  const detail = `Window ${limit}${startText}, ${dueText}`;
   if (lead.outcome === "on_time") {
     return {
       label: "On time",
       value: formatHourMinute(lead.dueAt),
-      detail: `${clockName(lead.ruleId)} · limit ${limit} · ${dueText}`,
+      detail,
       tone: "ok",
     };
   }
@@ -262,14 +271,14 @@ export function windowReadout(nowIso: string, findings: DisplayFinding[]): Windo
     return {
       label: lead.outcome === "late_verified" ? "Past window" : "Past window, unverified",
       value: `+${formatOffset(deltaMs)}`,
-      detail: `${clockName(lead.ruleId)} · limit ${limit} · ${dueText}`,
-      tone: lead.outcome === "late_verified" ? "past" : "past",
+      detail,
+      tone: "past",
     };
   }
   return {
     label: "Time remaining",
     value: formatOffset(-deltaMs),
-    detail: `${clockName(lead.ruleId)} · limit ${limit} · ${dueText}`,
+    detail,
     tone: "remain",
   };
 }
