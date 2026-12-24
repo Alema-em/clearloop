@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Overnight report and screenshots
+
+Done:
+- Wrote `docs/OVERNIGHT-REPORT.md` with every part, test counts, training 40/40 next to held-out 23/30, skipped items, visual issues, and five checks for tomorrow.
+- Saved overnight screenshots for the hero escalation and the regulator view at 1440 by 900 with a full page, plus 390, 768 and 1920. Looked at every one.
+- `npm test` 112/112.
+
+Skipped:
+- The 1920 files were taken with headless Chrome because the in-app browser pane cropped that width.
+- The 390 regulator headline still clips. That is listed in the overnight report.
+
 ## 2026-12-24 — Hosting readiness
 
 Done:
