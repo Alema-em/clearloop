@@ -20,17 +20,17 @@ Click +6h. The clock moves to 15:00.
 
 Say: The clinic submitted at 09:40, inside one hour, so that clock is on time. At 14:40 the insurer wrote back and asked for the radiologist's clinical summary. That item is not on the requirements list. The caption now says the agent will not call the insurer late, because whether an information request pauses the insurer clock is an unverified rule. The finding is cannot verify. The next owner is the clinic.
 
-## 1:50 — The proposal, still inside six hours (40 seconds)
+## 1:50 — Ask the clinic for the summary (40 seconds)
 
 Click Approve on the follow-up.
 
-Say: The simulated clinic uploads the summary. The insurer's six hours from 09:40 run until 15:40, and the clock is 15:00, so the insurer is not overdue. The next card is a proposal to add the clinical summary to the requirements. It is addressed to a human review queue. Approving it does not change the table and does not send a message. The line on the card says the agent cannot change the rules.
+Say: The request goes to the clinic. The simulated clinic sends the summary ten minutes later, at 15:10. The insurer's six hours from 09:40 run until 15:40, and the clock is still 15:00, so the insurer is not overdue.
 
 ## 2:30 — Past the unverified limit (30 seconds)
 
 Click +1h. The clock moves to 16:00.
 
-Say: One hour later there is still no insurer decision. The six-hour mark has passed, and the rule is still unverified, so the finding is overdue unverified. The agent drafts an escalation and stops. It stays proposed until a person approves it. Captions can be switched off with the Captions button.
+Say: The summary is on file at 15:10. One hour later there is still no insurer decision. The six-hour mark has passed, and the rule is still unverified, so the finding is overdue unverified. The agent drafts an escalation and stops. It stays proposed until a person approves it. A proposal to add the clinical summary to the requirements can also wait for human review. Approving that proposal does not change the table and does not send a message. Captions can be switched off with the Captions button.
 
 ## 3:00 — Regulator view (30 seconds)
 

@@ -84,7 +84,7 @@
     {
       "to": "clinic",
       "bodyIncludes": "radiologist",
-      "delayMinutes": 0,
+      "delayMinutes": 10,
       "events": [
         {
           "id": "dx-summary",

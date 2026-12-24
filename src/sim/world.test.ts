@@ -56,6 +56,7 @@ test("fast-forward releases scripted events only once they are due", () => {
   world.advance(1);
   assert.equal(world.getCase("DX-1042").events.some((event) => event.type === "info_requested"), false);
   assert.equal(world.inbox().some((message) => message.body === INFO_TEXT), true);
+  assert.equal(world.inbox()[0]?.receivedAt, "2026-04-06T14:40:00.000Z");
   assert.equal(world.getCase("DX-1042").events.some((event) => event.type === "decision_approved"), false);
 });
 
@@ -74,6 +75,11 @@ test("the hero script plays from the order through the insurer reply", () => {
       body: "Please send the Attending radiologist's clinical summary.",
     }),
   );
+  assert.equal(
+    world.getCase("DX-1042").events.some((event) => event.detail?.itemId === "clinical_summary"),
+    false,
+  );
+  world.advance(10 / 60);
   const events = world.getCase("DX-1042").events;
   assert.deepEqual(
     events.map((event) => event.type),
@@ -91,8 +97,10 @@ test("the hero script plays from the order through the insurer reply", () => {
     ["referral_letter", "insurance_card_copy", "clinical_summary"],
   );
   assert.equal(events.find((event) => event.id === "dx-preauth")?.at, "2026-04-06T09:40:00.000Z");
+  assert.equal(events.find((event) => event.id === "dx-summary")?.at, "2026-04-06T15:10:00.000Z");
   assert.equal(world.outbox().length, 3);
   assert.equal(world.inbox()[0]?.body, INFO_TEXT);
+  assert.equal(world.inbox()[0]?.receivedAt, "2026-04-06T14:40:00.000Z");
 });
 
 test("a live insurer reply lands in the inbox and reset clears it", () => {

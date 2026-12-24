@@ -12,6 +12,8 @@ export type Message = {
   subject: string;
   body: string;
   approvedBy: string | null;
+  /** Simulated arrival time. Scripted inbox messages keep the scheduled time. */
+  receivedAt?: string;
 };
 
 export type ScriptedEvent = {

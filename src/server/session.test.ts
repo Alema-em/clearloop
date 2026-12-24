@@ -29,15 +29,21 @@ test("approve clicks and a 7 hour jump reach the escalation still unsent", async
   assert.match(subjects[1], /Insurance card copy/);
   assert.match(subjects[2], /Submit pre-authorisation/);
 
-  view = advanceHours(7);
+  view = advanceHours(6);
   view = await stepCase(view.caseId);
   const followUp = view.actions.find((action) => action.status === "proposed");
   assert.ok(followUp);
   assert.equal(followUp.kind, "follow_up");
   assert.match(followUp.body, /radiologist/i);
+  assert.equal(view.events.find((event) => event.type === "info_requested")?.at, "2026-04-06T14:40:00.000Z");
 
   view = approveAction(followUp.id, "demo reviewer");
+  view = advanceHours(1);
   view = await stepCase(view.caseId);
+  assert.equal(
+    view.events.find((event) => event.detailLabel === "Attending radiologist's clinical summary")?.at,
+    "2026-04-06T15:10:00.000Z",
+  );
   const escalation = view.actions.find((action) => action.status === "proposed");
   assert.ok(escalation);
   assert.equal(escalation.kind, "escalate");

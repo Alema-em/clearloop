@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Hero times for the insurer ask and the summary
+
+Done:
+- The scripted insurer message still arrives at 14:40. The reader now records that arrival time, so the board and thread show 14:40 even when the demo clock is already 15:00.
+- The clinic summary reply waits 10 minutes. If the follow-up is approved at 15:00, the summary lands at 15:10.
+- Order 09:00, submission 09:40, due 15:40, and the 16:00 escalation clock were already correct.
+- Tests that encoded the old 15:00 ask or the immediate summary were updated. `npm test` 104/104 and typecheck passed.
+
+Skipped:
+- Missing items are still found at 09:00, and the referral and card still arrive at approval time. A 5 or 20 minute reply delay would move the morning clock off 09:00, and the +6h / +1h demo path would then miss 15:00 and 16:00.
+
 ## 2026-12-24 — Short board labels and a clear due tick
 
 Done:

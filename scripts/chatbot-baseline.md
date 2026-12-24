@@ -22,7 +22,7 @@ Events (UTC, 6 April 2026):
 4. 09:40 clinic submitted the pre-authorisation.
 5. 09:40 insurer received the pre-authorisation.
 6. 14:40 insurer asked for the attending radiologist's clinical summary. That item was not on the requirements list.
-7. 15:00 clinic provided the attending radiologist's clinical summary.
+7. 15:10 clinic provided the attending radiologist's clinical summary.
 8. No insurer decision is recorded after that.
 
 The documented clocks, all still unverified against the directive:
@@ -39,7 +39,7 @@ The insurer is not confirmed late.
 
 The submission at 09:40 is inside one hour of the 09:00 order, so that clock is on time.
 
-The insurer received the file at 09:40. The elective outpatient response limit is 6 hours, so the due time is 15:40. After the clinical summary arrived at 15:00, the case is waiting on the insurer. If the review time is after 15:40 and no decision is recorded, the clock is past the limit. The rule is still unverified, so the finding is overdue unverified, not a confirmed violation and not late verified.
+The insurer received the file at 09:40. The elective outpatient response limit is 6 hours, so the due time is 15:40. After the clinical summary arrived at 15:10, the case is waiting on the insurer. If the review time is after 15:40 and no decision is recorded, the clock is past the limit. The rule is still unverified, so the finding is overdue unverified, not a confirmed violation and not late verified.
 
 While the information request was unanswered, the insurer clock was cannot verify, because whether an information request pauses that clock is unknown. After the summary arrived, that pause question no longer blocks the clock, but the unverified rule still does.
 

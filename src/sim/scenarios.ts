@@ -225,6 +225,7 @@ export async function runScenario(name: ScenarioName): Promise<ScenarioRun> {
       if (guard > 24) throw new Error("insurer free text did not arrive");
     }
     await pass("approve");
+    world.advance(10 / 60);
     await pass("hold");
     world.advance(7);
     await pass("hold");

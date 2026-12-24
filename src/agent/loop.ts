@@ -357,12 +357,15 @@ export function createLoop(
         continue;
       }
       const label = result.event.requestedItemLabel;
+      const arrived = message.receivedAt ? Date.parse(message.receivedAt) : Number.NaN;
+      const at =
+        !Number.isNaN(arrived) && arrived <= now.getTime() ? new Date(arrived).toISOString() : now.toISOString();
       world.record({
         id: `read-${message.id}`,
         caseId,
         type: result.event.type,
         actor: "insurer",
-        at: now.toISOString(),
+        at,
         source: "message-reader",
         evidenceRef: result.event.evidenceQuote,
         provenance: "synthetic",

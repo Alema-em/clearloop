@@ -137,6 +137,7 @@ test("the hero case ends with an escalation waiting for approval", async () => {
   const readEvent = world.getCase(CASE_ID).events.find((event) => event.type === "info_requested");
   assert.ok(readEvent);
   assert.equal(readEvent.source, "message-reader");
+  assert.equal(readEvent.at, "2026-04-06T14:40:00.000Z");
   assert.match(readEvent.detail?.label ?? "", /clinical summary/);
   const insurerText = world.inbox().find((message) => message.body.includes("clinical summary"))?.body ?? "";
   assert.equal(readEvent.evidenceRef !== null && insurerText.includes(readEvent.evidenceRef), true);
@@ -152,9 +153,13 @@ test("the hero case ends with an escalation waiting for approval", async () => {
   const sentBeforeReport = world.outbox().length;
   loop.approve(world, followUp.id, "Amina Reviewer");
   assert.equal(world.outbox().length, sentBeforeReport + 1);
-  assert.ok(
-    world.getCase(CASE_ID).events.some((event) => event.detail?.itemId === "clinical_summary"),
+  assert.equal(
+    world.getCase(CASE_ID).events.some((event) => event.id === "dx-summary"),
+    false,
   );
+  world.advance(10 / 60);
+  const summary = world.getCase(CASE_ID).events.find((event) => event.id === "dx-summary");
+  assert.equal(summary?.at, "2026-04-06T15:10:00.000Z");
 
   await loop.step(world, CASE_ID, world.now());
   const proposal = proposed(loop).find((action) => action.kind === "propose_requirement_update");

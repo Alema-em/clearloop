@@ -74,6 +74,7 @@ export class World {
       subject: "Insurer reply",
       body,
       approvedBy: null,
+      receivedAt: this.clock.now().toISOString(),
     };
     this.received.push(clone(message));
     return clone(message);
@@ -151,6 +152,7 @@ export class World {
           subject: step.inbox.subject,
           body: step.inbox.body,
           approvedBy: null,
+          receivedAt: new Date(due).toISOString(),
         });
       }
     }
