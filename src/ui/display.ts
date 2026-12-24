@@ -357,6 +357,11 @@ export function positionInRange(timeMs: number, range: BoardRange): number {
   return Math.min(100, Math.max(0, ((timeMs - range.startMs) / span) * 100));
 }
 
+export function primaryProposedAction<T extends { status: string; kind: string }>(actions: T[]): T | null {
+  const proposed = actions.filter((action) => action.status === "proposed");
+  return proposed.find((action) => action.kind === "escalate") ?? proposed[0] ?? null;
+}
+
 export function regulatorHeadline(input: {
   caseCount: number;
   overdueUnverified: number;

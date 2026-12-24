@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-24 — Escalation before the requirements proposal
+
+Done:
+- When an escalation and a requirements proposal are both waiting, the amber panel shows the escalation first. The proposal sits below it, collapsed, labelled "Also waiting: proposal for human review".
+- The hero line names the escalation: "The agent proposes: Review requested (DX-1042)."
+- Checked 1440, 390, 768 and 1920. Screenshots replaced in docs/screenshots.
+- `npm test` 102/102 and typecheck passed.
+
+Still to improve:
+- On a phone the vertical board still hides marker titles.
+- The Due 15:40 tick still sits on the 15:00 insurer label.
+
 ## 2026-12-24 — Hero copy and past-window box
 
 Done:

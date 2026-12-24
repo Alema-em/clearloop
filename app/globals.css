@@ -897,6 +897,19 @@ textarea {
   font-size: 14px;
 }
 
+.also-waiting {
+  margin: 0.75rem 0;
+  border: 1px solid var(--bg);
+  padding: 0.5rem 0.65rem;
+}
+
+.also-waiting summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bg);
+}
+
 .action h2 {
   font-size: 27px;
   font-weight: 800;

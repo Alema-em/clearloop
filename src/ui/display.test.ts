@@ -6,6 +6,7 @@ import {
   formatOffset,
   heroExplanation,
   ownerHeadline,
+  primaryProposedAction,
   regulatorHeadline,
   windowReadout,
   type DisplayFinding,
@@ -121,6 +122,14 @@ test("the board range covers the events, the due time and now", () => {
   );
   assert.equal(range.startMs, Date.parse("2026-04-06T09:00:00.000Z"));
   assert.ok(range.endMs - range.startMs >= 8 * 3_600_000);
+});
+
+test("an escalation is the primary waiting action when a proposal is also waiting", () => {
+  const primary = primaryProposedAction([
+    { status: "proposed", kind: "propose_requirement_update", subject: "Requirements proposal" },
+    { status: "proposed", kind: "escalate", subject: "Review requested" },
+  ]);
+  assert.equal(primary?.kind, "escalate");
 });
 
 test("the regulator headline counts past windows without calling unverified clocks a breach", () => {

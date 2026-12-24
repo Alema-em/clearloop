@@ -18,6 +18,7 @@ import {
   formatHourMinute,
   heroExplanation,
   ownerHeadline,
+  primaryProposedAction,
   windowReadout,
 } from "../src/ui/display";
 import { patientNextStep, roleSeesCaseFile, roleSeesDrafts, type ScreenRole } from "../src/ui/roles";
@@ -185,7 +186,7 @@ export function CaseScreen() {
         });
   const receiptAt = view.events.find((event) => event.type === "insurer_received" && event.at)?.at ?? null;
   const windowBox = windowReadout(view.now, view.findings, receiptAt);
-  const proposed = view.actions.find((action) => action.status === "proposed") ?? null;
+  const proposed = primaryProposedAction(view.actions);
 
   return (
     <main className="screen case-screen">

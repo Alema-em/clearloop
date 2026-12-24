@@ -24,6 +24,9 @@ type AgentPanelProps = {
 
 export function AgentPanel(props: AgentPanelProps) {
   const proposed = props.actions.filter((action) => action.status === "proposed");
+  const escalationWaiting = proposed.some((action) => action.kind === "escalate");
+  const primary = proposed.filter((action) => !(escalationWaiting && action.kind === "propose_requirement_update"));
+  const secondary = proposed.filter((action) => escalationWaiting && action.kind === "propose_requirement_update");
   const settled = props.actions.filter((action) => action.status !== "proposed");
 
   return (
@@ -55,7 +58,7 @@ export function AgentPanel(props: AgentPanelProps) {
       ) : null}
 
       {proposed.length === 0 && !props.checking ? <p className="agent-empty">Nothing is waiting for approval.</p> : null}
-      {proposed.map((action) => (
+      {primary.map((action) => (
         <ActionCard
           key={action.id}
           action={action}
@@ -66,6 +69,20 @@ export function AgentPanel(props: AgentPanelProps) {
           onEdit={props.onEdit}
           onReject={props.onReject}
         />
+      ))}
+      {secondary.map((action) => (
+        <details key={action.id} className="also-waiting">
+          <summary>Also waiting: proposal for human review</summary>
+          <ActionCard
+            action={action}
+            role={props.role}
+            findings={props.findings}
+            busy={props.busy}
+            onApprove={props.onApprove}
+            onEdit={props.onEdit}
+            onReject={props.onReject}
+          />
+        </details>
       ))}
 
       {settled.map((action) => (
