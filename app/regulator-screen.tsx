@@ -207,7 +207,7 @@ export function RegulatorScreen() {
       <section className="hero">
         <div className="hero-copy">
           <p className="next-kicker">NEXT ACTION</p>
-          <h1>
+          <h1 className="regulator-headline">
             {summary
               ? regulatorHeadline({
                   caseCount: summary.caseCount,

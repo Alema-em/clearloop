@@ -97,8 +97,10 @@ button:disabled {
 
 .screen {
   width: min(1440px, 100%);
+  max-width: 100%;
   margin: 0 auto;
   padding: 0.75rem 1.25rem 1.5rem;
+  min-width: 0;
 }
 
 .topbar,
@@ -199,6 +201,17 @@ button:disabled {
   align-items: center;
   margin: 0.5rem 0;
   gap: 0.4rem 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chip-btn,
@@ -217,6 +230,7 @@ button:disabled {
 .model-chip {
   margin: 0 0 0 auto;
   font-size: 13px;
+  min-width: 0;
 }
 
 .roles {
@@ -282,6 +296,7 @@ button:disabled {
 .hero-copy {
   flex: 1 1 28rem;
   min-width: 0;
+  max-width: 100%;
 }
 
 .next-kicker {
@@ -301,10 +316,20 @@ h3 {
 h1 {
   display: flex;
   flex-direction: column;
-  font-size: clamp(36px, 4.4vw, 64px);
+  font-size: clamp(22px, 4.4vw, 64px);
   font-weight: 800;
   letter-spacing: -0.03em;
   text-transform: uppercase;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.regulator-headline {
+  display: block;
+  font-size: clamp(22px, 5.4vw, 64px);
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 
 .hero-wait {
@@ -320,6 +345,7 @@ h1 {
   max-width: 68ch;
   font-size: 19px;
   line-height: 1.45;
+  overflow-wrap: break-word;
 }
 
 .live-region {
@@ -799,6 +825,24 @@ textarea {
   align-items: start;
 }
 
+.detail-left,
+.detail-right,
+.thread-block,
+.thread,
+.thread li,
+.thread-body,
+.findings-block,
+.audit-block {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.thread-title,
+.thread-detail,
+.audit-text {
+  overflow-wrap: anywhere;
+}
+
 .thread {
   list-style: none;
   margin: 0.75rem 0 0;
@@ -965,9 +1009,10 @@ textarea {
 }
 
 .action h2 {
-  font-size: 27px;
+  font-size: clamp(20px, 5.4vw, 27px);
   font-weight: 800;
   color: var(--bg);
+  overflow-wrap: break-word;
 }
 
 .chips {
@@ -1166,6 +1211,16 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  min-width: 0;
+}
+
+.tile .status-mark {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.status-word {
+  overflow-wrap: break-word;
 }
 
 .tile-value {
@@ -1311,7 +1366,7 @@ th button {
   }
 
   .screen {
-    padding: 1rem 0.85rem 5.5rem;
+    padding: 1rem 0.85rem 1.5rem;
   }
 
   .roles-wide {
@@ -1330,7 +1385,36 @@ th button {
 
 
   h1 {
-    font-size: 36px;
+    font-size: clamp(22px, 7.2vw, 36px);
+  }
+
+  .regulator-headline {
+    font-size: clamp(22px, 7.4vw, 34px);
+  }
+
+  .hero-explain {
+    font-size: clamp(16px, 4.4vw, 19px);
+  }
+
+  .toolbar-actions,
+  .toolbar {
+    width: 100%;
+  }
+
+  .model-chip {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .topbar-brand,
+  .topbar-meta {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .clock-box,
+  .sim-box {
+    max-width: 100%;
   }
 
   .window-box {
@@ -1341,10 +1425,6 @@ th button {
 
   .window-detail {
     overflow-wrap: anywhere;
-  }
-
-  .hero-explain {
-    font-size: 19px;
   }
 
   .agent-phone {
@@ -1523,17 +1603,24 @@ th button {
   }
 
   .fast-forward {
-    position: sticky;
-    bottom: 0;
+    position: static;
     background: var(--bg);
     padding: 0.5rem 0;
-    overflow-x: auto;
-    flex-wrap: nowrap;
+    overflow-x: visible;
+    flex-wrap: wrap;
   }
 
   .fast-forward button {
     white-space: nowrap;
     flex: 0 0 auto;
+  }
+
+  .fast-forward .replay {
+    margin-left: 0;
+  }
+
+  .agent-phone {
+    margin-bottom: 0.75rem;
   }
 
   .regulator-screen .fast-forward {
@@ -1593,6 +1680,14 @@ th button {
 
   .tiles {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .tile {
+    padding: 0.7rem;
+  }
+
+  .status-mark {
+    font-size: 14px;
   }
 
   .bars li {

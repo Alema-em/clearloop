@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-25 — Phone clipping at 360, 390 and 768
+
+Done:
+- The regulator headline wraps and uses `clamp` so it stays inside 360 and 390. The note under it wraps too.
+- The case toolbar wraps. Captions, Reset, Run agent step, Auto and the language-model line stay on screen at 360 and 390.
+- Count tiles wrap "Overdue unverified" instead of clipping it.
+- The What happened list no longer grows past the phone width. Clock buttons wrap, and the phone clock row is no longer sticky, so it does not cover the agent title.
+- Checked the case screen and the regulator view at 360, 390 and 768 in production on port 3002. Looked at the screenshots. No remaining horizontal clip on those widths.
+- `npm test` 112/112, typecheck, and `npm run build` passed.
+
+Skipped:
+- Morning board labels at 09:00 still sit close together. That was left from earlier rounds.
+
 ## 2026-12-25 — Self-hosted fonts
 
 Done:
