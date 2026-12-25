@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ViewAction, ViewAudit, ViewEvent, ViewFinding } from "../src/server/session";
 import { partyLabel } from "../src/ui/badges";
 import { formatHourMinute } from "../src/ui/display";
@@ -115,11 +115,26 @@ function ActionCard({
   onReject: (id: string) => void;
 }) {
   const [draft, setDraft] = useState(action.body);
+  const draftRef = useRef<HTMLTextAreaElement | null>(null);
   const proposal = action.kind === "propose_requirement_update";
 
   useEffect(() => {
     setDraft(action.body);
   }, [action.id, action.body]);
+
+  useLayoutEffect(() => {
+    const node = draftRef.current;
+    if (!node) return;
+    const fit = () => {
+      if (node.clientWidth === 0) return;
+      node.style.height = "auto";
+      node.style.height = `${node.scrollHeight}px`;
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(node.parentElement ?? node);
+    return () => observer.disconnect();
+  }, [draft]);
 
   const linked = action.findingIds.map((ruleId) => findings.find((finding) => finding.ruleId === ruleId) ?? null);
   const recipient = action.queue === "human_review" ? "Human review queue" : partyLabel(action.toParty);
@@ -162,6 +177,7 @@ function ActionCard({
           Draft body
         </label>
         <textarea
+          ref={draftRef}
           id={`draft-${action.id}`}
           aria-label="Draft body"
           value={draft}

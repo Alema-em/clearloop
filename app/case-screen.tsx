@@ -562,7 +562,7 @@ export function CaseScreen() {
               <p className="day-line">{formatDayLine(view.now)}</p>
               {view.events.length === 0 ? <p>No events yet.</p> : null}
               <ol className="thread">
-                {(showAllEvents ? threadRows(view) : threadRows(view).slice(-7)).map((row) => (
+                {(showAllEvents ? threadRows(view) : threadRows(view).slice(-5)).map((row) => (
                   <li
                     key={row.id}
                     id={`event-${row.id}`}
@@ -590,7 +590,7 @@ export function CaseScreen() {
                   </div>
                 </li>
               </ol>
-              {threadRows(view).length > 7 ? (
+              {threadRows(view).length > 5 ? (
                 <button type="button" className="text-button" onClick={() => setShowAllEvents((value) => !value)}>
                   {showAllEvents ? "Show newest" : `Show all (${threadRows(view).length})`}
                 </button>
@@ -685,8 +685,12 @@ export function CaseScreen() {
                     <span role="cell" data-label="Status">
                       <StatusMark outcome={finding.outcome} />
                     </span>
-                    <p className="finding-reason">{displayFindingReason(finding.reason)}</p>
-                    {finding.unverified ? <p className="tag">Rule not yet verified</p> : null}
+                    <div className="finding-foot">
+                      <p className="finding-reason">{displayFindingReason(finding.reason)}</p>
+                      {finding.unverified && !displayFindingReason(finding.reason).toLowerCase().includes("not yet verified") ? (
+                        <p className="tag">Rule not yet verified</p>
+                      ) : null}
+                    </div>
                   </div>
                 ))}
                 <div className="status-row" role="row">

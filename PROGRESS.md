@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-25 — Shorter case screen
+
+Done:
+- Timing findings already sat under the agent panel. The agent panel is no longer sticky, so the findings heading stays visible when that block is scrolled into view.
+- What happened shows the newest 5 events by default. Show all still opens the rest.
+- The draft box grows to the full escalation text. The 1440 hero page is 2010px, about 2.23 screens of 900px. The 2.2 target was 1980px. The leftover is the full draft, the 44px chips, and the findings note.
+- Looked at the 1440 top and the detail block. Five events, the full draft, and Timing findings are all readable.
+- `npm test` 112/112, typecheck, and `npm run build` passed.
+
+Skipped:
+- The page is still about 30px taller than 2.2 screens of 900px.
+
 ## 2026-12-25 — Insurer baton offset from the window bar
 
 Done:

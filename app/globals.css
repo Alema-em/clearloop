@@ -99,7 +99,7 @@ button:disabled {
   width: min(1440px, 100%);
   max-width: 100%;
   margin: 0 auto;
-  padding: 0.75rem 1.25rem 1.5rem;
+  padding: 0.5rem 1.25rem 0.5rem;
   min-width: 0;
 }
 
@@ -199,7 +199,7 @@ button:disabled {
 
 .toolbar {
   align-items: center;
-  margin: 0.5rem 0;
+  margin: 0.3rem 0;
   gap: 0.4rem 0.5rem;
   min-width: 0;
   max-width: 100%;
@@ -289,8 +289,8 @@ button:disabled {
 .hero {
   justify-content: space-between;
   align-items: start;
-  margin: 0.6rem 0;
-  gap: 1rem;
+  margin: 0.25rem 0;
+  gap: 0.75rem;
 }
 
 .hero-copy {
@@ -316,7 +316,7 @@ h3 {
 h1 {
   display: flex;
   flex-direction: column;
-  font-size: clamp(22px, 4.4vw, 64px);
+  font-size: clamp(22px, 4.4vw, 56px);
   font-weight: 800;
   letter-spacing: -0.03em;
   text-transform: uppercase;
@@ -341,7 +341,7 @@ h1 {
 }
 
 .hero-explain {
-  margin: 0.75rem 0 0;
+  margin: 0.5rem 0 0;
   max-width: 68ch;
   font-size: 19px;
   line-height: 1.45;
@@ -374,7 +374,7 @@ h1 {
   margin: 0.35rem 0;
   font-family: var(--mono);
   font-weight: 700;
-  font-size: clamp(48px, 6vw, 88px);
+  font-size: clamp(40px, 5.2vw, 72px);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -406,8 +406,8 @@ h1 {
 .lane-board {
   border: 1px solid var(--line);
   background: var(--lane-alt);
-  margin-bottom: 1rem;
-  padding-top: 22px;
+  margin-bottom: 0.75rem;
+  padding-top: 16px;
 }
 
 .board-legend {
@@ -461,7 +461,7 @@ h1 {
 .lane {
   display: grid;
   grid-template-columns: 96px 1fr;
-  min-height: 112px;
+  min-height: 88px;
   border-top: 1px solid var(--line);
   background: var(--lane);
 }
@@ -485,7 +485,7 @@ h1 {
 
 .lane-track {
   position: relative;
-  min-height: 136px;
+  min-height: 100px;
 }
 
 .lane-idle {
@@ -759,7 +759,7 @@ h1 {
 }
 
 .fast-forward {
-  margin: 0 0 1rem;
+  margin: 0 0 0.5rem;
 }
 
 .fast-forward .replay {
@@ -782,8 +782,8 @@ h1 {
 .delay-block,
 .cases-block {
   border: 1px solid var(--line);
-  padding: 0.75rem;
-  margin: 0 0 0.75rem;
+  padding: 0.5rem;
+  margin: 0 0 0.5rem;
 }
 
 .insurer-box h2,
@@ -795,11 +795,16 @@ h1 {
 .cases-block h2,
 .status-title {
   color: var(--amber);
-  font-size: 22px;
+  font-size: 18px;
+}
+
+.findings-block h2,
+.status-title {
+  margin-bottom: 0.25rem;
 }
 
 .status-title {
-  font-size: 20px;
+  font-size: 16px;
 }
 
 select,
@@ -854,9 +859,9 @@ textarea {
   display: grid;
   grid-template-columns: 56px 16px 1fr;
   gap: 0.5rem;
-  min-height: 56px;
+  min-height: 48px;
   align-items: start;
-  padding: 0.35rem 0;
+  padding: 0.25rem 0;
   animation: rise-in 250ms ease;
 }
 
@@ -934,8 +939,8 @@ textarea {
 .agent-panel {
   background: var(--amber);
   color: var(--bg);
-  padding: 1rem;
-  margin: 0 0 1rem;
+  padding: 0.65rem;
+  margin: 0 0 0.5rem;
 }
 
 .agent-panel h2,
@@ -983,7 +988,7 @@ textarea {
 
 .site-footer,
 .raw-details {
-  margin: 1.25rem 0 0;
+  margin: 0.5rem 0 0;
   color: var(--dim);
   font-size: 14px;
 }
@@ -1009,7 +1014,7 @@ textarea {
 }
 
 .action h2 {
-  font-size: clamp(20px, 5.4vw, 27px);
+  font-size: clamp(20px, 5.4vw, 24px);
   font-weight: 800;
   color: var(--bg);
   overflow-wrap: break-word;
@@ -1020,7 +1025,7 @@ textarea {
   flex-wrap: wrap;
   gap: 0.4rem;
   list-style: none;
-  margin: 0.35rem 0 0.75rem;
+  margin: 0.25rem 0 0.5rem;
   padding: 0;
 }
 
@@ -1033,8 +1038,8 @@ textarea {
 .draft-box {
   background: var(--bg);
   color: var(--text);
-  padding: 0.75rem;
-  margin-bottom: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  margin-bottom: 0.55rem;
 }
 
 .draft-box .draft-route,
@@ -1045,8 +1050,11 @@ textarea {
 .draft-box textarea {
   background: var(--bg);
   border-color: var(--line);
-  min-height: 7.5rem;
+  min-height: 4.75rem;
   font-size: 15px;
+  field-sizing: content;
+  overflow: hidden;
+  resize: none;
 }
 
 .checking {
@@ -1068,7 +1076,7 @@ textarea {
 }
 
 .audit li {
-  padding: 0.4rem 0.65rem;
+  padding: 0.3rem 0.65rem;
   border-top: 1px solid var(--line);
 }
 
@@ -1106,9 +1114,9 @@ textarea {
   display: grid;
   grid-template-columns: 1.4fr 0.6fr 0.6fr 1.2fr;
   gap: 0.5rem;
-  min-height: 52px;
+  min-height: 40px;
   align-items: center;
-  padding: 0.4rem 0;
+  padding: 0.25rem 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1118,17 +1126,23 @@ textarea {
   min-height: 36px;
 }
 
+.finding-foot,
 .finding-reason,
 .status-row .tag {
   grid-column: 1 / -1;
   margin: 0;
 }
 
-.finding-reason {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.finding-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+  align-items: baseline;
+}
+
+.status-row .tag {
+  font-size: 13px;
+  line-height: 1.3;
 }
 
 .status-mark {
@@ -1194,7 +1208,7 @@ textarea {
 }
 
 .note {
-  margin: 0.75rem 0 0;
+  margin: 0.4rem 0 0;
 }
 
 .tiles {
@@ -1325,11 +1339,6 @@ th button {
 @media (min-width: 1280px) {
   .detail-right {
     align-self: stretch;
-  }
-
-  .agent-desktop {
-    position: sticky;
-    top: 16px;
   }
 }
 
