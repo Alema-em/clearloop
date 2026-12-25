@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-25 — Round 8 screenshots and prompts
+
+Done:
+- Committed `prompts/RUN-ALL-6.md`, `RUN-ALL-7.md`, `RUN-ALL-8.md` and `RUN-ALL-OVERNIGHT.md`.
+- Took Round 8 screenshots from production on port 3002 for the hero escalation and the regulator view at 1440 by 900, 390 and 768. Looked at each one. The 390 headline and Captions button stay on screen. The insurer baton is separate from the blue window bar.
+- Added a Round 8 section to `docs/OVERNIGHT-REPORT.md`.
+- `npm test` 112/112, typecheck, and `npm run build` passed.
+
+Skipped:
+- Morning documents still share 09:00.
+- The 1440 hero page is 2010px, about 30px over 2.2 screens of 900px.
+
 ## 2026-12-25 — Shorter case screen
 
 Done:

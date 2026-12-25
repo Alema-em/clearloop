@@ -22,6 +22,23 @@ The training score can be inflated. The mock reader was improved against the kno
 
 Held-out misses left as they are: H01, H02, H03, H08, H13, H14, H26.
 
+## Round 8
+
+Cleanup only. Fonts are self-hosted. The 390 headline and toolbar wrap. Screenshots come from `npm run build` then `npm start`. The insurer baton sits off the blue window bar. What happened shows the newest 5 events. Timing findings stay under the agent panel.
+
+Looked at every Round 8 screenshot. Production mode on port 3002. Hero case at the 16:00 escalation, still waiting for approval.
+
+- `docs/screenshots/round8-hero-1440-escalation.png` 1440 by 900
+- `docs/screenshots/round8-hero-390-escalation.png` 390 by 900
+- `docs/screenshots/round8-hero-390-board.png`
+- `docs/screenshots/round8-hero-768-escalation.png` 768 by 900
+- `docs/screenshots/round8-hero-768-escalation-board.png`
+- `docs/screenshots/round8-regulator-1440.png` 1440 by 900
+- `docs/screenshots/round8-regulator-390.png` 390 by 900
+- `docs/screenshots/round8-regulator-768.png` 768 by 900
+
+The 1440 hero page is 2010px, about 2.23 screens of 900px. The 390 regulator headline wraps. Captions stays on screen at 390. Morning documents still share 09:00. At 768, `Due 15:40` still sits close to `Summary sent` and `Waiting for insurer`. The words stay readable.
+
 ## Part 1. Round 7
 
 Skipped. RUN-ALL-7 is committed through `806ce65`. The leftover page length of about 2.7 screens and the 09:00 morning document times were already recorded and were not redone.
@@ -119,6 +136,6 @@ The in-app browser pane cropped the 1920 captures. The 1920 files above were tak
 
 1. Click Demo reset, then Play the whole story. Confirm the pause between steps and that the run stops at 16:00 with Approve still waiting.
 2. Refresh the page in the middle of that play. Confirm the case restores and the screen does not crash.
-3. Open the regulator view at 390 and at 1440. The 390 headline currently clips. The 1440 counts should stay 6 on time, 8 overdue unverified, 8 cannot verify and 0 late verified.
+3. Open the regulator view at 390 and at 1440. The 390 headline should wrap in full. The 1440 counts should stay 6 on time, 8 overdue unverified, 8 cannot verify and 0 late verified.
 4. Read `eval-report.md`. Treat 40/40 as the training score and 23/30 as the held-out score.
 5. Read the Dubai directive before changing any rule. Every rule is still unverified, so an overdue clock stays overdue unverified.
