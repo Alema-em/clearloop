@@ -2,6 +2,16 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-25 — Insurer baton offset from the window bar
+
+Done:
+- On the desktop board the amber insurer path and wait dot sit 4px above the blue window bar.
+- On the phone board a 4px shift still looked muddy, so the path sits 8px to the left of the bar. Looked at the 1440 and 390 boards. Both the blue bar and the amber path are visible.
+- `npm test` 112/112, typecheck, and `npm run build` passed.
+
+Skipped:
+- `Due 15:40` still sits close to `Waiting for insurer` on the desktop board. The words stay readable.
+
 ## 2026-12-25 — Production screenshots and the dev badge
 
 Done:

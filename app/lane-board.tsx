@@ -52,8 +52,10 @@ export function LaneBoard({
 }) {
   const [vertical, setVertical] = useState(false);
   const [plotWidth, setPlotWidth] = useState(960);
+  const [overlaySize, setOverlaySize] = useState({ width: 960, height: 544 });
   const [openCluster, setOpenCluster] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
@@ -69,6 +71,22 @@ export function LaneBoard({
     const sync = () => {
       const rect = node.getBoundingClientRect();
       setPlotWidth((vertical ? rect.height : rect.width) || 960);
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [vertical]);
+
+  useEffect(() => {
+    const node = overlayRef.current;
+    if (!node) return;
+    const sync = () => {
+      const rect = node.getBoundingClientRect();
+      setOverlaySize({
+        width: rect.width || 960,
+        height: rect.height || 544,
+      });
     };
     sync();
     const observer = new ResizeObserver(sync);
@@ -135,10 +153,15 @@ export function LaneBoard({
   const overdueEnd = overdue ? nowPct : windowDuePct;
 
   const place = (pct: number) => (vertical ? 16 + pct * 0.74 : pct);
+  const insurerShift = vertical
+    ? (8 / overlaySize.width) * 100
+    : (4 / overlaySize.height) * 100;
   const path = orthogonalPath(
     pathPoints.map((point) => ({ ...point, pct: place(point.pct) })),
     vertical,
+    insurerShift,
   );
+  const waitShift = ownerLane === "insurer" ? insurerShift : 0;
 
   return (
     <section className={`lane-board ${vertical ? "is-vertical" : "is-horizontal"}`} aria-labelledby="board-heading">
@@ -275,7 +298,7 @@ export function LaneBoard({
               </div>
             </div>
           ))}
-          <div className="board-overlay">
+          <div className="board-overlay" ref={overlayRef}>
             <svg className="baton-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <path d={path} className="baton-path" />
             </svg>
@@ -289,8 +312,8 @@ export function LaneBoard({
               className={`wait-dot ${nowPct > 78 ? "wait-end" : ""}`}
               style={
                 vertical
-                  ? { top: `${place(nowPct)}%`, left: `${(laneIndex(ownerLane) + 0.5) * 25}%` }
-                  : { left: `${nowPct}%`, top: `${(laneIndex(ownerLane) + 0.5) * 25}%` }
+                  ? { top: `${place(nowPct)}%`, left: `${(laneIndex(ownerLane) + 0.5) * 25 - waitShift}%` }
+                  : { left: `${nowPct}%`, top: `${(laneIndex(ownerLane) + 0.5) * 25 - waitShift}%` }
               }
             >
               <span className="wait-word">Waiting for {ownerLane}</span>
@@ -344,12 +367,14 @@ function collapsePath(points: Array<{ pct: number; lane: LaneId }>): Array<{ pct
 function orthogonalPath(
   points: Array<{ pct: number; lane: LaneId }>,
   vertical: boolean,
+  insurerShift: number,
 ): string {
   if (points.length === 0) return "";
   const coords = points.map((point) => {
     const lane = laneIndex(point.lane) + 0.5;
-    if (vertical) return { x: lane * 25, y: point.pct };
-    return { x: point.pct, y: lane * 25 };
+    const shift = point.lane === "insurer" ? insurerShift : 0;
+    if (vertical) return { x: lane * 25 - shift, y: point.pct };
+    return { x: point.pct, y: lane * 25 - shift };
   });
   let d = `M ${coords[0].x} ${coords[0].y}`;
   for (let index = 1; index < coords.length; index += 1) {
