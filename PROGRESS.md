@@ -2,6 +2,16 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-25 — Self-hosted fonts
+
+Done:
+- Added `@fontsource/inter` and `@fontsource/jetbrains-mono`, then copied the latin woff2 files for the weights already in use into `app/fonts`.
+- `app/layout.tsx` now loads Inter and JetBrains Mono with `next/font/local`. The Google Fonts import is gone.
+- `npm test` 112/112, typecheck, and `npm run build` passed. The build also passed with HTTP and HTTPS proxies pointed at a closed local port. The built CSS has no `fonts.googleapis.com` or `fonts.gstatic.com` URLs. The eight local woff2 files are in `.next/static/media`.
+
+Skipped:
+- Italic files were not copied. The screens do not use italic.
+
 ## 2026-12-24 — Overnight report and screenshots
 
 Done:
