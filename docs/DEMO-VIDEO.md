@@ -4,6 +4,8 @@ Synthetic data only. Record the live app. Use Play the whole story.
 
 Window: 1440 by 900. Hide the browser toolbar. No personal data on screen.
 
+Take screenshots and recordings from a production build: `npm run build`, then `npm start`. Do not record `npm run dev`. The development server can show a Next.js badge, and that badge is not part of the demo.
+
 ## Shot list
 
 ### 0:00 to 0:20. Open on the problem
@@ -65,6 +67,7 @@ Click: Regulator.
 ## Recording checklist
 
 - Resolution 1920 by 1080 or 1440 by 900.
+- Build with `npm run build`, then serve with `npm start`. Record that production server.
 - Hide the browser toolbar and any bookmark bar.
 - Set the window to 1440 by 900 if the board labels need to stay readable.
 - Confirm the SIMULATED DATA badge is in frame.

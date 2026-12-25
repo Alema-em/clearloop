@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  // Keep the development badge off the lower-left lane labels.
+  devIndicators: false,
 };
 
 export default nextConfig;

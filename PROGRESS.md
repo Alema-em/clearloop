@@ -2,6 +2,16 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-25 — Production screenshots and the dev badge
+
+Done:
+- `docs/DEMO-VIDEO.md` now says screenshots and recordings must come from `npm run build` then `npm start`.
+- `next.config.ts` sets `devIndicators: false`. On the dev server at port 3003 the indicator node is in the page with width and height 0, and the 1440 screenshot shows the lane labels with no badge over them.
+- `npm test` 112/112, typecheck, and `npm run build` passed.
+
+Skipped:
+- None for this step.
+
 ## 2026-12-25 — Phone clipping at 360, 390 and 768
 
 Done:
