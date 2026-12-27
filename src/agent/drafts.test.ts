@@ -38,6 +38,16 @@ test("an unverified overdue draft does not accuse anyone", () => {
   assert.match(combined, /DX-1042/);
 });
 
+test("a clinic draft includes an Arabic machine draft with the case id", () => {
+  const text = new TemplateDrafter().draft(
+    { kind: "request_item", caseId: "DX-1042", toParty: "clinic" },
+    { caseData: heroCase(), itemLabel: "Referral letter" },
+  );
+  assert.ok(text.bodyAr);
+  assert.match(text.bodyAr ?? "", /DX-1042/);
+  assert.match(text.bodyAr ?? "", /مسودة آلية/);
+});
+
 test("a cannot_verify draft stays neutral and quotes the reason", () => {
   const text = new TemplateDrafter().draft(
     { kind: "follow_up", caseId: "DX-1042", toParty: "clinic" },

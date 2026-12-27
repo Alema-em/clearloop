@@ -27,6 +27,9 @@ const DRAFTER_SYSTEM = [
   "Do not use the words violated, breach, non-compliant, or noncompliant unless findingOutcome is late_verified.",
   "If the finding is cannot_verify or overdue_unverified, say the window cannot be confirmed and quote the reason.",
   "Keep the text short and factual, as a person would write it. Do not use rule ids, source ids, or underscores. Do not start with a simulated-data preface.",
+  "Stay under 120 words. Include the case id and the party name.",
+  "If toParty is clinic or insurer, also return bodyAr, an Arabic draft of the same facts.",
+  'Return JSON only: {"subject":"...","body":"...","bodyAr":"optional Arabic draft"}.',
 ].join(" ");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -37,7 +40,9 @@ function parseDraft(output: unknown): DraftText | null {
   if (!isRecord(output)) return null;
   if (typeof output.subject !== "string" || output.subject.trim() === "") return null;
   if (typeof output.body !== "string" || output.body.trim() === "") return null;
-  return { subject: output.subject, body: output.body };
+  const parsed: DraftText = { subject: output.subject, body: output.body };
+  if (typeof output.bodyAr === "string" && output.bodyAr.trim() !== "") parsed.bodyAr = output.bodyAr;
+  return parsed;
 }
 
 export class LlmDrafter implements Drafter {

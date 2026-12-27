@@ -5,6 +5,7 @@ import type { ViewAction, ViewAudit, ViewEvent, ViewFinding } from "../src/serve
 import { partyLabel } from "../src/ui/badges";
 import { formatHourMinute } from "../src/ui/display";
 import { evidenceChipLabel, ruleLabel, sourceChipLabel } from "../src/ui/labels";
+import { ARABIC_DRAFT_LABEL } from "../src/agent/drafts";
 
 type AgentPanelProps = {
   actions: ViewAction[];
@@ -117,11 +118,15 @@ function ActionCard({
   onReject: (id: string) => void;
 }) {
   const [draft, setDraft] = useState(action.body);
+  const [arabic, setArabic] = useState(false);
   const draftRef = useRef<HTMLTextAreaElement | null>(null);
   const proposal = action.kind === "propose_requirement_update";
+  const canArabic = Boolean(action.bodyAr) && (action.toParty === "clinic" || action.toParty === "insurer");
+  const shown = arabic && action.bodyAr ? action.bodyAr : draft;
 
   useEffect(() => {
     setDraft(action.body);
+    setArabic(false);
   }, [action.id, action.body]);
 
   useLayoutEffect(() => {
@@ -175,6 +180,12 @@ function ActionCard({
         <p className="draft-route">
           To {recipient} · From Clearloop agent
         </p>
+        {canArabic ? (
+          <button type="button" className="chip-btn" aria-pressed={arabic} onClick={() => setArabic((value) => !value)}>
+            {arabic ? "View in English" : "View in Arabic"}
+          </button>
+        ) : null}
+        {arabic ? <p className="arabic-label">{ARABIC_DRAFT_LABEL}</p> : null}
         <label className="visually-hidden" htmlFor={`draft-${action.id}`}>
           Draft body
         </label>
@@ -182,7 +193,10 @@ function ActionCard({
           ref={draftRef}
           id={`draft-${action.id}`}
           aria-label="Draft body"
-          value={draft}
+          dir={arabic ? "rtl" : "ltr"}
+          lang={arabic ? "ar" : "en"}
+          value={shown}
+          readOnly={arabic}
           onChange={(event) => setDraft(event.target.value)}
         />
       </div>
@@ -190,12 +204,12 @@ function ActionCard({
         <button
           type="button"
           className="approve"
-          disabled={busy || draft.trim() === ""}
-          onClick={() => onApprove(action.id, draft)}
+          disabled={busy || shown.trim() === ""}
+          onClick={() => onApprove(action.id, shown)}
         >
           {proposal ? "Accept for review" : "Approve and send (simulated)"}
         </button>
-        <button type="button" disabled={busy || draft.trim() === ""} onClick={() => onEdit(action.id, draft)}>
+        <button type="button" disabled={busy || arabic || draft.trim() === ""} onClick={() => onEdit(action.id, draft)}>
           Edit
         </button>
         <button type="button" className="text-button" disabled={busy} onClick={() => onReject(action.id)}>

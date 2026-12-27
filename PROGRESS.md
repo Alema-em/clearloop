@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-27 — Round 9 part 4: drafter checks and Arabic
+
+Done:
+- Model drafts must keep the case id and party name, avoid accusation words and machine ids, use only facts from the findings, and stay under 120 words. A failed check falls back to the template.
+- Clinic and insurer drafts have a View in Arabic toggle with a right-to-left layout. The Arabic text is labelled "Machine draft, review before use". Approve sends and logs the text that is on screen.
+- `npm test` 130/130, typecheck, and `npm run build` passed.
+
+Skipped:
+- Parts 5 to 7 of RUN-ALL-9 are still open.
+- The Arabic template currently wraps the English draft. A live model can replace that with a full Arabic draft when a key is set.
+
 ## 2026-12-27 — Round 9 part 3: planner loop
 
 Done:

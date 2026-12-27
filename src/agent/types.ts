@@ -23,6 +23,7 @@ export type ProposedAction = {
   queue: ReviewQueue | null;
   draftSubject: string;
   draftBody: string;
+  draftBodyAr: string | null;
   reasonFindingIds: string[];
   status: ActionStatus;
   evidence: string[];

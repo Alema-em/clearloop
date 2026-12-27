@@ -53,6 +53,7 @@ export type ViewAction = {
   queue: string | null;
   subject: string;
   body: string;
+  bodyAr: string | null;
   status: string;
   findingIds: string[];
   evidence: string[];
@@ -215,6 +216,7 @@ export function readState(): CaseView {
       queue: action.queue,
       subject: action.draftSubject,
       body: action.draftBody,
+      bodyAr: action.draftBodyAr,
       status: action.status,
       findingIds: action.reasonFindingIds,
       evidence: action.evidence,
@@ -303,9 +305,9 @@ export async function stepCase(caseId: string): Promise<CaseView> {
   return readState();
 }
 
-export function approveAction(actionId: string, who: string): CaseView {
+export function approveAction(actionId: string, who: string, shownBody?: string): CaseView {
   const current = session();
-  current.loop.approve(current.world, actionId, who);
+  current.loop.approve(current.world, actionId, who, shownBody);
   return readState();
 }
 

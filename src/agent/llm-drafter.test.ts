@@ -27,7 +27,18 @@ test("the draft checker rejects accusation words, a changed label, and a new num
   );
   assert.equal(checkDraft({ subject: "DX-1042", body: "Please send the referral." }, facts).ok, false);
   assert.equal(checkDraft({ subject: "DX-1042", body: "Please send the Referral letter within 6 hours." }, facts).ok, false);
-  assert.equal(checkDraft({ subject: "Request DX-1042", body: "Please send the Referral letter." }, facts).ok, true);
+  assert.equal(checkDraft({ subject: "Request DX-1042", body: "Please send the Referral letter." }, facts).ok, false);
+  assert.equal(
+    checkDraft({ subject: "Request DX-1042", body: "Palm Clinic, please send the Referral letter for case DX-1042." }, facts).ok,
+    true,
+  );
+  assert.equal(
+    checkDraft(
+      { subject: "Request DX-1042", body: "Palm Clinic, please send the Referral letter for case DX-1042 using insurer_response_elective_outpatient." },
+      facts,
+    ).ok,
+    false,
+  );
 });
 
 test("the LLM drafter uses a checked draft and falls back when the check fails", async () => {
@@ -39,7 +50,7 @@ test("the LLM drafter uses a checked draft and falls back when the check fails",
       assert.equal(body.includes("2026-04-06"), false);
       return new Response(
         JSON.stringify({
-          choices: [{ message: { content: '{"subject":"Request DX-1042","body":"Please send the Referral letter for case DX-1042."}' } }],
+          choices: [{ message: { content: '{"subject":"Request DX-1042","body":"Palm Clinic, please send the Referral letter for case DX-1042.","bodyAr":"مسودة آلية. Palm Clinic DX-1042 Referral letter"}' } }],
         }),
         { status: 200, headers: { "content-type": "application/json" } },
       );

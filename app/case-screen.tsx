@@ -461,7 +461,7 @@ export function CaseScreen() {
                 if (current && body !== current.body) {
                   await request(`/api/action/${encodeURIComponent(id)}/edit`, { body });
                 }
-                let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER });
+                let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER, body });
                 if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
                 return next;
               })
@@ -661,7 +661,7 @@ export function CaseScreen() {
                     if (current && body !== current.body) {
                       await request(`/api/action/${encodeURIComponent(id)}/edit`, { body });
                     }
-                    let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER });
+                    let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER, body });
                     if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
                     return next;
                   })

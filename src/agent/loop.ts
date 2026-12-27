@@ -49,7 +49,7 @@ type LoopState = {
 export type Loop = {
   step(world: World, caseId: string, now: Date): Promise<void>;
   interpret(message: string, context?: ReaderContext): Promise<ReaderResult>;
-  approve(world: World, actionId: string, who: string): void;
+  approve(world: World, actionId: string, who: string, shownBody?: string): void;
   reject(actionId: string, who: string, reason: string): void;
   edit(actionId: string, newBody: string): void;
   actions(): ProposedAction[];
@@ -181,6 +181,7 @@ export function createLoop(
       queue,
       draftSubject: drafted.subject,
       draftBody: drafted.body,
+      draftBodyAr: drafted.bodyAr ?? null,
       reasonFindingIds,
       status: "proposed",
       evidence,
@@ -584,10 +585,13 @@ export function createLoop(
       }
     },
 
-    approve(world, actionId, who) {
+    approve(world, actionId, who, shownBody) {
       if (typeof who !== "string" || who.trim() === "") throw new Error("approver is required");
       const action = findAction(actionId);
       if (action.status !== "proposed") throw new Error(`action ${actionId} is ${action.status}`);
+      if (typeof shownBody === "string" && shownBody.trim() !== "") {
+        action.draftBody = shownBody;
+      }
       if (action.queue === HUMAN_REVIEW_QUEUE) {
         action.status = "accepted";
         log(requireNow(), "approve", `${who.trim()} accepted for review: ${actionId}`);
@@ -606,7 +610,7 @@ export function createLoop(
       };
       world.send(message);
       action.status = "sent";
-      log(requireNow(), "approve", `${who.trim()} approved ${actionId}`);
+      log(requireNow(), "approve", `${who.trim()} approved ${actionId}: ${action.draftBody}`);
       log(requireNow(), "sent", `${senderLabel("agent")} sent ${actionId} to ${action.toParty}`);
     },
 

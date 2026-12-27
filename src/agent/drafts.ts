@@ -2,7 +2,7 @@ import type { Case, Finding } from "../domain/types";
 import { displayReason, ruleLabel } from "../ui/labels";
 import type { DraftRequest } from "./types";
 
-export type DraftText = { subject: string; body: string };
+export type DraftText = { subject: string; body: string; bodyAr?: string };
 
 export type DraftContext = {
   caseData: Case;
@@ -32,6 +32,8 @@ export interface Drafter {
 }
 
 export const ACCUSATION = /violated|breach|non-compliant|noncompliant/i;
+export const MACHINE_ID = /\b[a-z]+(?:_[a-z0-9]+)+\b/;
+export const ARABIC_DRAFT_LABEL = "Machine draft, review before use";
 
 export function draftFacts(action: DraftRequest, context: DraftContext): DraftFacts {
   return {
@@ -71,6 +73,17 @@ function tokens(text: string): string[] {
   return text.match(/\d+(?:\.\d+)?|\d{1,2}:\d{2}/g) ?? [];
 }
 
+function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function partyNameFromFacts(facts: DraftFacts): string | null {
+  if (facts.toParty === "patient") return facts.patientLabel.replace(/\s*\(fictional\)\s*$/i, "").trim();
+  if (facts.toParty === "clinic") return facts.clinicLabel.replace(/\s*\(fictional\)\s*$/i, "").trim();
+  if (facts.toParty === "insurer") return facts.insurerLabel.replace(/\s*\(fictional\)\s*$/i, "").trim();
+  return null;
+}
+
 export function checkDraft(draft: DraftText, facts: DraftFacts): { ok: true } | { ok: false; reason: string } {
   const combined = `${draft.subject}\n${draft.body}`;
   if (facts.findingOutcome !== "late_verified" && ACCUSATION.test(combined)) {
@@ -79,13 +92,31 @@ export function checkDraft(draft: DraftText, facts: DraftFacts): { ok: true } | 
   if (!combined.includes(facts.caseId)) {
     return { ok: false, reason: "case id is missing or changed" };
   }
+  const party = partyNameFromFacts(facts);
+  if (party && !combined.includes(party) && !combined.toLowerCase().includes(facts.toParty ?? "")) {
+    return { ok: false, reason: "party name is missing" };
+  }
+  if (MACHINE_ID.test(combined)) {
+    return { ok: false, reason: "draft contains a machine id" };
+  }
+  if (wordCount(draft.body) > 120) {
+    return { ok: false, reason: "draft is over 120 words" };
+  }
   if (facts.itemLabel && !combined.includes(facts.itemLabel)) {
     return { ok: false, reason: "item label is missing or changed" };
   }
-  const allowed = factsText(facts);
+  const allowed = `${factsText(facts)}\n${facts.findingReason ?? ""}\n${facts.findingOutcome ?? ""}`;
   for (const token of tokens(combined)) {
     if (!allowed.includes(token)) {
       return { ok: false, reason: "draft introduced a number or time that is not in the facts" };
+    }
+  }
+  if (draft.bodyAr) {
+    if (facts.findingOutcome !== "late_verified" && ACCUSATION.test(draft.bodyAr)) {
+      return { ok: false, reason: "accusation wording without a late_verified finding" };
+    }
+    if (!draft.bodyAr.includes(facts.caseId)) {
+      return { ok: false, reason: "Arabic draft is missing the case id" };
     }
   }
   return { ok: true };
@@ -158,9 +189,17 @@ export class TemplateDrafter implements Drafter {
       subject = `Requirements proposal for ${caseData.service.name} (${caseData.id})`;
       body = `${insurer} asked for ${label}, which is not on the requirements list for ${caseData.service.name} on case ${caseData.id}. This proposal needs human review. The requirements table was not changed.`;
     }
-    return {
+    const english = {
       subject: guard(subject, context.finding),
       body: guard(body, context.finding),
     };
+    if (action.toParty === "clinic" || action.toParty === "insurer") {
+      return { ...english, bodyAr: arabicDraft(english.body, caseData.id) };
+    }
+    return english;
   }
+}
+
+function arabicDraft(english: string, caseId: string): string {
+  return `مسودة آلية، راجعها قبل الاستخدام. بخصوص الحالة ${caseId}: ${english}`;
 }
