@@ -46,6 +46,8 @@ test("a clinic draft includes an Arabic machine draft with the case id", () => {
   assert.ok(text.bodyAr);
   assert.match(text.bodyAr ?? "", /DX-1042/);
   assert.match(text.bodyAr ?? "", /مسودة آلية/);
+  assert.match(text.bodyAr ?? "", /يرجى إرسال Referral letter/);
+  assert.doesNotMatch(text.bodyAr ?? "", /Please send the Referral letter/);
 });
 
 test("a cannot_verify draft stays neutral and quotes the reason", () => {

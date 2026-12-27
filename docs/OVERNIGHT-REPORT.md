@@ -22,6 +22,25 @@ The training score can be inflated. The mock reader was improved against the kno
 
 Held-out misses left as they are: H01, H02, H03, H08, H13, H14, H26.
 
+## Round 9
+
+The model may read, plan among allowed actions and write. Plain code still decides every deadline and every finding. Every model output goes through a validator and falls back to the mock reader, the rules planner or the template. With no key the language model stays off.
+
+`npm test` is 136/136. Typecheck and `npm run build` passed. `npm run eval:model` printed `skipped` because `LLM_API_KEY`, `LLM_ENDPOINT` and `LLM_MODEL` were unset. No model scores were written. The held-out reader score is still 23/30. No rule was set to verified.
+
+Looked at every Round 9 screenshot. Production mode on port 3002. The evidence shots are the hero case at 09:00. The preview shots are the provider-late case at 16:00 with the preview toggle on. The Arabic shots show the clinic draft with the machine-draft label.
+
+- `docs/screenshots/round9-hero-1440-evidence.png` 1440 by 900
+- `docs/screenshots/round9-hero-1440-preview.png` 1440 by 900
+- `docs/screenshots/round9-hero-1440-arabic.png` 1440 by 900
+- `docs/screenshots/round9-hero-390-evidence.png` 390 by 900
+- `docs/screenshots/round9-hero-390-preview.png` 390 by 900
+- `docs/screenshots/round9-hero-390-arabic.png` 390 by 900
+
+The preview banner, the Rule evidence text and the Arabic draft stay on screen at both sizes. At 390 the case line and the preview banner wrap. The Arabic draft keeps the case id, and `PL-3001` can break after `PL-` in the narrow box. Morning documents still share 09:00. The 1440 hero page is still about 2.23 screens.
+
+Skipped: model scoring with a key, held-out reader misses, deploy and push, and setting any rule to verified.
+
 ## Round 8
 
 Cleanup only. Fonts are self-hosted. The 390 headline and toolbar wrap. Screenshots come from `npm run build` then `npm start`. The insurer baton sits off the blue window bar. What happened shows the newest 5 events. Timing findings stay under the agent panel.

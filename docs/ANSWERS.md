@@ -12,7 +12,7 @@ Clearloop follows one fictional MRI case from the 09:00 order to the 16:00 overd
 
 ## How the AI is used
 
-The clocks, the findings and the next owner come from plain code. A language model is optional and stays off unless a key, an endpoint and a model name are all set. When it is on, it may read an insurer message into a structured event with an evidence quote or draft the wording of a request. The output is schema-checked. The model cannot set a deadline or a status. If the model call fails, the mock reader and the plain draft are used.
+The clocks, the findings and the next owner come from plain code. A language model is optional and stays off unless a key, an endpoint and a model name are all set. When it is on, the model may read an insurer message, plan among the allowed actions and write a draft or a short explanation. Every model output is checked. If a check fails, the mock reader, the rules planner or the template is used. The model never sets a deadline, a finding or a send. A person still approves every outgoing message.
 
 ## Why an agent and not a chatbot
 

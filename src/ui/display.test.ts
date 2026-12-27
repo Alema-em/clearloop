@@ -67,6 +67,26 @@ test("an unverified overdue finding is not called a confirmed breach", () => {
   assert.doesNotMatch(text, /late verified/i);
 });
 
+test("a preview late finding names the preview-only reason", () => {
+  const text = heroExplanation({
+    ownerParty: "clinic",
+    ownerReason: "the order is recorded and the pre-authorisation has not been submitted",
+    findings: [
+      finding({
+        outcome: "late_verified",
+        reason: "past the limit. Preview only: this rule is not verified.",
+        ruleId: "preauth_submission",
+        dueAt: "2026-04-06T10:00:00.000Z",
+      }),
+    ],
+    labels: LABELS,
+    now: "2026-04-06T16:00:00.000Z",
+  });
+  assert.match(text, /Preview only/);
+  assert.match(text, /not verified/);
+  assert.doesNotMatch(text, /confirmed breach/);
+});
+
 test("an unverified overdue explanation names the minutes past the due time", () => {
   const text = heroExplanation({
     ownerParty: "insurer",
@@ -82,6 +102,19 @@ test("an unverified overdue explanation names the minutes past the due time", ()
   });
   assert.match(text, /20 minutes past the 15:40 limit/);
   assert.match(text, /does not call this a confirmed breach/);
+});
+
+test("a preview late window is past the limit without calling the shipped rule verified", () => {
+  const preview = windowReadout("2026-04-06T16:00:00.000Z", [
+    finding({
+      outcome: "late_verified",
+      reason: "past the limit. Preview only: this rule is not verified.",
+      ruleId: "preauth_submission",
+      dueAt: "2026-04-06T10:00:00.000Z",
+    }),
+  ]);
+  assert.equal(preview.label, "Past window");
+  assert.equal(preview.value, "+6:00");
 });
 
 test("the window readout uses the checker due time and does not invent one", () => {

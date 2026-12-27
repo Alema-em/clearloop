@@ -141,7 +141,7 @@ function ActionCard({
     const observer = new ResizeObserver(fit);
     observer.observe(node.parentElement ?? node);
     return () => observer.disconnect();
-  }, [draft]);
+  }, [draft, arabic, shown]);
 
   const linked = action.findingIds.map((ruleId) => findings.find((finding) => finding.ruleId === ruleId) ?? null);
   const recipient = action.queue === "human_review" ? "Human review queue" : partyLabel(action.toParty);

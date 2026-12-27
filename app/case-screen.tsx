@@ -295,21 +295,21 @@ export function CaseScreen() {
   const seesFile = roleSeesCaseFile(role);
   const seesDrafts = roleSeesDrafts(role);
   const headline = ownerHeadline(view.ownerParty, view);
+  const shownFindings = previewOn ? view.previewFindings : view.findings;
   const explanation =
     role === "patient"
       ? patientNextStep(view.items)
       : heroExplanation({
           ownerParty: view.ownerParty,
           ownerReason: view.ownerReason,
-          findings: view.findings,
+          findings: shownFindings,
           labels: view,
           missing: missing.map((item) => ({ label: item.label, heldBy: item.heldBy })),
           now: view.now,
         });
   const receiptAt = view.events.find((event) => event.type === "insurer_received" && event.at)?.at ?? null;
-  const windowBox = windowReadout(view.now, view.findings, receiptAt);
+  const windowBox = windowReadout(view.now, shownFindings, receiptAt);
   const proposed = primaryProposedAction(view.actions);
-  const shownFindings = previewOn ? view.previewFindings : view.findings;
 
   return (
     <main className="screen case-screen">

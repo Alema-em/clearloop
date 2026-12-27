@@ -43,30 +43,30 @@ Speaker notes: The demo uses fictional parties only. The story runs from the 09:
 
 ## Slide 4. How it works
 
-Headline: Plain code keeps the clocks. A model may only read and draft. A person approves.
+Headline: The model may read, plan among allowed actions and write. Plain code keeps every clock.
 
 Bullets:
-- Deadlines, findings and the next owner come from deterministic code.
-- The reader turns insurer text into an event with an evidence quote.
-- Approve, Edit and Reject sit on every outgoing draft.
+- What the model does: reads insurer text, plans among allowed actions and writes drafts or explanations.
+- What the model never does: it never sets a deadline, a finding or a send.
+- Deadlines, findings and the next owner still come from deterministic code.
 
-Visual: agent panel on the 16:00 screen, with Based on chips and the audit log. Use `docs/screenshots/hero-1440-escalation.png`.
+Visual: agent panel on the 16:00 screen, with Based on chips, the planner line and the audit log. Use `docs/screenshots/round9-hero-1440-arabic.png` if that file is present, otherwise `docs/screenshots/hero-1440-escalation.png`.
 
-Speaker notes: The language model never sets a deadline or a status. If a timestamp is missing, the finding stays cannot verify. Every step is written to the audit log.
+Speaker notes: The language model never sets a deadline, a finding or a send. If a model output fails its check, the mock reader, the rules planner or the template is used. Every step is written to the audit log.
 
 ## Slide 5. Why it is safe
 
-Headline: Synthetic data, an approval gate, an audit log and unknown stays unknown.
+Headline: Synthetic data, an approval gate, checked model output and unknown stays unknown.
 
 Bullets:
 - Every name on screen is fictional and marked SIMULATED DATA.
 - Nothing is sent without a person and an audit row.
+- The model never sets a deadline, a finding or a send.
 - An unverified overdue clock is not called a confirmed breach.
-- A live system would keep UAE health data in the UAE.
 
-Visual: header SIMULATED DATA badge, the overdue unverified finding, and the agent footer. Use `docs/screenshots/hero-1440-escalation.png`.
+Visual: header SIMULATED DATA badge, the Rule evidence disclosure, and the preview banner if it is on. Use `docs/screenshots/round9-hero-1440-evidence.png` and `docs/screenshots/round9-hero-1440-preview.png`.
 
-Speaker notes: The prototype has no real patient file and no insurer connection. The agent does not accuse a party when the rule is still unverified. A real deployment would need UAE hosting and a legal review.
+Speaker notes: The prototype has no real patient file and no insurer connection. The model may read, plan and write. It never sets a deadline, a finding or a send. A real deployment would need UAE hosting and a legal review.
 
 ## Slide 6. How it is evaluated
 

@@ -2,6 +2,20 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-27 — Round 9 part 7: docs and screenshots
+
+Done:
+- Updated `docs/PITCH.md` slides 4 and 5, and `docs/ANSWERS.md` "How the AI is used" (94 words, no comma before and). Added `docs/AI-DESIGN.md`.
+- Took Round 9 screenshots at 1440 by 900 and 390 of rule evidence, the preview banner, and the Arabic draft. Looked at every image.
+- Preview now uses the preview findings for the headline and the window readout, so the banner and the late path agree. The Arabic toggle and the machine-draft label are readable on the dark draft box. The template Arabic draft is Arabic text with the case id, not a wrapped English sentence.
+- Added a Round 9 section to `docs/OVERNIGHT-REPORT.md`.
+- `npm test` 136/136, typecheck, and `npm run build` passed.
+
+Skipped:
+- No model key was set, so there are still no model scores.
+- Morning documents still share 09:00. The 1440 page is still about 2.23 screens.
+- Nothing was pushed.
+
 ## 2026-12-27 — Round 9 part 6: model evaluation command
 
 Done:

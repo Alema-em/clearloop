@@ -194,12 +194,43 @@ export class TemplateDrafter implements Drafter {
       body: guard(body, context.finding),
     };
     if (action.toParty === "clinic" || action.toParty === "insurer") {
-      return { ...english, bodyAr: arabicDraft(english.body, caseData.id) };
+      return { ...english, bodyAr: arabicDraft(action, context) };
     }
     return english;
   }
 }
 
-function arabicDraft(english: string, caseId: string): string {
-  return `مسودة آلية، راجعها قبل الاستخدام. بخصوص الحالة ${caseId}: ${english}`;
+function arabicNeutral(finding: Finding | undefined): string {
+  if (!finding) return "";
+  if (finding.outcome === "cannot_verify" || finding.outcome === "overdue_unverified") {
+    return " لا يمكننا تأكيد ما إذا كانت مهلة الرد قد انتهت، لأن النتيجة غير مؤكدة أو القاعدة غير متحقق منها بعد.";
+  }
+  if (finding.outcome === "late_verified") {
+    return " المهلة المرتبطة بهذه الرسالة قد تجاوزت الحد المسجل.";
+  }
+  if (finding.outcome === "on_time") {
+    return " المهلة المرتبطة بهذه الرسالة ما زالت ضمن الحد.";
+  }
+  return " المهلة المرتبطة بهذه الرسالة ما زالت مفتوحة.";
+}
+
+function arabicDraft(action: DraftRequest, context: DraftContext): string {
+  const caseId = context.caseData.id;
+  const clock = orderClock(context.caseData);
+  const prefix = "مسودة آلية، راجعها قبل الاستخدام. ";
+  if (action.kind === "request_item" || action.kind === "follow_up") {
+    if (context.finding?.reason.includes("missing timestamp")) {
+      return `${prefix}لا يمكن الحكم على هذه المهلة للحالة ${caseId} لأن وقت الاستلام غير مسجل. يرجى إرسال سجل الاستلام.`;
+    }
+    const item = context.itemLabel ?? "المستند المطلوب";
+    return `${prefix}يرجى إرسال ${item} للحالة ${caseId}. سُجّل الأمر في ${clock}.${arabicNeutral(context.finding)}`;
+  }
+  if (action.kind === "submit_preauth") {
+    return `${prefix}الملف للحالة ${caseId} مكتمل. يرجى تقديم التفويض المسبق. سُجّل الأمر في ${clock}.`;
+  }
+  if (action.kind === "escalate") {
+    return `${prefix}يرجى تأكيد حالة ${caseId}.${arabicNeutral(context.finding)}`;
+  }
+  const label = context.itemLabel ?? "البند المطلوب";
+  return `${prefix}طُلب ${label} للحالة ${caseId} وهو غير مدرج في قائمة المتطلبات. هذا الاقتراح يحتاج مراجعة بشرية. لم يُغيَّر جدول المتطلبات.`;
 }

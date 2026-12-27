@@ -1114,8 +1114,17 @@ textarea {
 }
 
 .draft-box .draft-route,
-.draft-box textarea {
+.draft-box textarea,
+.draft-box .arabic-label,
+.agent-panel .draft-box .arabic-label {
   color: var(--text);
+}
+
+.draft-box .chip-btn,
+.agent-panel .draft-box .chip-btn {
+  color: var(--text);
+  border-color: var(--line);
+  margin: 0.35rem 0;
 }
 
 .draft-box textarea {
