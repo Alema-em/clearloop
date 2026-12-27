@@ -316,7 +316,11 @@ export async function playInsurer(body: string): Promise<CaseView> {
   const text = typeof body === "string" ? body.trim() : "";
   if (text === "") throw new Error("The reader could not understand that message. Nothing was changed.");
   const current = session();
-  const result = await current.loop.interpret(text);
+  const result = await current.loop.interpret(text, {
+    caseId: current.caseId,
+    source: "demo-box",
+    allowedTexts: [text],
+  });
   if (!result.ok || result.event.type === "other") {
     throw new Error("The reader could not understand that message. Nothing was changed.");
   }

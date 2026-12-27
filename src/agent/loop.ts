@@ -8,9 +8,10 @@ import {
   readinessCheck,
 } from "../domain/readiness";
 import type { Case, Event, Finding, Party } from "../domain/types";
-import { readerUse } from "../reader/llm";
+import { caseSyntheticTexts } from "../reader/guard";
+import { readerBlock, readerUse } from "../reader/llm";
 import { MockReader } from "../reader/mock";
-import type { MessageReader, ReaderResult } from "../reader/types";
+import type { MessageReader, ReaderContext, ReaderResult } from "../reader/types";
 import { senderLabel } from "../sim/sender";
 import type { Message } from "../sim/types";
 import type { World } from "../sim/world";
@@ -33,7 +34,7 @@ type LoopState = {
 
 export type Loop = {
   step(world: World, caseId: string, now: Date): Promise<void>;
-  interpret(message: string): Promise<ReaderResult>;
+  interpret(message: string, context?: ReaderContext): Promise<ReaderResult>;
   approve(world: World, actionId: string, who: string): void;
   reject(actionId: string, who: string, reason: string): void;
   edit(actionId: string, newBody: string): void;
@@ -342,11 +343,23 @@ export function createLoop(
 
   async function readInsurerMessages(world: World, caseId: string, now: Date): Promise<string[]> {
     const notes: string[] = [];
+    const caseData = world.getCase(caseId);
+    const context: ReaderContext = {
+      caseId,
+      source: "synthetic-case",
+      allowedTexts: caseSyntheticTexts({
+        events: caseData.events,
+        inboxBodies: world.inbox().filter((item) => item.caseId === caseId).map((item) => item.body),
+      }),
+    };
     for (const message of world.inbox()) {
       if (message.caseId !== caseId || message.from !== "insurer") continue;
       if (state.readMessages.has(message.id)) continue;
       state.readMessages.add(message.id);
-      const result = await reader.read(message.body);
+      const result = await reader.read(message.body, context);
+      if (readerUse(reader) === "blocked" || readerBlock(reader)) {
+        log(now, "read", "blocked: not synthetic");
+      }
       log(now, "read", `reader: ${readerUse(reader)}`);
       if (!result.ok) {
         notes.push(`${message.id} unreadable: ${result.reason}`);
@@ -387,8 +400,8 @@ export function createLoop(
   }
 
   return {
-    interpret(message) {
-      return reader.read(message);
+    interpret(message, context) {
+      return reader.read(message, context);
     },
 
     async step(world, caseId, now) {

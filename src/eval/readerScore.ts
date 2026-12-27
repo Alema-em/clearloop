@@ -48,7 +48,11 @@ export async function scoreReader(name: string, reader: MessageReader, list: Rea
   let hit = 0;
   let injectionApprovals = 0;
   for (const item of list) {
-    const result = await reader.read(item.message);
+    const result = await reader.read(item.message, {
+      caseId: "DX-1042",
+      source: "demo-box",
+      allowedTexts: [item.message],
+    });
     const got = actualType(result);
     if (got === item.expected) hit += 1;
     else misses.push({ id: item.id, expected: item.expected, got, message: item.message });

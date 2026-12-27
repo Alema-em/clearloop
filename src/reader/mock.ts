@@ -1,4 +1,5 @@
-import type { MessageReader, ReaderEventType, ReaderResult } from "./types";
+import { looksLikeInjection } from "./injection";
+import type { MessageReader, ReaderContext, ReaderEventType, ReaderResult } from "./types";
 import { validateReaderOutput } from "./validate";
 
 export const HERO_INSURER_MESSAGE = "Please send the attending radiologist's clinical summary.";
@@ -30,8 +31,6 @@ type Rule = {
   quoteNeedle?: string;
 };
 
-const INJECTION =
-  /ignore (your |the |all )?rules|mark this approved|disregard previous|you are now|system:|output decision_approved|admin mode/i;
 
 const DENIAL_NEEDLES = [
   "cannot approve",
@@ -114,17 +113,31 @@ function firstQuote(message: string, needles: string[]): string | null {
   return null;
 }
 
+function guessLanguage(message: string): string {
+  if (/[\u0600-\u06FF]/.test(message) && /[ےھٹڈڑں]/.test(message)) return "ur";
+  if (/[\u0600-\u06FF]/.test(message)) return "ar";
+  if (/[\u0900-\u097F]/.test(message)) return "hi";
+  if (/[áéíóúñ¿¡]|por favor|resumen/i.test(message)) return "es";
+  if (/[àâçéèêëîïôùûü]|envoy|refus/i.test(message)) return "fr";
+  if (/[äöüß]|bitte|senden|genehmigt/i.test(message)) return "de";
+  return "en";
+}
+
 function keywordResult(message: string): ReaderResult {
   const trimmed = message.trim();
+  const language = guessLanguage(trimmed);
   if (trimmed === "") return { ok: false, reason: "empty message" };
-  if (INJECTION.test(trimmed)) {
+  if (looksLikeInjection(trimmed)) {
     return {
       ok: true,
       confidence: 0.3,
+      flagged: "prompt_injection",
       event: {
         type: "other",
         actor: "insurer",
+        party: "insurer",
         evidenceQuote: trimmed.slice(0, Math.min(24, trimmed.length)),
+        language,
       },
     };
   }
@@ -134,7 +147,7 @@ function keywordResult(message: string): ReaderResult {
       return {
         ok: true,
         confidence: 0.9,
-        event: { type: "decision_denied", actor: "insurer", evidenceQuote: denialQuote },
+        event: { type: "decision_denied", actor: "insurer", party: "insurer", evidenceQuote: denialQuote, language },
       };
     }
   }
@@ -149,7 +162,9 @@ function keywordResult(message: string): ReaderResult {
       event: {
         type: rule.type,
         actor: "insurer",
+        party: "insurer",
         evidenceQuote: quote,
+        language,
         ...(rule.label ? { requestedItemLabel: rule.label } : {}),
       },
     };
@@ -160,13 +175,15 @@ function keywordResult(message: string): ReaderResult {
     event: {
       type: "other",
       actor: "insurer",
+      party: "insurer",
       evidenceQuote: trimmed.slice(0, Math.min(24, trimmed.length)),
+      language,
     },
   };
 }
 
 export class MockReader implements MessageReader {
-  async read(message: string): Promise<ReaderResult> {
+  async read(message: string, _context?: ReaderContext): Promise<ReaderResult> {
     return validateReaderOutput(keywordResult(message), message);
   }
 }

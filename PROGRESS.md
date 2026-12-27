@@ -2,6 +2,16 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-27 — Round 9 part 2: reader schema and synthetic guard
+
+Done:
+- The reader schema now asks for event type, party, evidence quote, confidence, and a language code. The quote must appear in the message. A prompt injection becomes type other and is flagged.
+- The language-model reader refuses to call the model unless the case id is synthetic and the text comes from the synthetic case or the typed demo box. A blocked call is logged as "blocked: not synthetic" and the mock reader is used.
+- `npm test` 124/124, typecheck, and `npm run build` passed.
+
+Skipped:
+- Parts 3 to 7 of RUN-ALL-9 are still open.
+
 ## 2026-12-27 — Round 9 part 1: rule evidence and preview
 
 Done:
