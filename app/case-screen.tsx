@@ -143,6 +143,9 @@ export function CaseScreen() {
   const [ownerNote, setOwnerNote] = useState("");
   const [playing, setPlaying] = useState(false);
   const [previewOn, setPreviewOn] = useState(defaultPreviewOn);
+  const [explainOpen, setExplainOpen] = useState(false);
+  const [explainRole, setExplainRole] = useState<"patient" | "clinic" | "insurer" | "regulator">("patient");
+  const [explainText, setExplainText] = useState<Record<string, string> | null>(null);
 
   useEffect(() => {
     autoRef.current = auto;
@@ -434,6 +437,34 @@ export function CaseScreen() {
             <span className="hero-who">{headline.name}</span>
           </h1>
           <p className="hero-explain">{explanation}</p>
+          <button
+            type="button"
+            className="chip-btn"
+            disabled={busy}
+            onClick={() => {
+              setExplainOpen(true);
+              void fetch("/api/explain", { method: "POST" })
+                .then((response) => response.json())
+                .then((payload: { views?: Record<string, string> }) => {
+                  if (payload.views) setExplainText(payload.views);
+                })
+                .catch(() => setExplainText(null));
+            }}
+          >
+            Explain this case
+          </button>
+          {explainOpen ? (
+            <div className="explain-box">
+              <div className="example-row" role="group" aria-label="Explanation views">
+                {(["patient", "clinic", "insurer", "regulator"] as const).map((item) => (
+                  <button key={item} type="button" className="chip-btn" aria-pressed={explainRole === item} onClick={() => setExplainRole(item)}>
+                    {item}
+                  </button>
+                ))}
+              </div>
+              <p>{explainText?.[explainRole] ?? "Loading the explanation…"}</p>
+            </div>
+          ) : null}
           {missing.length === 0 ? <p className="file-complete">File complete</p> : null}
           <p className="live-region" aria-live="polite">
             {ownerNote}

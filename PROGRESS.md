@@ -2,6 +2,16 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-27 — Round 9 part 5: role explanations
+
+Done:
+- Added Explain this case with patient, clinic, insurer, and regulator views. Each view is 3 or 4 sentences from the findings. A number or time that is not in the findings is rejected. The patient view stays simple and does not give medical or coverage advice.
+- With no key, the template explanations are used.
+- `npm test` 133/133, typecheck, and `npm run build` passed.
+
+Skipped:
+- Parts 6 and 7 of RUN-ALL-9 are still open.
+
 ## 2026-12-27 — Round 9 part 4: drafter checks and Arabic
 
 Done:
