@@ -178,7 +178,7 @@ export function heroExplanation(input: {
   missing?: Array<{ label: string; heldBy: string }>;
   now?: string;
 }): string {
-  const lead = leadFinding(input.findings);
+  const lead = heroFinding(input.ownerParty, input.findings);
   const missing = input.missing ?? [];
   if (missing.length > 0) {
     const listed = missing
@@ -233,6 +233,80 @@ export function leadFinding(findings: DisplayFinding[]): DisplayFinding | null {
   return findings.find((finding) => finding.outcome !== "not_applicable") ?? null;
 }
 
+function isOverdue(finding: DisplayFinding): boolean {
+  return finding.outcome === "late_verified" || finding.outcome === "overdue_unverified";
+}
+
+function dueTime(finding: DisplayFinding): number {
+  if (!finding.dueAt) return Number.POSITIVE_INFINITY;
+  const parsed = Date.parse(finding.dueAt);
+  return Number.isNaN(parsed) ? Number.POSITIVE_INFINITY : parsed;
+}
+
+/** The overdue clock that is furthest past its limit. A verified late clock wins a tie. */
+export function worstOverdueFinding(findings: DisplayFinding[]): DisplayFinding | null {
+  const overdue = findings.filter(isOverdue);
+  if (overdue.length === 0) return null;
+  return [...overdue].sort((left, right) => {
+    if (left.outcome !== right.outcome) {
+      if (left.outcome === "late_verified") return -1;
+      if (right.outcome === "late_verified") return 1;
+    }
+    return dueTime(left) - dueTime(right);
+  })[0];
+}
+
+/**
+ * The finding the hero headline and the window box both use.
+ * Prefer the baton owner's clock. If a worse overdue clock belongs to someone else,
+ * that clock and its party take the hero.
+ */
+export function heroFinding(ownerParty: string, findings: DisplayFinding[]): DisplayFinding | null {
+  const overdue = worstOverdueFinding(findings);
+  if (overdue && overdue.ownerParty !== ownerParty) return overdue;
+  const owned = findings.filter((finding) => finding.ownerParty === ownerParty && finding.outcome !== "not_applicable");
+  if (owned.length > 0) return leadFinding(owned);
+  return leadFinding(findings);
+}
+
+export type HeroFocus = {
+  finding: DisplayFinding | null;
+  headline: { kicker: string; name: string };
+  window: WindowReadout;
+};
+
+export function windowStartFor(
+  ruleId: string,
+  events: Array<{ type: string; at: string | null }>,
+): string | null {
+  const first = (type: string) => events.find((event) => event.type === type && event.at)?.at ?? null;
+  if (ruleId === "preauth_submission") return first("order_created");
+  if (ruleId.startsWith("insurer_response") || ruleId === "written_emergency_approval") {
+    return first("insurer_received");
+  }
+  if (ruleId === "payment_initial") return first("claim_submitted");
+  if (ruleId === "payment_resubmission") return first("resubmitted");
+  if (ruleId === "resubmission_window") return first("claim_rejected");
+  return null;
+}
+
+export function heroFocus(input: {
+  ownerParty: string;
+  findings: DisplayFinding[];
+  labels: { patientLabel: string; clinicLabel: string; insurerLabel: string };
+  now: string;
+  events?: Array<{ type: string; at: string | null }>;
+}): HeroFocus {
+  const finding = heroFinding(input.ownerParty, input.findings);
+  const party = finding?.ownerParty ?? input.ownerParty;
+  const start = finding ? windowStartFor(finding.ruleId, input.events ?? []) : null;
+  return {
+    finding,
+    headline: ownerHeadline(party, input.labels),
+    window: windowReadoutFor(input.now, finding, start),
+  };
+}
+
 export type WindowReadout = {
   label: string;
   value: string;
@@ -241,7 +315,14 @@ export type WindowReadout = {
 };
 
 export function windowReadout(nowIso: string, findings: DisplayFinding[], windowStart?: string | null): WindowReadout {
-  const lead = leadFinding(findings);
+  return windowReadoutFor(nowIso, leadFinding(findings), windowStart);
+}
+
+export function windowReadoutFor(
+  nowIso: string,
+  lead: DisplayFinding | null,
+  windowStart?: string | null,
+): WindowReadout {
   if (!lead) {
     return {
       label: "Window",

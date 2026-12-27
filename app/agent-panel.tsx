@@ -6,6 +6,7 @@ import { partyLabel } from "../src/ui/badges";
 import { formatHourMinute } from "../src/ui/display";
 import { evidenceChipLabel, ruleLabel, sourceChipLabel } from "../src/ui/labels";
 import { ARABIC_DRAFT_LABEL } from "../src/agent/drafts";
+import { splitArabicDraft } from "../src/ui/arabic";
 
 type AgentPanelProps = {
   actions: ViewAction[];
@@ -119,6 +120,7 @@ function ActionCard({
 }) {
   const [draft, setDraft] = useState(action.body);
   const [arabic, setArabic] = useState(false);
+  const [editingEnglish, setEditingEnglish] = useState(false);
   const draftRef = useRef<HTMLTextAreaElement | null>(null);
   const proposal = action.kind === "propose_requirement_update";
   const canArabic = Boolean(action.bodyAr) && (action.toParty === "clinic" || action.toParty === "insurer");
@@ -127,6 +129,7 @@ function ActionCard({
   useEffect(() => {
     setDraft(action.body);
     setArabic(false);
+    setEditingEnglish(false);
   }, [action.id, action.body]);
 
   useLayoutEffect(() => {
@@ -186,19 +189,35 @@ function ActionCard({
           </button>
         ) : null}
         {arabic ? <p className="arabic-label">{ARABIC_DRAFT_LABEL}</p> : null}
+        {editingEnglish ? (
+          <p className="arabic-label">Editing the English source. The Arabic draft is regenerated after you save.</p>
+        ) : null}
         <label className="visually-hidden" htmlFor={`draft-${action.id}`}>
           Draft body
         </label>
-        <textarea
-          ref={draftRef}
-          id={`draft-${action.id}`}
-          aria-label="Draft body"
-          dir={arabic ? "rtl" : "ltr"}
-          lang={arabic ? "ar" : "en"}
-          value={shown}
-          readOnly={arabic}
-          onChange={(event) => setDraft(event.target.value)}
-        />
+        {arabic && action.bodyAr ? (
+          <p className="arabic-draft" dir="rtl" lang="ar">
+            {splitArabicDraft(action.bodyAr).map((part, index) =>
+              part.ltr ? (
+                <bdi key={`${part.text}-${index}`} dir="ltr">
+                  {part.text}
+                </bdi>
+              ) : (
+                <span key={`${part.text}-${index}`}>{part.text}</span>
+              ),
+            )}
+          </p>
+        ) : (
+          <textarea
+            ref={draftRef}
+            id={`draft-${action.id}`}
+            aria-label="Draft body"
+            dir="ltr"
+            lang="en"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+        )}
       </div>
       <div className="agent-buttons">
         <button
@@ -209,7 +228,20 @@ function ActionCard({
         >
           {proposal ? "Accept for review" : "Approve and send (simulated)"}
         </button>
-        <button type="button" disabled={busy || arabic || draft.trim() === ""} onClick={() => onEdit(action.id, draft)}>
+        <button
+          type="button"
+          disabled={busy || draft.trim() === ""}
+          onClick={() => {
+            if (arabic) {
+              setArabic(false);
+              setEditingEnglish(true);
+              window.setTimeout(() => draftRef.current?.focus(), 0);
+              return;
+            }
+            onEdit(action.id, draft);
+            setEditingEnglish(false);
+          }}
+        >
           Edit
         </button>
         <button type="button" className="text-button" disabled={busy} onClick={() => onReject(action.id)}>

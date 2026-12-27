@@ -10,6 +10,7 @@ import { evidenceLevelWords, getRule, UNCHECKED_LIMIT_LINE } from "../domain/rul
 import type { Finding, FindingOutcome } from "../domain/types";
 import { loadCases, loadRequirements } from "../data/load";
 import { languageModelStatus, type LanguageModelStatus } from "../reader/config";
+import { regeneratedArabicDraft } from "../ui/arabic";
 import { DEMO_APPROVER, DEMO_START, HERO_STORY, type StoryOp } from "../demo/story";
 import { isScenarioName, loadScenario, type ScenarioName } from "../sim/scenarios";
 import { World } from "../sim/world";
@@ -336,7 +337,12 @@ export async function playInsurer(body: string): Promise<CaseView> {
 export function editAction(actionId: string, body: string): CaseView {
   const current = session();
   const before = current.loop.actions().find((action) => action.id === actionId)?.draftBody;
-  current.loop.edit(actionId, body);
+  const currentAction = current.loop.actions().find((action) => action.id === actionId);
+  const arabic =
+    currentAction?.draftBodyAr && (currentAction.toParty === "clinic" || currentAction.toParty === "insurer")
+      ? regeneratedArabicDraft(body, current.caseId)
+      : currentAction?.draftBodyAr ?? null;
+  current.loop.edit(actionId, body, arabic);
   const after = current.loop.actions().find((action) => action.id === actionId)?.draftBody;
   if (before !== body && after !== body) {
     throw new Error("This draft has already been revised twice.");

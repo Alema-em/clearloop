@@ -51,7 +51,7 @@ export type Loop = {
   interpret(message: string, context?: ReaderContext): Promise<ReaderResult>;
   approve(world: World, actionId: string, who: string, shownBody?: string): void;
   reject(actionId: string, who: string, reason: string): void;
-  edit(actionId: string, newBody: string): void;
+  edit(actionId: string, newBody: string, newBodyAr?: string | null): void;
   actions(): ProposedAction[];
   audit(): AuditEntry[];
   planner(): { use: PlannerUse; label: string; reason: string; evidenceRefs: string[] };
@@ -622,7 +622,7 @@ export function createLoop(
       log(requireNow(), "reject", `${who.trim()} rejected ${actionId}: ${reason}`);
     },
 
-    edit(actionId, newBody) {
+    edit(actionId, newBody, newBodyAr) {
       const action = findAction(actionId);
       if (action.status !== "proposed") throw new Error(`action ${actionId} is ${action.status}`);
       const key = state.planKeyByAction.get(actionId);
@@ -634,6 +634,7 @@ export function createLoop(
       }
       state.revisions.set(key, count + 1);
       action.draftBody = newBody;
+      if (newBodyAr !== undefined) action.draftBodyAr = newBodyAr;
       action.status = "proposed";
       log(requireNow(), "edit", `${actionId} revised (${count + 1})`);
     },

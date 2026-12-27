@@ -1,10 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { loadCases } from "../data/load";
+import { checkCase } from "../domain/check";
+import { checkCasePreview } from "../domain/preview";
+import { nextOwner } from "../domain/owner";
+import groundTruth from "../eval/groundTruth.json";
 import {
   boardRange,
+  clockLimitLabel,
   formatClockStamp,
+  formatHourMinute,
   formatOffset,
   heroExplanation,
+  heroFocus,
   ownerHeadline,
   primaryProposedAction,
   regulatorHeadline,
@@ -170,4 +178,117 @@ test("the regulator headline counts past windows without calling unverified cloc
     regulatorHeadline({ caseCount: 25, overdueUnverified: 10, lateVerified: 0, cannotVerify: 3 }),
     "10 of 25 cases are past a window. None is a confirmed breach.",
   );
+});
+
+function asDisplay(finding: {
+  ruleId: string;
+  outcome: DisplayFinding["outcome"];
+  reason: string;
+  ownerParty: string;
+  dueAt: string | null;
+}): DisplayFinding {
+  return {
+    ruleId: finding.ruleId,
+    outcome: finding.outcome,
+    reason: finding.reason,
+    ownerParty: finding.ownerParty,
+    unverified: true,
+    dueAt: finding.dueAt,
+  };
+}
+
+function partyNameFor(
+  ownerParty: string,
+  labels: { patientLabel: string; clinicLabel: string; insurerLabel: string },
+): string {
+  return ownerHeadline(ownerParty, labels).name;
+}
+
+test("across the 25 cases the hero party, window text and offset come from the same finding", () => {
+  const cases = loadCases();
+  assert.equal(cases.length, 25);
+  for (const caseData of cases) {
+    const key = groundTruth.cases.find((item) => item.id === caseData.id);
+    assert.ok(key, caseData.id);
+    const now = new Date(key.asOf);
+    const findings = checkCase(caseData, now).map(asDisplay);
+    const owner = nextOwner(caseData, now);
+    const focus = heroFocus({
+      ownerParty: owner.party,
+      findings,
+      labels: caseData,
+      now: key.asOf,
+      events: caseData.events,
+    });
+    assert.ok(focus.finding, caseData.id);
+    assert.equal(focus.headline.name, partyNameFor(focus.finding.ownerParty, caseData), caseData.id);
+    if (focus.finding.dueAt && focus.finding.outcome !== "cannot_verify") {
+      assert.match(focus.window.detail, new RegExp(clockLimitLabel(focus.finding.ruleId).replace(" ", "\\s")));
+      assert.match(focus.window.detail, new RegExp(`due ${formatHourMinute(focus.finding.dueAt)}`));
+      const due = Date.parse(focus.finding.dueAt);
+      const delta = now.getTime() - due;
+      if (focus.finding.outcome === "on_time") {
+        assert.equal(focus.window.value, formatHourMinute(focus.finding.dueAt), caseData.id);
+      } else if (delta > 0) {
+        assert.equal(focus.window.value, `+${formatOffset(delta)}`, caseData.id);
+      } else {
+        assert.equal(focus.window.value, formatOffset(-delta), caseData.id);
+      }
+    } else {
+      assert.equal(focus.window.value, "Unknown", caseData.id);
+    }
+  }
+});
+
+test("preview mode on a late submission names the clinic and its own one-hour window", () => {
+  const order = "2026-04-06T09:00:00.000Z";
+  const submitted = "2026-04-06T12:00:00.000Z";
+  const now = "2026-04-06T16:00:00.000Z";
+  const caseData = {
+    id: "PL-3001",
+    patientLabel: "Patient Late",
+    clinicLabel: "Palm Clinic (fictional)",
+    insurerLabel: "Northgate Health (fictional)",
+    service: { code: "MRI", name: "MRI" },
+    serviceCategory: "elective_outpatient" as const,
+    events: [
+      {
+        id: "pl-order",
+        caseId: "PL-3001",
+        type: "order_created" as const,
+        actor: "clinic" as const,
+        at: order,
+        source: "sim-script",
+        evidenceRef: "sim:pl-order",
+        provenance: "synthetic" as const,
+      },
+      {
+        id: "pl-preauth",
+        caseId: "PL-3001",
+        type: "preauth_submitted" as const,
+        actor: "clinic" as const,
+        at: submitted,
+        source: "sim-script",
+        evidenceRef: "sim:pl-preauth",
+        provenance: "synthetic" as const,
+      },
+    ],
+  };
+  const findings = checkCasePreview(caseData, new Date(now)).map(asDisplay);
+  const owner = nextOwner(caseData, new Date(now));
+  assert.equal(owner.party, "insurer");
+  const focus = heroFocus({
+    ownerParty: owner.party,
+    findings,
+    labels: caseData,
+    now,
+    events: caseData.events,
+  });
+  assert.equal(focus.finding?.ruleId, "preauth_submission");
+  assert.equal(focus.finding?.ownerParty, "clinic");
+  assert.equal(focus.headline.name, "Palm Clinic");
+  assert.equal(focus.window.value, "+6:00");
+  assert.match(focus.window.detail, /Window 1 h/);
+  assert.match(focus.window.detail, /due 10:00/);
+  assert.doesNotMatch(focus.headline.name, /Northgate/);
 });

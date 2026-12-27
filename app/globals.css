@@ -205,6 +205,12 @@ button:disabled {
   max-width: 100%;
 }
 
+@media (min-width: 1280px) {
+  .toolbar {
+    flex-wrap: nowrap;
+  }
+}
+
 .toolbar-actions {
   display: flex;
   flex-wrap: wrap;
@@ -237,19 +243,34 @@ button:disabled {
   position: relative;
 }
 
-.demo-menu summary {
-  list-style: none;
+.demo-backdrop {
+  display: none;
 }
 
-.demo-menu summary::-webkit-details-marker {
-  display: none;
+.demo-popover {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 16.5rem;
+  padding: 0.55rem;
+  background: var(--lane);
+  border: 1px solid var(--line);
+}
+
+.demo-popover .chip-btn {
+  justify-content: flex-start;
+  width: 100%;
 }
 
 .preview-toggle {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  margin-top: 0.4rem;
+  margin-top: 0.2rem;
   min-height: 44px;
   font-size: 14px;
 }
@@ -290,12 +311,29 @@ button:disabled {
   font-size: 14px;
 }
 
-.draft-box textarea[dir="rtl"] {
+.arabic-draft {
+  margin: 0.35rem 0 0;
   text-align: right;
+  unicode-bidi: isolate;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.arabic-draft bdi {
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .explain-box {
-  margin-top: 0.75rem;
+  margin-top: 0;
   max-width: 42rem;
 }
 
@@ -978,8 +1016,8 @@ textarea {
 }
 
 .file-complete {
-  display: inline-block;
-  margin: 0.45rem 0 0;
+  display: block;
+  margin: 0;
   color: var(--green);
   font-size: 14px;
   font-weight: 600;
@@ -1116,7 +1154,11 @@ textarea {
 .draft-box .draft-route,
 .draft-box textarea,
 .draft-box .arabic-label,
-.agent-panel .draft-box .arabic-label {
+.draft-box .arabic-draft,
+.agent-panel .draft-box .arabic-label,
+.agent-panel .draft-box .arabic-draft,
+.agent-panel .draft-box .arabic-draft span,
+.agent-panel .draft-box .arabic-draft bdi {
   color: var(--text);
 }
 
@@ -1488,6 +1530,32 @@ th button {
   .toolbar-actions,
   .toolbar {
     width: 100%;
+  }
+
+  .demo-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    border: 0;
+    padding: 0;
+    min-height: 0;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .demo-popover {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 31;
+    min-width: 0;
+    width: 100%;
+    padding: 1rem 0.85rem 1.25rem;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
   }
 
   .model-chip {

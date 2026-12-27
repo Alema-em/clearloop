@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AgentPanel, AuditLog } from "./agent-panel";
 import { LaneBoard } from "./lane-board";
 import { StatusMark } from "./status-mark";
@@ -22,9 +22,8 @@ import {
   formatDayLine,
   formatHourMinute,
   heroExplanation,
-  ownerHeadline,
+  heroFocus,
   primaryProposedAction,
-  windowReadout,
 } from "../src/ui/display";
 import { sourceChipLabel } from "../src/ui/labels";
 import { defaultPreviewOn, shownOutcomeWord } from "../src/ui/preview";
@@ -122,6 +121,128 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
     window.setTimeout(resolve, ms);
   });
+}
+
+function DemoMenu({
+  busy,
+  playing,
+  showCaptions,
+  previewOn,
+  onReplay,
+  onPlayStory,
+  onDemoReset,
+  onCaptions,
+  onReset,
+  onPreview,
+}: {
+  busy: boolean;
+  playing: boolean;
+  showCaptions: boolean;
+  previewOn: boolean;
+  onReplay: () => void;
+  onPlayStory: () => void;
+  onDemoReset: () => void;
+  onCaptions: () => void;
+  onReset: () => void;
+  onPreview: (on: boolean) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    const first = panel?.querySelector<HTMLElement>("button, input");
+    first?.focus();
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        buttonRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab" || !panel) return;
+      const items = [...panel.querySelectorAll<HTMLElement>("button, input")].filter((item) => !item.hasAttribute("disabled"));
+      if (items.length === 0) return;
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === firstItem) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && document.activeElement === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
+      }
+    }
+
+    function onPointer(event: MouseEvent) {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
+      setOpen(false);
+    }
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
+    };
+  }, [open]);
+
+  function closeAnd(run: () => void) {
+    setOpen(false);
+    run();
+  }
+
+  return (
+    <div className="demo-menu">
+      <button
+        ref={buttonRef}
+        type="button"
+        className="chip-btn"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => setOpen((value) => !value)}
+      >
+        Demo
+      </button>
+      {open ? (
+        <>
+          <button type="button" className="demo-backdrop" aria-label="Close demo menu" onClick={() => setOpen(false)}>
+            <span className="visually-hidden">Close demo menu</span>
+          </button>
+          <div ref={panelRef} className="demo-popover" role="dialog" aria-label="Demo">
+            <button type="button" className="chip-btn" disabled={busy} onClick={() => closeAnd(onReplay)}>
+              Replay demo
+            </button>
+            <button type="button" className="chip-btn" disabled={busy} onClick={() => closeAnd(onPlayStory)}>
+              Play the whole story
+            </button>
+            <button type="button" className="chip-btn" disabled={busy && !playing} onClick={() => closeAnd(onDemoReset)}>
+              Demo reset
+            </button>
+            <button type="button" className="chip-btn" aria-pressed={showCaptions} onClick={onCaptions}>
+              Captions
+            </button>
+            <button type="button" className="chip-btn" disabled={busy} onClick={() => closeAnd(onReset)}>
+              Reset
+            </button>
+            <label className="preview-toggle">
+              <input type="checkbox" checked={previewOn} onChange={(event) => onPreview(event.target.checked)} />
+              {PREVIEW_TOGGLE_LABEL}
+            </label>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function HeroActions({ children }: { children: ReactNode }) {
+  return <div className="hero-actions">{children}</div>;
 }
 
 export function CaseScreen() {
@@ -294,8 +415,15 @@ export function CaseScreen() {
   const missing = view.items.filter((item) => item.status === "missing");
   const seesFile = roleSeesCaseFile(role);
   const seesDrafts = roleSeesDrafts(role);
-  const headline = ownerHeadline(view.ownerParty, view);
   const shownFindings = previewOn ? view.previewFindings : view.findings;
+  const focus = heroFocus({
+    ownerParty: view.ownerParty,
+    findings: shownFindings,
+    labels: view,
+    now: view.now,
+    events: view.events,
+  });
+  const headline = focus.headline;
   const explanation =
     role === "patient"
       ? patientNextStep(view.items)
@@ -307,8 +435,7 @@ export function CaseScreen() {
           missing: missing.map((item) => ({ label: item.label, heldBy: item.heldBy })),
           now: view.now,
         });
-  const receiptAt = view.events.find((event) => event.type === "insurer_received" && event.at)?.at ?? null;
-  const windowBox = windowReadout(view.now, shownFindings, receiptAt);
+  const windowBox = focus.window;
   const proposed = primaryProposedAction(view.actions);
 
   return (
@@ -381,45 +508,29 @@ export function CaseScreen() {
             ))}
           </select>
         </label>
-        <div className="toolbar-actions">
-          <button type="button" className="chip-btn" disabled={busy} onClick={startDemo}>
-            Replay demo
-          </button>
-          <button type="button" className="chip-btn" disabled={busy} onClick={() => void playWholeStory()}>
-            Play the whole story
-          </button>
-          <button type="button" className="chip-btn" disabled={busy && !playing} onClick={() => void demoReset()}>
-            Demo reset
-          </button>
-          <button type="button" className="chip-btn" aria-pressed={showCaptions} onClick={() => setShowCaptions((value) => !value)}>
-            Captions
-          </button>
-          <button type="button" className="chip-btn" disabled={busy} onClick={() => change("/api/reset", {})}>
-            Reset
-          </button>
-          {seesDrafts ? (
-            <>
-              <button type="button" className="chip-btn" disabled={busy} onClick={() => run(() => request("/api/step", { caseId: view.caseId }))}>
-                Run agent step
-              </button>
-              <label className="auto chip-btn">
-                <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
-                Auto
-              </label>
-            </>
-          ) : null}
-        </div>
-        <details className="demo-menu">
-          <summary className="chip-btn">Demo</summary>
-          <label className="preview-toggle">
-            <input
-              type="checkbox"
-              checked={previewOn}
-              onChange={(event) => setPreviewOn(event.target.checked)}
-            />
-            {PREVIEW_TOGGLE_LABEL}
-          </label>
-        </details>
+        {seesDrafts ? (
+          <div className="toolbar-actions">
+            <button type="button" className="chip-btn" disabled={busy} onClick={() => run(() => request("/api/step", { caseId: view.caseId }))}>
+              Run agent step
+            </button>
+            <label className="auto chip-btn">
+              <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
+              Auto
+            </label>
+          </div>
+        ) : null}
+        <DemoMenu
+          busy={busy}
+          playing={playing}
+          showCaptions={showCaptions}
+          previewOn={previewOn}
+          onReplay={startDemo}
+          onPlayStory={() => void playWholeStory()}
+          onDemoReset={() => void demoReset()}
+          onCaptions={() => setShowCaptions((value) => !value)}
+          onReset={() => change("/api/reset", {})}
+          onPreview={setPreviewOn}
+        />
         <p className="quiet model-chip">{languageModelLabel(view.languageModel)}</p>
       </div>
 
@@ -437,35 +548,37 @@ export function CaseScreen() {
             <span className="hero-who">{headline.name}</span>
           </h1>
           <p className="hero-explain">{explanation}</p>
-          <button
-            type="button"
-            className="chip-btn"
-            disabled={busy}
-            onClick={() => {
-              setExplainOpen(true);
-              void fetch("/api/explain", { method: "POST" })
-                .then((response) => response.json())
-                .then((payload: { views?: Record<string, string> }) => {
-                  if (payload.views) setExplainText(payload.views);
-                })
-                .catch(() => setExplainText(null));
-            }}
-          >
-            Explain this case
-          </button>
-          {explainOpen ? (
-            <div className="explain-box">
-              <div className="example-row" role="group" aria-label="Explanation views">
-                {(["patient", "clinic", "insurer", "regulator"] as const).map((item) => (
-                  <button key={item} type="button" className="chip-btn" aria-pressed={explainRole === item} onClick={() => setExplainRole(item)}>
-                    {item}
-                  </button>
-                ))}
+          <HeroActions>
+            <button
+              type="button"
+              className="chip-btn"
+              disabled={busy}
+              onClick={() => {
+                setExplainOpen(true);
+                void fetch("/api/explain", { method: "POST" })
+                  .then((response) => response.json())
+                  .then((payload: { views?: Record<string, string> }) => {
+                    if (payload.views) setExplainText(payload.views);
+                  })
+                  .catch(() => setExplainText(null));
+              }}
+            >
+              Explain this case
+            </button>
+            {explainOpen ? (
+              <div className="explain-box">
+                <div className="example-row" role="group" aria-label="Explanation views">
+                  {(["patient", "clinic", "insurer", "regulator"] as const).map((item) => (
+                    <button key={item} type="button" className="chip-btn" aria-pressed={explainRole === item} onClick={() => setExplainRole(item)}>
+                      {item}
+                    </button>
+                  ))}
+                </div>
+                <p>{explainText?.[explainRole] ?? "Loading the explanation…"}</p>
               </div>
-              <p>{explainText?.[explainRole] ?? "Loading the explanation…"}</p>
-            </div>
-          ) : null}
-          {missing.length === 0 ? <p className="file-complete">File complete</p> : null}
+            ) : null}
+            {missing.length === 0 ? <p className="file-complete">File complete</p> : null}
+          </HeroActions>
           <p className="live-region" aria-live="polite">
             {ownerNote}
             {proposed ? ` The agent proposes: ${proposed.subject}.` : ""}
