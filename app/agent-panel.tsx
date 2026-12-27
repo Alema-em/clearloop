@@ -14,6 +14,7 @@ type AgentPanelProps = {
   onApprove: (id: string, body: string) => void;
   onEdit: (id: string, body: string) => void;
   onReject: (id: string) => void;
+  plannerLabel: string;
 };
 
 export function AgentPanel(props: AgentPanelProps) {
@@ -54,6 +55,7 @@ export function AgentPanel(props: AgentPanelProps) {
         </details>
       ))}
       <p className="agent-footer">Nothing leaves until you approve. The agent cannot change the rules.</p>
+      <p className="agent-footer planner-line">{props.plannerLabel}</p>
     </aside>
   );
 }

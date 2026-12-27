@@ -17,6 +17,16 @@ import type { Message } from "../sim/types";
 import type { World } from "../sim/world";
 import { TemplateDrafter, type Drafter } from "./drafts";
 import { drafterUse } from "./llm-drafter";
+import {
+  compactPlannerInput,
+  deterministicPlan,
+  LlmPlanner,
+  plannerLabel,
+  plansAgree,
+  validatePlannerOutput,
+  type PlannerUse,
+} from "./planner";
+import { languageModelConfigured } from "../reader/config";
 import { HUMAN_REVIEW_QUEUE, type ActionKind, type AuditEntry, type ProposedAction, type ReviewQueue } from "./types";
 
 const MAX_REVISIONS = 2;
@@ -30,6 +40,10 @@ type LoopState = {
   sequence: number;
   lastNow: Date | null;
   readMessages: Set<string>;
+  plannerUse: PlannerUse;
+  plannerReason: string;
+  plannerEvidence: string[];
+  lastPlan: { action: string; args: { party?: string; item?: string; reason?: string }; reason: string; evidenceRefs: string[] } | null;
 };
 
 export type Loop = {
@@ -40,6 +54,7 @@ export type Loop = {
   edit(actionId: string, newBody: string): void;
   actions(): ProposedAction[];
   audit(): AuditEntry[];
+  planner(): { use: PlannerUse; label: string; reason: string; evidenceRefs: string[] };
 };
 
 function clone<T>(value: T): T {
@@ -98,6 +113,7 @@ function partyOrNull(value: string): Party | null {
 export function createLoop(
   drafter: Drafter = new TemplateDrafter(),
   reader: MessageReader = new MockReader(),
+  planner: LlmPlanner | null = languageModelConfigured() ? new LlmPlanner() : null,
 ): Loop {
   const state: LoopState = {
     actions: [],
@@ -108,6 +124,10 @@ export function createLoop(
     sequence: 0,
     lastNow: null,
     readMessages: new Set(),
+    plannerUse: "rules-fallback",
+    plannerReason: "no pass has run yet",
+    plannerEvidence: [],
+    lastPlan: null,
   };
 
   function log(at: Date, step: string, detail: string): void {
@@ -170,6 +190,146 @@ export function createLoop(
     log(now, "propose", `${id} ${kind} to ${addressedTo}`);
   }
 
+  async function consultPlanner(caseData: Case, now: Date): Promise<void> {
+    const oracle = deterministicPlan(caseData, now, state.actions);
+    const input = compactPlannerInput(caseData, now, state.actions);
+    if (!planner) {
+      state.plannerUse = "rules-fallback";
+      state.plannerReason = oracle.reason;
+      state.plannerEvidence = oracle.evidenceRefs;
+      state.lastPlan = null;
+      log(now, "planner", `planner: rules (fallback); ${oracle.reason}; refs ${oracle.evidenceRefs.join(", ") || "none"}`);
+      return;
+    }
+    try {
+      const raw = await planner.plan(input);
+      const checked = validatePlannerOutput(raw, input);
+      if (!checked.ok) {
+        state.plannerUse = "rules-fallback";
+        state.plannerReason = oracle.reason;
+        state.plannerEvidence = oracle.evidenceRefs;
+        state.lastPlan = null;
+        log(now, "planner", "planner: fallback");
+        log(now, "planner", `planner: rules (fallback); ${oracle.reason}; refs ${oracle.evidenceRefs.join(", ") || "none"}`);
+        return;
+      }
+      state.plannerUse = "model";
+      state.plannerReason = checked.plan.reason;
+      state.plannerEvidence = checked.plan.evidenceRefs;
+      state.lastPlan = checked.plan;
+      log(
+        now,
+        "planner",
+        `planner: model; ${checked.plan.reason}; refs ${checked.plan.evidenceRefs.join(", ") || "none"}`,
+      );
+      if (!plansAgree(checked.plan, oracle) && !oracle.submitOnly) {
+        log(now, "planner", `planner disagreed with rules: model ${checked.plan.action}, rules ${oracle.action}`);
+      }
+    } catch {
+      state.plannerUse = "rules-fallback";
+      state.plannerReason = oracle.reason;
+      state.plannerEvidence = oracle.evidenceRefs;
+      state.lastPlan = null;
+      log(now, "planner", "planner: fallback");
+    }
+  }
+
+  async function applyModelPlan(caseData: Case, now: Date): Promise<boolean> {
+    const plan = state.lastPlan;
+    if (!plan || state.plannerUse !== "model") return false;
+    const oracle = deterministicPlan(caseData, now, state.actions);
+    if (oracle.submitOnly) return false;
+    if (plan.action === "wait" || plan.action === "nothing") {
+      log(now, "propose", `no action: planner chose ${plan.action}`);
+      return true;
+    }
+    const findings = checkCase(caseData, now);
+    const requirements = loadRequirements();
+    if (plan.action === "request_item") {
+      const readiness = readinessCheck(caseData, requirements);
+      const missing =
+        readiness.items.find((item) => item.itemId === plan.args.item && item.status === "missing") ??
+        readiness.missingByParty.clinic[0] ??
+        readiness.missingByParty.patient[0];
+      if (!missing) return false;
+      await addAction(
+        now,
+        caseData,
+        "request_item",
+        missing.heldBy,
+        null,
+        `request_item:${missing.heldBy}:${missing.itemId}`,
+        ["preauth_submission"],
+        plan.evidenceRefs,
+        missing.label,
+        findings.find((finding) => finding.ruleId === "preauth_submission"),
+        missing.itemId,
+      );
+      return true;
+    }
+    if (plan.action === "draft_status_ask") {
+      const party = partyOrNull(plan.args.party ?? "") ?? "clinic";
+      const openInfo = unansweredInfoEvent(caseData);
+      const missingTime = caseData.events.find((event) => parseTime(event.at) === null);
+      await addAction(
+        now,
+        caseData,
+        "follow_up",
+        party,
+        null,
+        missingTime ? "follow_up:clinic:missing_timestamp" : `follow_up:${party}:${plan.args.item ?? "information_request"}`,
+        findings[0] ? [findings[0].ruleId] : [],
+        plan.evidenceRefs,
+        missingTime ? "receipt record" : (openInfo?.detail?.label ?? plan.args.item ?? "information request"),
+        findings.find((finding) => finding.ruleId.startsWith("insurer_response")) ?? findings[0],
+        missingTime ? "receipt_record" : (plan.args.item ?? openInfo?.detail?.itemId),
+        openInfo?.evidenceRef ?? undefined,
+      );
+      return true;
+    }
+    if (plan.action === "draft_escalation") {
+      const party = partyOrNull(plan.args.party ?? "") ?? "insurer";
+      const breach = findings.find(
+        (finding) => finding.outcome === "overdue_unverified" || finding.outcome === "late_verified",
+      );
+      await addAction(
+        now,
+        caseData,
+        "escalate",
+        party,
+        null,
+        `escalate:${party}:${breach?.ruleId ?? "clock"}`,
+        breach ? [breach.ruleId] : [],
+        plan.evidenceRefs,
+        undefined,
+        breach,
+        undefined,
+      );
+      return true;
+    }
+    if (plan.action === "propose_requirement_update") {
+      const request = caseData.events.find((event) => event.type === "info_requested");
+      if (!request) return false;
+      const proposal = proposeRequirementUpdate(caseData, request, requirements);
+      if (!proposal) return false;
+      await addAction(
+        now,
+        caseData,
+        "propose_requirement_update",
+        null,
+        HUMAN_REVIEW_QUEUE,
+        `propose_requirement_update:${HUMAN_REVIEW_QUEUE}:${proposal.newItem.itemId}`,
+        [],
+        plan.evidenceRefs,
+        proposal.newItem.label,
+        undefined,
+        proposal.newItem.itemId,
+      );
+      return true;
+    }
+    return false;
+  }
+
   async function decide(caseData: Case, now: Date): Promise<void> {
     const findings = checkCase(caseData, now);
     log(
@@ -177,6 +337,8 @@ export function createLoop(
       "findings",
       findings.map((finding) => `${finding.ruleId}=${finding.outcome}`).join(", ") || "no findings",
     );
+    await consultPlanner(caseData, now);
+    if (await applyModelPlan(caseData, now)) return;
     if (findings.some((finding) => finding.reason === "events are contradictory")) {
       log(now, "propose", "no action: events are contradictory");
       return;
@@ -478,6 +640,15 @@ export function createLoop(
 
     audit() {
       return clone(state.auditLog);
+    },
+
+    planner() {
+      return {
+        use: state.plannerUse,
+        label: plannerLabel(state.plannerUse),
+        reason: state.plannerReason,
+        evidenceRefs: [...state.plannerEvidence],
+      };
     },
   };
 }

@@ -454,6 +454,7 @@ export function CaseScreen() {
             findings={view.findings}
             events={view.events}
             busy={busy}
+            plannerLabel={view.planner.label}
             onApprove={(id, body) =>
               run(async () => {
                 const current = view.actions.find((action) => action.id === id);
@@ -653,6 +654,7 @@ export function CaseScreen() {
                 findings={view.findings}
                 events={view.events}
                 busy={busy}
+                plannerLabel={view.planner.label}
                 onApprove={(id, body) =>
                   run(async () => {
                     const current = view.actions.find((action) => action.id === id);

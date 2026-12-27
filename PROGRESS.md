@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-27 — Round 9 part 3: planner loop
+
+Done:
+- Added `src/agent/planner.ts`. The model may choose only a closed list of actions. A bad plan falls back to the deterministic planner and is logged as `planner: fallback`. Disagreement with the rules is logged. The planner cannot send, change a rule, or set a deadline.
+- The planner eval covers the 25 cases and 15 adversarial states. With no key it uses a scripted fake model and says so.
+- The agent panel footer shows `Planner: model` or `Planner: rules (fallback)`. The audit log stores the planner reason and evidence refs.
+- `npm test` 129/129, typecheck, and `npm run build` passed.
+
+Skipped:
+- Parts 4 to 7 of RUN-ALL-9 are still open.
+
 ## 2026-12-27 — Round 9 part 2: reader schema and synthetic guard
 
 Done:

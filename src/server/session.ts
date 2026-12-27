@@ -90,6 +90,7 @@ export type CaseView = {
   actions: ViewAction[];
   audit: ViewAudit[];
   languageModel: LanguageModelStatus;
+  planner: { label: string; reason: string; evidenceRefs: string[] };
 };
 
 type SessionName = ScenarioName | "fixture";
@@ -226,6 +227,7 @@ export function readState(): CaseView {
       evidence: actions.filter((action) => entry.detail.includes(action.id)).flatMap((action) => action.evidence),
     })),
     languageModel: languageModelStatus(),
+    planner: current.loop.planner(),
   };
 }
 
