@@ -51,10 +51,30 @@ export function extractModelJson(payload: unknown): unknown {
   return parseJsonText(content);
 }
 
+export function tokenCountFromPayload(payload: unknown): number | null {
+  if (!isRecord(payload) || !isRecord(payload.usage)) return null;
+  const total = payload.usage.total_tokens;
+  if (typeof total === "number" && Number.isFinite(total)) return total;
+  const prompt = payload.usage.prompt_tokens;
+  const completion = payload.usage.completion_tokens;
+  if (typeof prompt === "number" && typeof completion === "number") return prompt + completion;
+  return null;
+}
+
 export async function completeJson(options: CompleteOptions): Promise<unknown> {
+  const result = await completeJsonMeta(options);
+  return result.output;
+}
+
+export async function completeJsonMeta(options: CompleteOptions): Promise<{
+  output: unknown;
+  tokens: number | null;
+  latencyMs: number;
+}> {
   const configured = readLlmEnv(options.env ?? process.env);
   if (!configured) throw new Error("language model is not configured");
   const fetchImpl = options.fetchImpl ?? fetch;
+  const started = Date.now();
   const response = await fetchImpl(configured.endpoint, {
     method: "POST",
     headers: {
@@ -72,5 +92,9 @@ export async function completeJson(options: CompleteOptions): Promise<unknown> {
   });
   if (!response.ok) throw new Error("language model request failed");
   const payload: unknown = await response.json();
-  return extractModelJson(payload);
+  return {
+    output: extractModelJson(payload),
+    tokens: tokenCountFromPayload(payload),
+    latencyMs: Date.now() - started,
+  };
 }

@@ -9,6 +9,7 @@
     "test": "tsx --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "eval": "tsx src/eval/run.ts",
+    "eval:model": "tsx src/eval/modelRun.ts",
     "demo": "tsx scripts/run-scenario.ts hero"
   },
   "dependencies": {

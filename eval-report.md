@@ -44,3 +44,4 @@ The data is synthetic and hand-built, so these numbers show the logic is correct
 Every timing rule still has verified set to false. An overdue clock is overdue (unverified), not a confirmed violation.
 The review time for a fixture case is its latest recorded event. An insurer-silent case is reviewed 7 hours after receipt. The three scenarios are scored at the end of their scripts.
 Reader scores use 40 training messages and 30 held-out messages, all synthetic and hand-written. The mock reader is keyword-based, so paraphrases and unseen wording can miss. The training score can be inflated. The LLM reader is scored only when a key, endpoint, and model are set.
+Model numbers for the reader, planner, drafter, and explanations appear only after the owner runs npm run eval:model with a key, an endpoint, and a model name. No tuning on the held-out file is allowed.

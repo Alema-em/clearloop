@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-27 — Round 9 part 6: model evaluation command
+
+Done:
+- Added `npm run eval:model`. With no key it prints `skipped` and exits 0. With a key it would score the reader, planner, drafter, and explanations, then write `eval-report.model.md` with the date and model name and no key.
+- `eval-report.md` and `docs/LIMITS.md` now say the model numbers appear only after that command is run, and that the held-out file must not be used for tuning.
+- `npm test` 134/134, typecheck, and `npm run build` passed. `npm run eval:model` printed skipped.
+
+Skipped:
+- No model key was set, so no model scores were written.
+- Part 7 of RUN-ALL-9 is still open.
+
 ## 2026-12-27 — Round 9 part 5: role explanations
 
 Done:

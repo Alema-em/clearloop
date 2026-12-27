@@ -22,7 +22,7 @@ What would close this: a reviewed integration plan, credentials kept out of the 
 
 ## Reader accuracy and caveats
 
-The mock reader scores 40/40 on the training messages. That training score can be inflated because the reader was improved against those known lines. The held-out score is 23/30. Misses include unseen document names, the word refuse and mixed lines such as "Approved, but the file is still incomplete." The language model reader was not scored because no key, endpoint and model were set. Both sets are small and hand-written.
+The mock reader scores 40/40 on the training messages. That training score can be inflated because the reader was improved against those known lines. The held-out score is 23/30. Misses include unseen document names, the word refuse and mixed lines such as "Approved, but the file is still incomplete." The language model reader was not scored because no key, endpoint and model were set. Both sets are small and hand-written. Model numbers for the reader, planner, drafter and explanations appear only after the owner runs `npm run eval:model` with a key. No tuning on the held-out file is allowed.
 
 What would close this: a larger held-out set written by someone else, a scored language-model run with keys kept in the environment and no further tuning on the current held-out file.
 
