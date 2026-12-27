@@ -233,6 +233,58 @@ button:disabled {
   min-width: 0;
 }
 
+.demo-menu {
+  position: relative;
+}
+
+.demo-menu summary {
+  list-style: none;
+}
+
+.demo-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.preview-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.preview-banner {
+  margin: 0.5rem 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--amber);
+  color: var(--amber);
+  font-size: 15px;
+}
+
+.rule-evidence {
+  margin-top: 0.4rem;
+}
+
+.rule-evidence summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.rule-evidence p,
+.rule-evidence li {
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.rule-evidence ul {
+  margin: 0.3rem 0;
+  padding-left: 1.1rem;
+}
+
 .roles {
   border: 0;
   margin: 0;

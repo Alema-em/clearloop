@@ -9,6 +9,7 @@ export function isCaseView(value: unknown): value is CaseView {
     typeof view.scenario === "string" &&
     Array.isArray(view.events) &&
     Array.isArray(view.findings) &&
+    Array.isArray(view.previewFindings) &&
     Array.isArray(view.items) &&
     Array.isArray(view.actions) &&
     Array.isArray(view.audit)

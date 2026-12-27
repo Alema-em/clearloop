@@ -3,10 +3,11 @@ import type { Loop } from "../agent/loop";
 import type { AuditEntry, ProposedAction } from "../agent/types";
 import { checkCase } from "../domain/check";
 import { nextOwner } from "../domain/owner";
+import { checkCasePreview } from "../domain/preview";
 import { readinessCheck } from "../domain/readiness";
 import { summariseRegulator, type RegulatorSummary } from "../domain/regulator";
-import { getRule } from "../domain/rules";
-import type { FindingOutcome } from "../domain/types";
+import { evidenceLevelWords, getRule, UNCHECKED_LIMIT_LINE } from "../domain/rules";
+import type { Finding, FindingOutcome } from "../domain/types";
 import { loadCases, loadRequirements } from "../data/load";
 import { languageModelStatus, type LanguageModelStatus } from "../reader/config";
 import { DEMO_APPROVER, DEMO_START, HERO_STORY, type StoryOp } from "../demo/story";
@@ -31,6 +32,11 @@ export type ViewFinding = {
   ownerParty: string;
   unverified: boolean;
   dueAt: string | null;
+  evidenceLevel: string;
+  evidenceWords: string;
+  sources: string[];
+  uncheckedLine: string;
+  limitLabel: string;
 };
 
 export type ViewItem = {
@@ -72,6 +78,14 @@ export type CaseView = {
   ownerReason: string;
   events: ViewEvent[];
   findings: ViewFinding[];
+  previewFindings: ViewFinding[];
+  pauseEvidence: {
+    evidenceLevel: string;
+    evidenceWords: string;
+    sources: string[];
+    uncheckedLine: string;
+    limitLabel: string;
+  };
   items: ViewItem[];
   actions: ViewAction[];
   audit: ViewAudit[];
@@ -107,6 +121,35 @@ function session(): Session {
 function unverified(ruleId: string, outcome: FindingOutcome): boolean {
   if (outcome === "not_applicable") return false;
   return getRule(ruleId).verified === false;
+}
+
+function viewFinding(finding: Finding): ViewFinding {
+  const rule = getRule(finding.ruleId);
+  const limitLabel =
+    rule.amount === null ? "Unknown" : `${rule.amount} ${rule.unit === "hours" ? "h" : "calendar days"}`;
+  return {
+    ruleId: finding.ruleId,
+    outcome: finding.outcome,
+    reason: finding.reason,
+    ownerParty: finding.ownerParty,
+    unverified: unverified(finding.ruleId, finding.outcome),
+    dueAt: finding.dueAt,
+    evidenceLevel: rule.evidenceLevel,
+    evidenceWords: evidenceLevelWords(rule),
+    sources: [...rule.sources],
+    uncheckedLine: UNCHECKED_LIMIT_LINE,
+    limitLabel,
+  };
+}
+
+function viewPreviewFinding(finding: Finding): ViewFinding {
+  const view = viewFinding(finding);
+  if (finding.outcome !== "late_verified") return { ...view, unverified: true };
+  return {
+    ...view,
+    reason: "past the limit. Preview only: this rule is not verified.",
+    unverified: true,
+  };
 }
 
 function sentAtFor(action: ProposedAction, audit: AuditEntry[]): string | null {
@@ -146,14 +189,18 @@ export function readState(): CaseView {
       detailLabel: event.detail?.label ?? null,
       provenance: "synthetic" as const,
     })),
-    findings: checkCase(caseData, now).map((finding) => ({
-      ruleId: finding.ruleId,
-      outcome: finding.outcome,
-      reason: finding.reason,
-      ownerParty: finding.ownerParty,
-      unverified: unverified(finding.ruleId, finding.outcome),
-      dueAt: finding.dueAt,
-    })),
+    findings: checkCase(caseData, now).map(viewFinding),
+    previewFindings: checkCasePreview(caseData, now).map(viewPreviewFinding),
+    pauseEvidence: (() => {
+      const rule = getRule("info_request_pauses_insurer_clock");
+      return {
+        evidenceLevel: rule.evidenceLevel,
+        evidenceWords: evidenceLevelWords(rule),
+        sources: [...rule.sources],
+        uncheckedLine: UNCHECKED_LIMIT_LINE,
+        limitLabel: "Unknown",
+      };
+    })(),
     items: readiness.items.map((item) => ({
       itemId: item.itemId,
       label: item.label,

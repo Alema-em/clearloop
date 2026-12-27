@@ -74,6 +74,19 @@ test("a typed insurer reply becomes an event, and an unreadable reply changes no
   assert.equal(view.events.some((event) => event.type === "decision_approved"), true);
 });
 
+test("preview findings can show the late path while shipped findings stay unverified", async () => {
+  let view = loadNamedScenario("provider-late");
+  view = advanceHours(3);
+  view = await stepCase(view.caseId);
+  assert.equal(view.findings.some((finding) => finding.outcome === "late_verified"), false);
+  assert.equal(view.findings.some((finding) => finding.outcome === "overdue_unverified"), true);
+  assert.equal(view.previewFindings.some((finding) => finding.outcome === "late_verified"), true);
+  const late = view.previewFindings.find((finding) => finding.outcome === "late_verified");
+  assert.match(late?.reason ?? "", /Preview only/);
+  assert.equal(late?.unverified, true);
+  assert.equal(view.findings.every((finding) => finding.evidenceLevel.length > 0), true);
+});
+
 test("a dataset case opens at the current simulated time and the regulator list stays at 25", () => {
   loadNamedScenario("hero");
   const advanced = advanceHours(3);

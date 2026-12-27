@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-27 — Round 9 part 1: rule evidence and preview
+
+Done:
+- Each rule in `src/domain/rules.json` now has `evidenceLevel` and `sources` from `docs/DIRECTIVE-CHECK.md`. Every rule stays `verified: false`. Amounts were not changed. The information-request pause stays unknown.
+- Timing findings show a Rule evidence disclosure with the limit, the evidence level in plain words, the sources, and the line that the limit has not been checked against the directive text.
+- The Demo menu has "Preview: assume rules verified". It starts off and is not stored. When it is on, a banner says the preview is not real verification, and a late clock is labelled "Late (preview)".
+- `npm test` 120/120, typecheck, and `npm run build` passed.
+
+Skipped:
+- Parts 2 to 7 of RUN-ALL-9 are still open.
+
 ## 2026-12-25 — Round 8 screenshots and prompts
 
 Done:

@@ -12,6 +12,7 @@ test("a case view needs the lists the screen reads after a refresh", () => {
       scenario: "hero",
       events: [],
       findings: [],
+      previewFindings: [],
       items: [],
       actions: [],
       audit: [],

@@ -9,6 +9,8 @@
     "appliesTo": ["elective_outpatient", "elective_inpatient", "emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "corroborated",
+    "sources": ["Al Tamimi article, 31 Oct 2025", "Your Health Magazine"],
     "kind": "clock",
     "whenStartMissing": "cannot_verify"
   },
@@ -23,6 +25,8 @@
     "appliesTo": ["elective_outpatient"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "corroborated",
+    "sources": ["Al Tamimi article, 31 Oct 2025", "FluxForce blog table", "UAE Expert Hub", "UAE Ahead guides"],
     "kind": "clock",
     "whenStartMissing": "not_applicable",
     "affectedByUnansweredInfoRequest": true
@@ -38,6 +42,8 @@
     "appliesTo": ["elective_inpatient"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "corroborated",
+    "sources": ["Al Tamimi article, 31 Oct 2025", "FluxForce blog table", "UAE Expert Hub", "UAE Ahead guides"],
     "kind": "clock",
     "whenStartMissing": "not_applicable",
     "affectedByUnansweredInfoRequest": true
@@ -53,6 +59,8 @@
     "appliesTo": ["emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "corroborated",
+    "sources": ["Al Tamimi article, 31 Oct 2025", "UAE Expert Hub", "UAE Ahead guides"],
     "kind": "clock",
     "whenStartMissing": "not_applicable",
     "affectedByUnansweredInfoRequest": true
@@ -67,6 +75,8 @@
     "appliesTo": ["emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "corroborated",
+    "sources": ["Al Tamimi article, 31 Oct 2025", "UAE Expert Hub", "UAE Ahead guides"],
     "kind": "clock",
     "whenStartMissing": "not_applicable"
   },
@@ -80,6 +90,8 @@
     "appliesTo": ["elective_outpatient", "elective_inpatient", "emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "corroborated",
+    "sources": ["Al Tamimi article, 31 Oct 2025", "FluxForce blog table", "UAE Expert Hub", "UAE Ahead guides"],
     "kind": "clock",
     "whenStartMissing": "not_applicable"
   },
@@ -93,6 +105,8 @@
     "appliesTo": ["elective_outpatient", "elective_inpatient", "emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "corroborated",
+    "sources": ["Al Tamimi article, 31 Oct 2025", "FluxForce blog table", "UAE Ahead guides"],
     "kind": "clock",
     "whenStartMissing": "not_applicable"
   },
@@ -106,6 +120,8 @@
     "appliesTo": ["elective_outpatient", "elective_inpatient", "emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "single_source",
+    "sources": ["FluxForce blog table"],
     "kind": "clock",
     "whenStartMissing": "not_applicable"
   },
@@ -119,6 +135,8 @@
     "appliesTo": ["elective_outpatient", "elective_inpatient", "emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "unknown",
+    "sources": [],
     "kind": "informational"
   },
   {
@@ -131,6 +149,8 @@
     "appliesTo": ["elective_outpatient", "elective_inpatient", "emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "corroborated",
+    "sources": ["Al Tamimi article, 31 Oct 2025", "FluxForce blog table"],
     "kind": "informational"
   },
   {
@@ -143,6 +163,8 @@
     "appliesTo": ["elective_outpatient", "elective_inpatient", "emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "corroborated",
+    "sources": ["Al Tamimi article, 31 Oct 2025", "FluxForce blog table", "UAE Expert Hub"],
     "kind": "informational"
   },
   {
@@ -156,6 +178,8 @@
     "appliesTo": ["elective_outpatient", "elective_inpatient", "emergency"],
     "source": "Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective 16 Nov 2025. The author has not read the full directive.",
     "verified": false,
+    "evidenceLevel": "unknown",
+    "sources": [],
     "kind": "modifier"
   }
 ]

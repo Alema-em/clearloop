@@ -15,6 +15,22 @@ test("shipped rules are unverified and include the unknown pause rule", () => {
   assert.equal(pause.kind, "modifier");
 });
 
+test("every shipped rule has an evidence level and stays unverified", () => {
+  const allowed = new Set(["corroborated", "single_source", "unknown"]);
+  for (const rule of getRules()) {
+    assert.equal(rule.verified, false, rule.id);
+    assert.equal(allowed.has(rule.evidenceLevel), true, rule.id);
+    assert.equal(Array.isArray(rule.sources), true, rule.id);
+  }
+  assert.equal(getRule("insurer_response_elective_outpatient").evidenceLevel, "corroborated");
+  assert.equal(getRule("insurer_response_elective_outpatient").sources.length, 4);
+  assert.equal(getRule("resubmission_window").evidenceLevel, "single_source");
+  const pause = getRule("info_request_pauses_insurer_clock");
+  assert.equal(pause.evidenceLevel, "unknown");
+  assert.equal(pause.value, "unknown");
+  assert.equal(pause.verified, false);
+});
+
 test("clock limits match the directive notes", () => {
   assert.equal(getRule("preauth_submission").amount, 1);
   assert.equal(getRule("preauth_submission").unit, "hours");

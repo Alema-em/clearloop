@@ -4,6 +4,7 @@ import type { ServiceCategory } from "./types";
 export type TimeUnit = "hours" | "days";
 export type RuleKind = "clock" | "informational" | "modifier";
 export type WhenStartMissing = "cannot_verify" | "not_applicable";
+export type EvidenceLevel = "corroborated" | "single_source" | "unknown";
 
 export type Rule = {
   id: string;
@@ -16,6 +17,8 @@ export type Rule = {
   appliesTo: ServiceCategory[];
   source: string;
   verified: boolean;
+  evidenceLevel: EvidenceLevel;
+  sources: string[];
   value?: "unknown";
   kind: RuleKind;
   whenStartMissing?: WhenStartMissing;
@@ -30,6 +33,7 @@ const CATEGORIES = new Set<ServiceCategory>([
 
 const UNITS = new Set<TimeUnit>(["hours", "days"]);
 const KINDS = new Set<RuleKind>(["clock", "informational", "modifier"]);
+const EVIDENCE_LEVELS = new Set<EvidenceLevel>(["corroborated", "single_source", "unknown"]);
 
 function fail(id: string, message: string): never {
   throw new Error(`invalid rule ${id}: ${message}`);
@@ -80,6 +84,17 @@ export function validateRules(input: unknown): Rule[] {
     }
     if (typeof entry.verified !== "boolean") {
       fail(id, "verified must be a boolean");
+    }
+    if (typeof entry.evidenceLevel !== "string" || !EVIDENCE_LEVELS.has(entry.evidenceLevel as EvidenceLevel)) {
+      fail(id, "evidenceLevel must be corroborated, single_source, or unknown");
+    }
+    if (!Array.isArray(entry.sources)) {
+      fail(id, "sources must be an array");
+    }
+    for (const sourceName of entry.sources) {
+      if (typeof sourceName !== "string" || sourceName.trim() === "") {
+        fail(id, "each source must be a non-empty string");
+      }
     }
     if (typeof entry.kind !== "string" || !KINDS.has(entry.kind as RuleKind)) {
       fail(id, "kind must be clock, informational, or modifier");
@@ -135,6 +150,8 @@ export function validateRules(input: unknown): Rule[] {
       appliesTo: [...(entry.appliesTo as ServiceCategory[])],
       source: entry.source,
       verified: entry.verified,
+      evidenceLevel: entry.evidenceLevel as EvidenceLevel,
+      sources: [...(entry.sources as string[])],
       value: entry.value === "unknown" ? "unknown" : undefined,
       kind,
       whenStartMissing,
@@ -152,6 +169,7 @@ function cloneRule(rule: Rule): Rule {
     ...rule,
     appliesTo: [...rule.appliesTo],
     clockEndAny: rule.clockEndAny ? [...rule.clockEndAny] : undefined,
+    sources: [...rule.sources],
   };
 }
 
@@ -168,3 +186,15 @@ export function getRule(id: string): Rule {
   }
   return cloneRule(rule);
 }
+
+export function evidenceLevelWords(rule: Pick<Rule, "evidenceLevel" | "sources">): string {
+  if (rule.evidenceLevel === "corroborated") {
+    return `Reported by ${rule.sources.length} independent sources, not yet checked against the directive text`;
+  }
+  if (rule.evidenceLevel === "single_source") {
+    return "Reported by 1 source, not yet checked against the directive text";
+  }
+  return "Not stated in the sources checked, not yet checked against the directive text";
+}
+
+export const UNCHECKED_LIMIT_LINE = "This limit has not been checked against the directive text.";

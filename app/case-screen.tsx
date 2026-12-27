@@ -14,6 +14,7 @@ import {
   clockLimitLabel,
   clockName,
   displayFindingReason,
+  statusWord,
   displayOwnerReason,
   eventDetailLine,
   eventTitle,
@@ -26,7 +27,9 @@ import {
   windowReadout,
 } from "../src/ui/display";
 import { sourceChipLabel } from "../src/ui/labels";
+import { defaultPreviewOn, shownOutcomeWord } from "../src/ui/preview";
 import { patientNextStep, roleSeesCaseFile, roleSeesDrafts, type ScreenRole } from "../src/ui/roles";
+import { PREVIEW_BANNER, PREVIEW_TOGGLE_LABEL } from "../src/domain/preview";
 
 const ROLES: ScreenRole[] = ["patient", "clinic", "insurer", "regulator"];
 const SCENARIOS = [
@@ -139,6 +142,7 @@ export function CaseScreen() {
   const previousOwner = useRef<string | null>(null);
   const [ownerNote, setOwnerNote] = useState("");
   const [playing, setPlaying] = useState(false);
+  const [previewOn, setPreviewOn] = useState(defaultPreviewOn);
 
   useEffect(() => {
     autoRef.current = auto;
@@ -302,6 +306,7 @@ export function CaseScreen() {
   const receiptAt = view.events.find((event) => event.type === "insurer_received" && event.at)?.at ?? null;
   const windowBox = windowReadout(view.now, view.findings, receiptAt);
   const proposed = primaryProposedAction(view.actions);
+  const shownFindings = previewOn ? view.previewFindings : view.findings;
 
   return (
     <main className="screen case-screen">
@@ -401,8 +406,25 @@ export function CaseScreen() {
             </>
           ) : null}
         </div>
+        <details className="demo-menu">
+          <summary className="chip-btn">Demo</summary>
+          <label className="preview-toggle">
+            <input
+              type="checkbox"
+              checked={previewOn}
+              onChange={(event) => setPreviewOn(event.target.checked)}
+            />
+            {PREVIEW_TOGGLE_LABEL}
+          </label>
+        </details>
         <p className="quiet model-chip">{languageModelLabel(view.languageModel)}</p>
       </div>
+
+      {previewOn ? (
+        <p className="preview-banner" role="status">
+          {PREVIEW_BANNER}
+        </p>
+      ) : null}
 
       <section className="hero" aria-labelledby="hero-heading">
         <div className="hero-copy">
@@ -664,7 +686,7 @@ export function CaseScreen() {
                   <span role="columnheader">Due</span>
                   <span role="columnheader">Status</span>
                 </div>
-                {view.findings
+                {shownFindings
                   .filter((finding) => showAllClocks || finding.outcome !== "not_applicable")
                   .map((finding, index) => (
                   <div
@@ -683,13 +705,31 @@ export function CaseScreen() {
                       {finding.dueAt ? formatHourMinute(finding.dueAt) : "—"}
                     </span>
                     <span role="cell" data-label="Status">
-                      <StatusMark outcome={finding.outcome} />
+                      <StatusMark
+                        outcome={finding.outcome}
+                        label={shownOutcomeWord(finding.outcome, previewOn, statusWord(finding.outcome))}
+                      />
                     </span>
                     <div className="finding-foot">
                       <p className="finding-reason">{displayFindingReason(finding.reason)}</p>
                       {finding.unverified && !displayFindingReason(finding.reason).toLowerCase().includes("not yet verified") ? (
                         <p className="tag">Rule not yet verified</p>
                       ) : null}
+                      <details className="rule-evidence">
+                        <summary>Rule evidence</summary>
+                        <p>{finding.limitLabel}</p>
+                        <p>{finding.evidenceWords}</p>
+                        {finding.sources.length > 0 ? (
+                          <ul>
+                            {finding.sources.map((source) => (
+                              <li key={source}>{source}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>No secondary source states this rule.</p>
+                        )}
+                        <p>{finding.uncheckedLine}</p>
+                      </details>
                     </div>
                   </div>
                 ))}
@@ -706,9 +746,18 @@ export function CaseScreen() {
                   <span role="cell" data-label="Status">
                     <StatusMark outcome="cannot_verify" />
                   </span>
-                  <p className="finding-reason">
-                    Whether an information request pauses the insurer clock is unknown.
-                  </p>
+                  <div className="finding-foot">
+                    <p className="finding-reason">
+                      Whether an information request pauses the insurer clock is unknown.
+                    </p>
+                    <details className="rule-evidence">
+                      <summary>Rule evidence</summary>
+                      <p>{view.pauseEvidence.limitLabel}</p>
+                      <p>{view.pauseEvidence.evidenceWords}</p>
+                      <p>No secondary source states this rule.</p>
+                      <p>{view.pauseEvidence.uncheckedLine}</p>
+                    </details>
+                  </div>
                 </div>
               </div>
               {view.findings.some((finding) => finding.outcome === "not_applicable") ? (
