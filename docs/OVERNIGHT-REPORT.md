@@ -22,6 +22,31 @@ The training score can be inflated. The mock reader was improved against the kno
 
 Held-out misses left as they are: H01, H02, H03, H08, H13, H14, H26.
 
+## Round 10
+
+Short polish. The toolbar at 1440 is one slim row: four role chips, the scenario select, Run agent step with Auto, one Demo button, and the language-model chip on the right. Demo opens a popover with focus handling and Escape to close. On a phone it opens as a bottom sheet. The preview banner stays visible while preview is on.
+
+The hero headline and the past-window box now use the same finding. On the provider-late case at 16:00 with preview on, the screen reads "Waiting on Palm Clinic" with "+6:00" and "Window 1 h from 09:00, due 10:00". A unit test checks all 25 cases, and a second test covers preview mode.
+
+Explain this case sits on its own row under the hero sentence. File complete does not run into it at 390, 768 or 1440.
+
+The Arabic draft keeps the case id and English names as left-to-right runs. Edit is usable: it opens the English source, and saving regenerates the Arabic draft.
+
+`npm test` is 140/140. Typecheck and `npm run build` passed. No rule was set to verified.
+
+Looked at every Round 10 screenshot. Production mode on port 3005. The escalation shots are the hero case at 16:00. The preview shots are the provider-late case at 16:00 with preview on. The Arabic shots show the insurer escalation draft.
+
+- `docs/screenshots/round10-hero-1440-escalation.png` 1440 by 900
+- `docs/screenshots/round10-hero-390-escalation.png` 390 by 900
+- `docs/screenshots/round10-hero-1440-preview.png` 1440 by 900
+- `docs/screenshots/round10-hero-390-preview.png` 390 by 900
+- `docs/screenshots/round10-hero-1440-arabic.png` 1440 by 900
+- `docs/screenshots/round10-hero-390-arabic.png` 390 by 900
+
+The 1440 toolbar stays on one row. At 390 the Demo button wraps under Run agent step. The preview headline and window agree. `DX-1042` stays on one line in the Arabic draft. Jumping 7 hours on the provider-late case can leave the earlier submit draft waiting beside the later card. Morning documents still share 09:00.
+
+Skipped: model scoring with a key, deploy and push, and setting any rule to verified.
+
 ## Round 9
 
 The model may read, plan among allowed actions and write. Plain code still decides every deadline and every finding. Every model output goes through a validator and falls back to the mock reader, the rules planner or the template. With no key the language model stays off.

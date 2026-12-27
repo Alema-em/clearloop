@@ -2,6 +2,22 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-27 — Round 10: toolbar, hero consistency, Arabic draft
+
+Done:
+- The 1440 toolbar is one slim row. Replay demo, Play the whole story, Demo reset, Captions, Reset and the preview toggle sit in a Demo menu. The menu is a popover with focus handling and Escape to close. On a phone it opens as a bottom sheet. The language-model chip stays on the right. The preview banner stays visible while preview is on.
+- The hero headline and the past-window box use the same finding. If the worst overdue finding belongs to a different party than the baton, the headline names that party and shows its window. Preview on the provider-late case reads "Waiting on Palm Clinic" with "+6:00" and "Window 1 h from 09:00, due 10:00".
+- Added a unit test over all 25 cases and a preview-mode test.
+- Explain this case has its own row under the hero sentence. File complete does not run into it at 390, 768 or 1440.
+- The Arabic draft keeps the case id and English names as left-to-right runs. Edit opens the English source, and saving regenerates the Arabic draft.
+- Took Round 10 screenshots at 1440 by 900 and 390 of the hero escalation, the provider-late preview, and the Arabic draft. Looked at each image. Added a Round 10 note to `docs/OVERNIGHT-REPORT.md`.
+- `npm test` 140/140, typecheck, and `npm run build` passed.
+
+Skipped:
+- Jumping 7 hours on the provider-late case can leave the earlier submit draft waiting. That was not part of this polish round.
+- Morning documents still share 09:00.
+- Nothing was pushed. No rule was set to verified.
+
 ## 2026-12-27 — Round 9 part 7: docs and screenshots
 
 Done:
