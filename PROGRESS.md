@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 11 part 3: regulator view
+
+Done:
+- `/app/regulator` uses the same header and hero pattern as the case screen.
+- The desktop table has five columns: Case, Insurer, Status, Owner, Past due. Each row has one status chip. A case id opens `/app?case=...`.
+- Phones show cards instead of the table. No overflow at 390 or 1440.
+- `npm test` 148/148, typecheck, and `npm run build` passed.
+
+Skipped:
+- Delay bars and the old count tiles were left off so the page stays calm.
+
 ## 2026-12-29 — Round 11 part 2: case screen
 
 Done:

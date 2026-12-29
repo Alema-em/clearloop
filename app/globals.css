@@ -1970,10 +1970,37 @@ th button {
   max-width: 40rem;
 }
 
-.case-screen {
+.case-screen,
+.regulator-screen {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+}
+
+.regulator-screen h1,
+.regulator-headline {
+  display: block;
+  font-size: var(--title);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.calm-table {
+  width: 100%;
+}
+
+.calm-table th,
+.calm-table td {
+  font-size: var(--small);
+  padding: var(--space-3) var(--space-2);
+}
+
+.regulator-screen .cases-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
 }
 
 .app-header {

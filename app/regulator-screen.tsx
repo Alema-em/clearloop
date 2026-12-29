@@ -1,16 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { StatusMark } from "./status-mark";
 import { ThemeToggle } from "./theme-toggle";
 import type { RegulatorSummary } from "../src/domain/regulator";
-import type { FindingOutcome } from "../src/domain/types";
 import type { LanguageModelStatus } from "../src/reader/config";
 import { partyLabel } from "../src/ui/badges";
-import { formatClockStamp, regulatorHeadline } from "../src/ui/display";
-import { formatHoursPastDue, languageModelLabel } from "../src/ui/hours";
-import { ruleLabel } from "../src/ui/labels";
-import { CASE_PATH, REGULATOR_PATH, casePath } from "../src/ui/routes";
+import { formatHeroClock, regulatorHeadline } from "../src/ui/display";
+import { formatHoursPastDue } from "../src/ui/hours";
+import { CASE_PATH, casePath } from "../src/ui/routes";
 
 type RegulatorView = RegulatorSummary & { languageModel: LanguageModelStatus };
 
@@ -21,18 +18,6 @@ const JUMPS = [
   { label: "+7 d", hours: 24 * 7 },
 ];
 
-const OUTCOME_ORDER: Array<FindingOutcome | "none"> = [
-  "cannot_verify",
-  "late_verified",
-  "overdue_unverified",
-  "pending",
-  "on_time",
-  "not_applicable",
-  "none",
-];
-
-type SortKey = "caseId" | "insurerLabel" | "worstOutcome" | "ownerParty" | "ruleId" | "ageHours";
-
 function messageFrom(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") {
     return payload.error;
@@ -40,9 +25,11 @@ function messageFrom(payload: unknown, fallback: string): string {
   return fallback;
 }
 
-function worstRank(outcome: string): number {
-  const index = OUTCOME_ORDER.indexOf(outcome as FindingOutcome | "none");
-  return index === -1 ? OUTCOME_ORDER.length : index;
+function statusChip(outcome: string): { label: string; tone: "ok" | "late" | "unknown" } {
+  if (outcome === "on_time" || outcome === "pending") return { label: "On time", tone: "ok" };
+  if (outcome === "late_verified" || outcome === "overdue_unverified") return { label: "Past the window", tone: "late" };
+  if (outcome === "cannot_verify") return { label: "Cannot verify", tone: "unknown" };
+  return { label: "Cannot verify", tone: "unknown" };
 }
 
 export function RegulatorScreen() {
@@ -51,8 +38,6 @@ export function RegulatorScreen() {
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState("all");
   const [insurer, setInsurer] = useState("all");
-  const [sortKey, setSortKey] = useState<SortKey>("caseId");
-  const [sortAsc, setSortAsc] = useState(true);
 
   async function load() {
     const response = await fetch("/api/regulator");
@@ -116,14 +101,6 @@ export function RegulatorScreen() {
     }
   }
 
-  function sortBy(key: SortKey) {
-    if (sortKey === key) setSortAsc((value) => !value);
-    else {
-      setSortKey(key);
-      setSortAsc(key === "ageHours" ? false : true);
-    }
-  }
-
   const insurers = useMemo(() => {
     const names = new Set((summary?.rows ?? []).map((row) => row.insurerLabel));
     return [...names].sort();
@@ -131,70 +108,52 @@ export function RegulatorScreen() {
 
   const rows = useMemo(() => {
     const source = summary?.rows ?? [];
-    const filtered = source.filter((row) => {
+    return source.filter((row) => {
       if (outcome !== "all" && row.worstOutcome !== outcome) return false;
       if (insurer !== "all" && row.insurerLabel !== insurer) return false;
       return true;
     });
-    const direction = sortAsc ? 1 : -1;
-    return [...filtered].sort((a, b) => {
-      if (sortKey === "ageHours") {
-        const left = a.ageHours ?? Number.NEGATIVE_INFINITY;
-        const right = b.ageHours ?? Number.NEGATIVE_INFINITY;
-        return (left - right) * direction;
-      }
-      if (sortKey === "worstOutcome") return (worstRank(a.worstOutcome) - worstRank(b.worstOutcome)) * direction;
-      const left = a[sortKey] ?? "";
-      const right = b[sortKey] ?? "";
-      return String(left).localeCompare(String(right)) * direction;
-    });
-  }, [summary, outcome, insurer, sortKey, sortAsc]);
+  }, [summary, outcome, insurer]);
 
   const counts = {
-    onTime: summary?.rows.filter((row) => row.worstOutcome === "on_time").length ?? 0,
     overdue: summary?.rows.filter((row) => row.worstOutcome === "overdue_unverified").length ?? 0,
     cannot: summary?.rows.filter((row) => row.worstOutcome === "cannot_verify").length ?? 0,
     late: summary?.rows.filter((row) => row.worstOutcome === "late_verified").length ?? 0,
   };
 
-  const maxDelay = Math.max(1, ...(summary?.delaysByParty ?? []).map((item) => item.count));
-
-  function header(key: SortKey, label: string) {
-    const active = sortKey === key;
-    return (
-      <th scope="col" aria-sort={active ? (sortAsc ? "ascending" : "descending") : "none"}>
-        <button type="button" onClick={() => sortBy(key)}>
-          {label}
-          {active ? (sortAsc ? " ↑" : " ↓") : ""}
-        </button>
-      </th>
-    );
-  }
-
   return (
     <main className="screen regulator-screen">
-      <header className="topbar">
-        <div className="topbar-brand">
-          <p className="brand">Clearloop</p>
-          <p className="case-line">Regulator view · 25 synthetic cases</p>
-          <p className="quiet">{languageModelLabel(summary?.languageModel ?? "off")}</p>
-        </div>
-        <div className="topbar-meta">
-          <span className="sim-box">Simulated data</span>
+      <header className="app-header">
+        <a className="brand" href={CASE_PATH}>
+          Clearloop
+        </a>
+        <a className="case-picker-btn" href={CASE_PATH}>
+          Case
+        </a>
+        <div className="header-end">
           <ThemeToggle />
-          <p className="clock-box" aria-live="polite">
-            {summary ? formatClockStamp(summary.now) : "Loading…"}
-          </p>
+          <span className="sim-box">Simulated data</span>
         </div>
       </header>
 
-      <nav className="toolbar" aria-label="View as">
-        <a className="role-link" href={CASE_PATH}>
-          Case
-        </a>
-        <a className="role-link" href={REGULATOR_PATH} aria-current="page">
-          Regulator
-        </a>
+      <section className="hero-card" aria-labelledby="regulator-heading">
+        <div className="hero-card-top">
+          <p className="hero-clock mono">{summary ? formatHeroClock(summary.now) : "Loading…"}</p>
+          <span className="status-chip tone-unknown">Timing only</span>
+        </div>
+        <h1 id="regulator-heading" className="regulator-headline">
+          {summary
+            ? regulatorHeadline({
+                caseCount: summary.caseCount,
+                overdueUnverified: counts.overdue,
+                lateVerified: counts.late,
+                cannotVerify: counts.cannot,
+              })
+            : "Loading the regulator view"}
+        </h1>
+        <p className="window-detail">
+          Counts use documented timing rules. Unverified rules stay overdue unverified. No real data.
+        </p>
         <div className="fast-forward" role="group" aria-label="Move the simulated clock">
           {JUMPS.map((jump) => (
             <button key={jump.label} type="button" disabled={busy} onClick={() => advance(jump.hours)}>
@@ -205,26 +164,6 @@ export function RegulatorScreen() {
             Reset
           </button>
         </div>
-      </nav>
-
-      <section className="hero">
-        <div className="hero-copy">
-          <p className="next-kicker">NEXT ACTION</p>
-          <h1 className="regulator-headline">
-            {summary
-              ? regulatorHeadline({
-                  caseCount: summary.caseCount,
-                  overdueUnverified: counts.overdue,
-                  lateVerified: counts.late,
-                  cannotVerify: counts.cannot,
-                })
-              : "Loading the regulator view"}
-          </h1>
-          <p className="hero-explain">
-            Counts use documented timing rules. Rules marked unverified are shown as overdue, unverified, not as
-            violations. No real data.
-          </p>
-        </div>
       </section>
 
       {error ? (
@@ -233,60 +172,11 @@ export function RegulatorScreen() {
         </p>
       ) : null}
 
-      <div className="tiles">
-        <p className="tile">
-          <StatusMark outcome="on_time" />
-          <span className="tile-value">{counts.onTime}</span>
-        </p>
-        <p className="tile">
-          <StatusMark outcome="overdue_unverified" />
-          <span className="tile-value">{counts.overdue}</span>
-        </p>
-        <p className="tile">
-          <StatusMark outcome="cannot_verify" />
-          <span className="tile-value">{counts.cannot}</span>
-        </p>
-        <p className="tile">
-          <StatusMark outcome="late_verified" />
-          <span className="tile-value">{counts.late}</span>
-        </p>
-      </div>
-
-      <section className="delay-block" aria-labelledby="delay-heading">
-        <h2 id="delay-heading">Who owns the open delays</h2>
-        <p className="quiet">An open delay is an overdue (unverified) or late (verified) clock. The number is the count.</p>
-        {(summary?.delaysByParty.length ?? 0) === 0 ? <p>No open delays at this time.</p> : null}
-        <ul className="bars">
-          {(summary?.delaysByParty ?? []).map((item) => (
-            <li key={item.label}>
-              <span className="bar-label">
-                <span className={`party-square party-${item.label}`} />
-                {partyLabel(item.label)}
-              </span>
-              <span className="bar-track" aria-hidden="true">
-                <span className="bar-fill" style={{ width: `${(item.count / maxDelay) * 100}%` }} />
-              </span>
-              <span className="bar-count">{item.count}</span>
-            </li>
-          ))}
-        </ul>
-        <h3>Delays by insurer</h3>
-        {(summary?.delaysByInsurer.length ?? 0) === 0 ? <p>No insurer has an open delay at this time.</p> : null}
-        <ul className="plain-list">
-          {(summary?.delaysByInsurer ?? []).map((item) => (
-            <li key={item.label}>
-              {item.label}: {item.count}
-            </li>
-          ))}
-        </ul>
-        <p className="note">The regulator view shows timing only. It never shows drafts or patient detail.</p>
-      </section>
-
       <section className="cases-block" aria-labelledby="table-heading">
         <h2 id="table-heading">Cases</h2>
         <div className="filters">
           <label>
-            Worst outcome
+            Status
             <select value={outcome} onChange={(event) => setOutcome(event.target.value)}>
               <option value="all">All outcomes</option>
               <option value="late_verified">Late verified</option>
@@ -309,60 +199,63 @@ export function RegulatorScreen() {
           </label>
         </div>
         <div className="table-wrap">
-          <table>
+          <table className="calm-table">
             <thead>
               <tr>
-                {header("caseId", "Case")}
-                <th scope="col">Service</th>
-                {header("insurerLabel", "Insurer")}
-                {header("worstOutcome", "State")}
-                {header("ownerParty", "Owner")}
-                {header("ruleId", "Rule")}
-                {header("ageHours", "Past due")}
+                <th scope="col">Case</th>
+                <th scope="col">Insurer</th>
+                <th scope="col">Status</th>
+                <th scope="col">Owner</th>
+                <th scope="col">Past due</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.caseId}>
-                  <td data-label="Case">
-                    <a href={casePath(row.caseId)}>{row.caseId}</a>
-                  </td>
-                  <td data-label="Service">{row.serviceName}</td>
-                  <td data-label="Insurer">{row.insurerLabel}</td>
-                  <td data-label="State">
-                    {row.worstOutcome === "none" ? "None" : <StatusMark outcome={row.worstOutcome} />}
-                  </td>
-                  <td data-label="Owner">
-                    <span className={`party-square party-${row.ownerParty}`} />{" "}
-                    {partyLabel(row.ownerParty === "none" ? null : row.ownerParty)}
-                  </td>
-                  <td data-label="Rule">{row.ruleId ? ruleLabel(row.ruleId) : "none"}</td>
-                  <td data-label="Past due">{formatHoursPastDue(row.ageHours)}</td>
-                </tr>
-              ))}
+              {rows.map((row) => {
+                const chip = statusChip(row.worstOutcome);
+                return (
+                  <tr key={row.caseId}>
+                    <td>
+                      <a href={casePath(row.caseId)}>{row.caseId}</a>
+                    </td>
+                    <td>{row.insurerLabel}</td>
+                    <td>
+                      <span className={`status-chip tone-${chip.tone}`}>{chip.label}</span>
+                    </td>
+                    <td>
+                      <span className={`party-square party-${row.ownerParty}`} /> {partyLabel(row.ownerParty === "none" ? null : row.ownerParty)}
+                    </td>
+                    <td className="mono">{formatHoursPastDue(row.ageHours)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
         <div className="case-cards">
-          {rows.map((row) => (
-            <article key={row.caseId} className="case-card">
-              <p>
-                <a href={casePath(row.caseId)}>{row.caseId}</a> · {row.serviceName}
-              </p>
-              <p>{row.insurerLabel}</p>
-              <p>{row.worstOutcome === "none" ? "None" : <StatusMark outcome={row.worstOutcome} />}</p>
-              <p>
-                <span className={`party-square party-${row.ownerParty}`} />{" "}
-                {partyLabel(row.ownerParty === "none" ? null : row.ownerParty)}
-              </p>
-              <p>Past due: {formatHoursPastDue(row.ageHours)}</p>
-            </article>
-          ))}
+          {rows.map((row) => {
+            const chip = statusChip(row.worstOutcome);
+            return (
+              <article key={row.caseId} className="case-card">
+                <p>
+                  <a href={casePath(row.caseId)}>{row.caseId}</a>
+                </p>
+                <p>{row.insurerLabel}</p>
+                <p>
+                  <span className={`status-chip tone-${chip.tone}`}>{chip.label}</span>
+                </p>
+                <p>
+                  <span className={`party-square party-${row.ownerParty}`} /> {partyLabel(row.ownerParty === "none" ? null : row.ownerParty)}
+                </p>
+                <p className="mono">{formatHoursPastDue(row.ageHours)}</p>
+              </article>
+            );
+          })}
         </div>
         {rows.length === 0 ? <p>No cases match this filter.</p> : null}
         <p className="quiet">
           {rows.length} of {summary?.caseCount ?? 0} cases shown.
         </p>
+        <p className="note">The regulator view shows timing only. It never shows drafts or patient detail.</p>
       </section>
       <footer className="site-footer">Simulated data. Fictional parties only. Nothing is sent outside this demo.</footer>
     </main>
