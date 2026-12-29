@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 12 part 2: story page polish
+
+Done:
+- Desktop display type goes up to 96 px with tighter tracking. The hero has a theme-aware glow and more space.
+- Number tiles count up, and reduced motion shows the final figures at once.
+- The footer keeps "Simulated data. Rules from PD-05-2025 are unverified." The repository line is gone. `STORY_REPO_URL` is an empty constant ready to fill in.
+- `npm test` 155/155, typecheck, and `npm run build` passed.
+
+Skipped:
+- Motion, the app headers, and the timeline fixes are later parts.
+
 ## 2026-12-29 — Round 12 part 1: cinematic 3D hero
 
 Done:

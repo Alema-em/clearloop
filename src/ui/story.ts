@@ -24,3 +24,5 @@ export const STORY_NUMBERS = [
 
 export const STORY_NUMBERS_NOTE = "These are our own synthetic tests. They are not real-world accuracy.";
 export const STORY_FOOTER = "Simulated data. Rules from PD-05-2025 are unverified.";
+// Fill in when the public repository is published. Leave empty until then.
+export const STORY_REPO_URL = "";

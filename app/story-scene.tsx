@@ -60,8 +60,8 @@ function RelayScene({
   const nodes = useRef<Array<THREE.Group | null>>([]);
   const current = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
-  const lookX = phone ? 0 : -1.35;
-  const cameraGoal = useRef(new THREE.Vector3(lookX, 0.12, phone ? 10.1 : 10.8));
+  const lookX = phone ? 0 : -1.55;
+  const cameraGoal = useRef(new THREE.Vector3(lookX, 0.12, phone ? 10.1 : 11.4));
   const lookGoal = useRef(new THREE.Vector3(lookX, 0, 0));
   const { camera } = useThree();
   const segments = phone ? 28 : 72;
@@ -125,13 +125,13 @@ function RelayScene({
       cameraGoal.current.set(
         lookX + Math.sin(drift * 0.18) * 0.16 + pointer.current.x * 0.2,
         0.1 + Math.cos(drift * 0.14) * 0.07 - pointer.current.y * 0.1,
-        (phone ? 10.1 : 10.8) - (looping ? 0 : progress * 0.18),
+        (phone ? 10.1 : 11.4) - (looping ? 0 : progress * 0.18),
       );
       camera.position.lerp(cameraGoal.current, damp);
       lookGoal.current.set(lookX + pointer.current.x * 0.05, pointer.current.y * -0.03, 0);
       camera.lookAt(lookGoal.current);
     } else {
-      camera.position.set(lookX, 0.1, phone ? 10.1 : 10.8);
+      camera.position.set(lookX, 0.1, phone ? 10.1 : 11.4);
       camera.lookAt(lookX, 0, 0);
     }
   });
@@ -273,7 +273,7 @@ export default function StoryScene({
         aria-hidden="true"
         dpr={[1, 2]}
         frameloop={running ? "always" : "demand"}
-        camera={{ position: [phone ? 0 : -1.35, 0.1, phone ? 10.1 : 10.8], fov: 34 }}
+        camera={{ position: [phone ? 0 : -1.55, 0.1, phone ? 10.1 : 11.4], fov: 34 }}
         gl={{ antialias: !phone, alpha: true }}
         shadows={!phone}
         onCreated={() => onReady()}

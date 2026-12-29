@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CountUp } from "./count-up";
 import { StoryCanvas } from "./story-canvas";
 import { ThemeToggle } from "./theme-toggle";
 import { CASE_PATH } from "../src/ui/routes";
@@ -11,6 +12,7 @@ import {
   STORY_NUMBERS,
   STORY_NUMBERS_NOTE,
   STORY_PROMISES,
+  STORY_REPO_URL,
   STORY_STEPS,
   STORY_SUB,
 } from "../src/ui/story";
@@ -100,7 +102,7 @@ export default function StoryPage() {
         <div className="story-number-grid">
           {STORY_NUMBERS.map((item) => (
             <article key={item.value} className="hero-card">
-              <p className="hero-number mono">{item.value}</p>
+              <CountUp value={item.value} />
               <p className="window-detail">{item.label}</p>
             </article>
           ))}
@@ -112,8 +114,12 @@ export default function StoryPage() {
         <p>{STORY_FOOTER}</p>
         <p>
           <a href={CASE_PATH}>Open the live case</a>
-          {" · "}
-          Source stays in this repository.
+          {STORY_REPO_URL ? (
+            <>
+              {" · "}
+              <a href={STORY_REPO_URL}>Repository</a>
+            </>
+          ) : null}
         </p>
       </footer>
     </main>

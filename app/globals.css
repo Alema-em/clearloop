@@ -1991,15 +1991,17 @@ th button {
   display: flex;
   align-items: center;
   margin-top: -100vh;
-  padding: var(--space-8) var(--pad);
+  padding: var(--space-9) var(--pad);
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    var(--paper) 0%,
-    color-mix(in srgb, var(--paper) 88%, transparent) 34%,
-    color-mix(in srgb, var(--paper) 28%, transparent) 58%,
-    transparent 74%
-  );
+  background:
+    radial-gradient(circle at 78% 42%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 34%),
+    linear-gradient(
+      90deg,
+      var(--paper) 0%,
+      color-mix(in srgb, var(--paper) 90%, transparent) 32%,
+      color-mix(in srgb, var(--paper) 24%, transparent) 56%,
+      transparent 74%
+    );
 }
 
 .story-hero-copy,
@@ -2017,12 +2019,12 @@ th button {
 
 .story-hero h1 {
   display: block;
-  font-size: var(--display);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: clamp(40px, 7.2vw, 96px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
   font-weight: 600;
-  margin: 0 0 var(--space-4);
-  max-width: 11ch;
+  margin: 0 0 var(--space-5);
+  max-width: 9.2ch;
 }
 
 .story-hero p {
@@ -2176,16 +2178,31 @@ th button {
 .story-promises,
 .story-numbers,
 .story-footer {
-  margin-top: var(--space-8);
-  padding-left: var(--pad);
-  padding-right: var(--pad);
+  width: min(var(--content), 100%);
+  margin: var(--space-9) auto 0;
+  padding: var(--space-5) var(--pad) 0;
+  scroll-margin-top: 88px;
+}
+
+.story-promises li {
+  margin: 0 0 var(--space-5);
+  font-size: var(--body);
 }
 
 .story-number-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin: var(--space-5) 0;
+  gap: var(--space-5);
+  margin: var(--space-6) 0;
+}
+
+.story-numbers .hero-card {
+  min-height: 168px;
+  padding: var(--space-6);
+}
+
+.story-footer {
+  padding-bottom: var(--space-8);
 }
 
 .story-footer a {
@@ -2213,9 +2230,14 @@ th button {
     order: 1;
     min-height: 0;
     margin-top: 0;
-    padding: var(--space-7) var(--pad) var(--space-5);
-    background: none;
+    padding: var(--space-7) var(--pad) var(--space-6);
+    background: radial-gradient(circle at 70% 80%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 42%);
     pointer-events: auto;
+  }
+
+  .story-hero h1 {
+    font-size: 40px;
+    letter-spacing: -0.03em;
   }
 
   .story-canvas-pin {
