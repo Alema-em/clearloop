@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 11 part 4: story page
+
+Done:
+- `/` is the story page with the honest v3 lines, four steps, three promises, and the four synthetic test numbers.
+- The 3D relay uses pinned `three`, `@react-three/fiber`, and `@react-three/drei`. The scene loads only on `/`, with `ssr: false`, a poster fallback, DPR cap 2, offscreen pause, damping, and a simpler phone scene.
+- Scroll drives the baton in the pinned story. The canvas stays beside the steps on a wide screen and sticks above the steps on a narrower one. The first view shows the headline and "See the live case" before the 3D is ready.
+- Checked 390, 768, and 1440 in both themes, plus reduced motion. No horizontal overflow. `npm test` 149/149, typecheck, and `npm run build` passed.
+
+Skipped:
+- There is no public git remote, so the footer says the source stays in this repository.
+- Phone and tablet headers still wrap onto two rows.
+
 ## 2026-12-29 — Round 11 part 3: regulator view
 
 Done:

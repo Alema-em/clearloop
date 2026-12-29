@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  STORY_FOOTER,
+  STORY_HEADLINE,
+  STORY_NUMBERS,
+  STORY_NUMBERS_NOTE,
+  STORY_PROMISES,
+  STORY_STEPS,
+  STORY_SUB,
+} from "./story";
+
+test("the story page keeps the honest v3 lines", () => {
+  assert.equal(STORY_HEADLINE, "Every approval is a relay.");
+  assert.match(STORY_SUB, /whose turn it is/);
+  assert.equal(STORY_STEPS.length, 4);
+  assert.equal(STORY_PROMISES.length, 3);
+  assert.deepEqual(
+    STORY_NUMBERS.map((item) => item.value),
+    ["127/127", "25/25", "82/82", "23/30"],
+  );
+  assert.match(STORY_NUMBERS_NOTE, /synthetic/);
+  assert.match(STORY_FOOTER, /unverified/);
+  assert.doesNotMatch(STORY_FOOTER, /verified: true/);
+});
