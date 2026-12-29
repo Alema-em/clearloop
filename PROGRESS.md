@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 11 part 1: fonts, tokens, theme, routes
+
+Done:
+- Self-hosted Geist and Geist Mono through the `geist` package. Inter, JetBrains Mono, and the old font files are gone.
+- Added v3 colour, type, spacing, and radius tokens for light and dark. Old tokens were removed.
+- Added a theme toggle with an accessible name. The default follows the system. The choice is saved in localStorage inside try and catch. An inline script sets the theme before first paint.
+- Moved the case screen to `/app` and the regulator view to `/app/regulator`. `/` is a short placeholder until the story page. Links and current docs point at the new routes. Nothing redirects silently.
+- Contrast pairs now use the v3 colours in both themes.
+
+Skipped:
+- The case screen and regulator view still use the previous layout. Parts 2 and 3 rebuild those screens.
+- The story page 3D scene is Part 4.
+
 ## 2026-12-27 — Round 10: toolbar, hero consistency, Arabic draft
 
 Done:

@@ -1,29 +1,9 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import type { ReactNode } from "react";
+import { THEME_BOOT_SCRIPT } from "../src/ui/theme";
 import "./globals.css";
-
-const inter = localFont({
-  src: [
-    { path: "./fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/inter-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/inter-latin-700-normal.woff2", weight: "700", style: "normal" },
-    { path: "./fonts/inter-latin-800-normal.woff2", weight: "800", style: "normal" },
-  ],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrains = localFont({
-  src: [
-    { path: "./fonts/jetbrains-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/jetbrains-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/jetbrains-mono-latin-700-normal.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Clearloop",
@@ -32,8 +12,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
-      <body className={inter.className}>{children}</body>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
+      <body className={GeistSans.className}>{children}</body>
     </html>
   );
 }

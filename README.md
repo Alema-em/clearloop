@@ -16,7 +16,7 @@ npm run eval
 npm run demo
 ```
 
-`npm run dev` serves the case at http://localhost:3000. The regulator table is at http://localhost:3000/regulator. `npm run eval` prints the metrics and writes `eval-report.md`. `npm run demo` prints the hero transcript in the terminal. On the case screen, Play the insurer lets a person type a reply; the reader turns a readable reply into an event. `scripts/chatbot-baseline.md` is a paste-in prompt for comparing a chatbot with the plain-code clocks.
+`npm run dev` serves the story page at http://localhost:3000. The live case is at http://localhost:3000/app. The regulator table is at http://localhost:3000/app/regulator. `npm run eval` prints the metrics and writes `eval-report.md`. `npm run demo` prints the hero transcript in the terminal. On the case screen, Play the insurer lets a person type a reply; the reader turns a readable reply into an event. `scripts/chatbot-baseline.md` is a paste-in prompt for comparing a chatbot with the plain-code clocks.
 
 Without `LLM_API_KEY`, `LLM_ENDPOINT`, and `LLM_MODEL`, the reader and the drafter stay in mock mode. The header shows `Language model: off (mock)`. When all three are set, the process calls that endpoint with plain `fetch`. The key is read from the environment and is never written to the log.
 

@@ -26,7 +26,7 @@ npm run build
 npm start
 ```
 
-Then open `/api/health`. It should return `ok: true` and `synthetic: true`. The case screen is `/`. The regulator table is `/regulator`.
+Then open `/api/health`. It should return `ok: true` and `synthetic: true`. The story page is `/`. The case screen is `/app`. The regulator table is `/app/regulator`.
 
 ## Vercel, from your own account
 
@@ -35,7 +35,7 @@ Then open `/api/health`. It should return `ok: true` and `synthetic: true`. The 
 3. Leave the framework as Next.js.
 4. Leave `LLM_API_KEY`, `LLM_ENDPOINT`, and `LLM_MODEL` unset.
 5. Deploy.
-6. Open the deployment URL, then `/api/health`, `/`, and `/regulator`.
+6. Open the deployment URL, then `/api/health`, `/`, `/app`, and `/app/regulator`.
 7. Confirm the header shows `SIMULATED DATA` and `Language model: off (mock)`.
 
 Vercel memory is not shared across every server instance. A refresh can land on a fresh 09:00 case. That is acceptable for the public demo.
@@ -48,7 +48,7 @@ Vercel memory is not shared across every server instance. A refresh can land on 
 4. Run `npm start` or keep it running with your own process manager.
 5. Put the app behind HTTPS with your own reverse proxy if the host is public.
 6. Leave the three LLM variables unset.
-7. Open `/api/health`, `/`, and `/regulator`.
+7. Open `/api/health`, `/`, `/app`, and `/app/regulator`.
 
 A process restart clears the in-memory case. Use Demo reset if the screen looks stale.
 

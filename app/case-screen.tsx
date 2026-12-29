@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AgentPanel, AuditLog } from "./agent-panel";
 import { LaneBoard } from "./lane-board";
 import { StatusMark } from "./status-mark";
+import { ThemeToggle } from "./theme-toggle";
 import { HERO_STORY, STORY_PAUSE_MS } from "../src/demo/story";
 import type { CaseView } from "../src/server/session";
 import { partyLabel } from "../src/ui/badges";
@@ -29,6 +30,7 @@ import { sourceChipLabel } from "../src/ui/labels";
 import { defaultPreviewOn, shownOutcomeWord } from "../src/ui/preview";
 import { patientNextStep, roleSeesCaseFile, roleSeesDrafts, type ScreenRole } from "../src/ui/roles";
 import { PREVIEW_BANNER, PREVIEW_TOGGLE_LABEL } from "../src/domain/preview";
+import { REGULATOR_PATH } from "../src/ui/routes";
 
 const ROLES: ScreenRole[] = ["patient", "clinic", "insurer", "regulator"];
 const SCENARIOS = [
@@ -442,13 +444,14 @@ export function CaseScreen() {
     <main className="screen case-screen">
       <header className="topbar">
         <div className="topbar-brand">
-          <p className="brand">CLEARLOOP</p>
+          <p className="brand">Clearloop</p>
           <p className="case-line">
             {view.caseId} · {view.serviceName} · {view.patientLabel} · {view.clinicLabel} · {view.insurerLabel}
           </p>
         </div>
         <div className="topbar-meta">
-          <span className="sim-box">SIMULATED DATA</span>
+          <span className="sim-box">Simulated data</span>
+          <ThemeToggle />
           <p className="clock-box" aria-live="polite">
             {formatClockStamp(view.now)}
           </p>
@@ -464,7 +467,7 @@ export function CaseScreen() {
               {partyLabel(item)}
             </button>
           ))}
-          <a className="role-link chip-btn" href="/regulator">
+          <a className="role-link chip-btn" href={REGULATOR_PATH}>
             <span className="party-square party-regulator" />
             Regulator
           </a>
@@ -477,7 +480,7 @@ export function CaseScreen() {
             onChange={(event) => {
               const next = event.target.value;
               if (next === "regulator") {
-                window.location.href = "/regulator";
+                window.location.href = REGULATOR_PATH;
                 return;
               }
               setRole(next as ScreenRole);

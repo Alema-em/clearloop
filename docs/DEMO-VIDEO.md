@@ -58,7 +58,7 @@ Click: do not click Approve.
 
 ### 2:45 to 3:00. Regulator view
 
-Screen: /regulator table of 25 fictional cases.
+Screen: /app/regulator table of 25 fictional cases.
 
 Say: The regulator view lists the same clocks across 25 synthetic cases. Unknown stays unknown. That is the demo.
 

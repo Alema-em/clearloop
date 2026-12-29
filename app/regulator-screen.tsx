@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { StatusMark } from "./status-mark";
+import { ThemeToggle } from "./theme-toggle";
 import type { RegulatorSummary } from "../src/domain/regulator";
 import type { FindingOutcome } from "../src/domain/types";
 import type { LanguageModelStatus } from "../src/reader/config";
@@ -9,6 +10,7 @@ import { partyLabel } from "../src/ui/badges";
 import { formatClockStamp, regulatorHeadline } from "../src/ui/display";
 import { formatHoursPastDue, languageModelLabel } from "../src/ui/hours";
 import { ruleLabel } from "../src/ui/labels";
+import { CASE_PATH, REGULATOR_PATH, casePath } from "../src/ui/routes";
 
 type RegulatorView = RegulatorSummary & { languageModel: LanguageModelStatus };
 
@@ -173,12 +175,13 @@ export function RegulatorScreen() {
     <main className="screen regulator-screen">
       <header className="topbar">
         <div className="topbar-brand">
-          <p className="brand">CLEARLOOP</p>
+          <p className="brand">Clearloop</p>
           <p className="case-line">Regulator view · 25 synthetic cases</p>
           <p className="quiet">{languageModelLabel(summary?.languageModel ?? "off")}</p>
         </div>
         <div className="topbar-meta">
-          <span className="sim-box">SIMULATED DATA</span>
+          <span className="sim-box">Simulated data</span>
+          <ThemeToggle />
           <p className="clock-box" aria-live="polite">
             {summary ? formatClockStamp(summary.now) : "Loading…"}
           </p>
@@ -186,10 +189,10 @@ export function RegulatorScreen() {
       </header>
 
       <nav className="toolbar" aria-label="View as">
-        <a className="role-link" href="/">
+        <a className="role-link" href={CASE_PATH}>
           Case
         </a>
-        <a className="role-link" href="/regulator" aria-current="page">
+        <a className="role-link" href={REGULATOR_PATH} aria-current="page">
           Regulator
         </a>
         <div className="fast-forward" role="group" aria-label="Move the simulated clock">
@@ -322,7 +325,7 @@ export function RegulatorScreen() {
               {rows.map((row) => (
                 <tr key={row.caseId}>
                   <td data-label="Case">
-                    <a href={`/?case=${encodeURIComponent(row.caseId)}`}>{row.caseId}</a>
+                    <a href={casePath(row.caseId)}>{row.caseId}</a>
                   </td>
                   <td data-label="Service">{row.serviceName}</td>
                   <td data-label="Insurer">{row.insurerLabel}</td>
@@ -344,7 +347,7 @@ export function RegulatorScreen() {
           {rows.map((row) => (
             <article key={row.caseId} className="case-card">
               <p>
-                <a href={`/?case=${encodeURIComponent(row.caseId)}`}>{row.caseId}</a> · {row.serviceName}
+                <a href={casePath(row.caseId)}>{row.caseId}</a> · {row.serviceName}
               </p>
               <p>{row.insurerLabel}</p>
               <p>{row.worstOutcome === "none" ? "None" : <StatusMark outcome={row.worstOutcome} />}</p>
