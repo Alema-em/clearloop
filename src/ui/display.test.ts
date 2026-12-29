@@ -9,10 +9,13 @@ import {
   boardRange,
   clockLimitLabel,
   formatClockStamp,
+  formatHeroClock,
   formatHourMinute,
   formatOffset,
   heroExplanation,
   heroFocus,
+  heroStatusChip,
+  isKeyTimelineEvent,
   ownerHeadline,
   primaryProposedAction,
   regulatorHeadline,
@@ -38,6 +41,31 @@ function finding(partial: Partial<DisplayFinding> & Pick<DisplayFinding, "outcom
 
 test("the clock stamp uses the simulated UTC time", () => {
   assert.equal(formatClockStamp("2026-04-06T16:00:00.000Z"), "MON 06 APR 16:00:00");
+});
+
+test("the hero clock is sentence case with a mono time", () => {
+  assert.equal(formatHeroClock("2026-04-06T16:00:00.000Z"), "Mon 6 Apr, 16:00");
+});
+
+test("the hero status chip uses the three v3 words", () => {
+  assert.deepEqual(heroStatusChip(finding({ outcome: "on_time", reason: "within the limit" })), {
+    label: "On time",
+    tone: "ok",
+  });
+  assert.deepEqual(
+    heroStatusChip(finding({ outcome: "overdue_unverified", reason: "past the limit, but this rule is not yet verified against the directive" })),
+    { label: "Past the window", tone: "late" },
+  );
+  assert.deepEqual(heroStatusChip(finding({ outcome: "cannot_verify", reason: "time missing", dueAt: null })), {
+    label: "Cannot verify",
+    tone: "unknown",
+  });
+});
+
+test("the quiet timeline labels only the key events", () => {
+  assert.equal(isKeyTimelineEvent("order_created"), true);
+  assert.equal(isKeyTimelineEvent("preauth_submitted"), true);
+  assert.equal(isKeyTimelineEvent("document_provided"), false);
 });
 
 test("the hero headline names the party who owns the next action", () => {

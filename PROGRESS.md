@@ -2,6 +2,20 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 11 part 2: case screen
+
+Done:
+- Rebuilt `/app` with a slim header, hero card, quiet timeline, agent card, and a closed Details drawer with four tabs.
+- Demo controls, scenario, clock jumps, preview, captions, and Play the insurer sit in a Demo drawer. Escape closes it and focus stays inside. The preview banner stays on the page while preview is on.
+- The language-model chip and planner line sit in the Details footer.
+- The hero headline, status chip, and window line still come from the same finding. The 25-case test still passes.
+- At 1440 by 900 the first view shows the header, hero card, and the top of the timeline. No horizontal overflow at 360, 390, 768, 1024, 1440, or 1920.
+- `npm test` 148/148, typecheck, and `npm run build` passed.
+
+Skipped:
+- The regulator view is still the previous layout. That is Part 3.
+- Phone header wraps onto two rows so Simulated data and Demo stay on screen.
+
 ## 2026-12-29 — Round 11 part 1: fonts, tokens, theme, routes
 
 Done:

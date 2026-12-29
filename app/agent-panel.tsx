@@ -16,7 +16,7 @@ type AgentPanelProps = {
   onApprove: (id: string, body: string) => void;
   onEdit: (id: string, body: string) => void;
   onReject: (id: string) => void;
-  plannerLabel: string;
+  plannerLabel?: string;
 };
 
 export function AgentPanel(props: AgentPanelProps) {
@@ -28,7 +28,7 @@ export function AgentPanel(props: AgentPanelProps) {
   return (
     <aside className="agent-panel" aria-labelledby="agent-heading">
       <div className="agent-strip">
-        <p className="agent-kicker">AGENT PROPOSES</p>
+        <p className="agent-kicker">The agent proposes</p>
       </div>
       {primary.map((action) => (
         <ActionCard
@@ -56,8 +56,7 @@ export function AgentPanel(props: AgentPanelProps) {
           />
         </details>
       ))}
-      <p className="agent-footer">Nothing leaves until you approve. The agent cannot change the rules.</p>
-      <p className="agent-footer planner-line">{props.plannerLabel}</p>
+      <p className="agent-footer">Nothing leaves until you approve.</p>
     </aside>
   );
 }
@@ -226,7 +225,7 @@ function ActionCard({
           disabled={busy || shown.trim() === ""}
           onClick={() => onApprove(action.id, shown)}
         >
-          {proposal ? "Accept for review" : "Approve and send (simulated)"}
+          {proposal ? "Accept for review" : "Approve and send"}
         </button>
         <button
           type="button"

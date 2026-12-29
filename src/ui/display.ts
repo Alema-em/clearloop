@@ -100,6 +100,15 @@ export function formatClockStamp(iso: string): string {
   return `${weekday} ${day} ${month} ${hours}:${minutes}:${seconds}`;
 }
 
+export function formatHeroClock(iso: string): string {
+  const date = parseIso(iso);
+  if (!date) return "time missing";
+  const weekday = WEEKDAYS[date.getUTCDay()].slice(0, 3);
+  const day = date.getUTCDate();
+  const month = MONTHS[date.getUTCMonth()];
+  return `${weekday} ${day} ${month}, ${formatHourMinute(iso)}`;
+}
+
 export function formatHourMinute(iso: string | null): string {
   const date = parseIso(iso);
   if (!date) return "time missing";
@@ -157,6 +166,39 @@ export function displayOwnerReason(reason: string): string {
 
 export function displayFindingReason(reason: string): string {
   return displayReason(reason);
+}
+
+const KEY_EVENT_TYPES = new Set([
+  "order_created",
+  "preauth_submitted",
+  "insurer_received",
+  "info_requested",
+  "decision_approved",
+  "decision_denied",
+  "claim_submitted",
+  "claim_rejected",
+  "resubmitted",
+  "payment_made",
+  "escalation_sent",
+]);
+
+export function isKeyTimelineEvent(type: string): boolean {
+  return KEY_EVENT_TYPES.has(type);
+}
+
+export function heroStatusChip(
+  finding: DisplayFinding | null,
+): { label: "On time" | "Past the window" | "Cannot verify"; tone: "ok" | "late" | "unknown" } {
+  if (!finding || finding.outcome === "cannot_verify" || finding.dueAt === null) {
+    return { label: "Cannot verify", tone: "unknown" };
+  }
+  if (finding.outcome === "late_verified" || finding.outcome === "overdue_unverified") {
+    return { label: "Past the window", tone: "late" };
+  }
+  if (finding.outcome === "on_time" || finding.outcome === "pending") {
+    return { label: "On time", tone: "ok" };
+  }
+  return { label: "Cannot verify", tone: "unknown" };
 }
 
 export function ownerHeadline(

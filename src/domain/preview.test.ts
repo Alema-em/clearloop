@@ -50,5 +50,5 @@ test("an unanswered information request stays cannot_verify in preview", () => {
 
 test("preview labels are the demo wording", () => {
   assert.equal(PREVIEW_TOGGLE_LABEL, "Preview: assume rules verified");
-  assert.equal(PREVIEW_BANNER, "PREVIEW ONLY: rules are shown as if verified. They are not.");
+  assert.equal(PREVIEW_BANNER, "Preview: rules shown as if verified. They are not.");
 });

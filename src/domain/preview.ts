@@ -3,7 +3,7 @@ import { getRules, type Rule } from "./rules";
 import type { Case, Finding } from "./types";
 
 export const PREVIEW_TOGGLE_LABEL = "Preview: assume rules verified";
-export const PREVIEW_BANNER = "PREVIEW ONLY: rules are shown as if verified. They are not.";
+export const PREVIEW_BANNER = "Preview: rules shown as if verified. They are not.";
 export const PREVIEW_LATE_LABEL = "Late (preview)";
 
 /** In-memory copies only. The shipped rules stay verified: false. */

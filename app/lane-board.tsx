@@ -9,6 +9,7 @@ import {
   eventBoardTitle,
   eventTitle,
   formatHourMinute,
+  isKeyTimelineEvent,
   hourTicks,
   positionInRange,
 } from "../src/ui/display";
@@ -114,6 +115,7 @@ export function LaneBoard({
     fullTitle: eventTitle(event),
     time: formatHourMinute(event.at),
     future: Date.parse(event.at as string) > nowMs,
+    keyEvent: isKeyTimelineEvent(event.type),
   }));
 
   const laidOut = useMemo(
@@ -162,6 +164,42 @@ export function LaneBoard({
     insurerShift,
   );
   const waitShift = ownerLane === "insurer" ? insurerShift : 0;
+
+  if (vertical) {
+    return (
+      <section className="lane-board is-vertical quiet-timeline" aria-labelledby="board-heading">
+        <h2 id="board-heading" className="visually-hidden">
+          Case timeline
+        </h2>
+        <ol className="vertical-timeline">
+          {points.map((event) => (
+            <li key={event.id}>
+              <button
+                type="button"
+                className={`timeline-event ${event.future ? "is-future" : ""}`}
+                aria-label={`${event.time}, ${LANES.find((lane) => lane.id === event.lane)?.label ?? "Clinic"}, ${event.fullTitle}`}
+                onClick={() => onSelect(event.id)}
+              >
+                <span className={`party-square party-${event.lane}`} />
+                <span className="marker-time">{event.time}</span>
+                <span>{event.fullTitle}</span>
+              </button>
+            </li>
+          ))}
+          <li className="timeline-now">
+            <span className="now-tag">Now</span>
+            <span>Waiting for {ownerLane}</span>
+          </li>
+        </ol>
+        {missing.length > 0 ? (
+          <p className="missing-board">
+            {missing.length === 1 ? "One event has no time." : `${missing.length} events have no time.`} Time missing stays
+            unjudged.
+          </p>
+        ) : null}
+      </section>
+    );
+  }
 
   return (
     <section className={`lane-board ${vertical ? "is-vertical" : "is-horizontal"}`} aria-labelledby="board-heading">
@@ -243,6 +281,7 @@ export function LaneBoard({
                     const pct = plotWidth > 0 ? (marker.x / plotWidth) * 100 : 0;
                     const hot = marker.ids.includes(selectedId ?? "") || marker.ids.includes(hoverId ?? "");
                     const future = marker.ids.every((id) => points.find((point) => point.id === id)?.future);
+                    const showLabel = marker.ids.some((id) => points.find((point) => point.id === id)?.keyEvent) || hot;
                     const align = lane.id === "insurer" && pct > 62 ? "end" : marker.align;
                     const side = lane.id === "insurer" && pct > 62 && plotWidth < 900 ? "below" : marker.side;
                     return (
@@ -279,10 +318,12 @@ export function LaneBoard({
                           setOpenCluster(null);
                         }}
                       >
-                        <span className="marker-label">
-                          <span className="marker-time">{marker.time}</span>{" "}
-                          <span className="marker-title">{marker.title}</span>
-                        </span>
+                        {showLabel ? (
+                          <span className="marker-label">
+                            <span className="marker-time">{marker.time}</span>{" "}
+                            <span className="marker-title">{marker.title}</span>
+                          </span>
+                        ) : null}
                         <span className="marker-dot" />
                         {marker.cluster ? <span className="cluster-count">{marker.count}</span> : null}
                         {marker.cluster && openCluster === marker.id ? (
@@ -306,7 +347,7 @@ export function LaneBoard({
               className={`now-line ${nowPct < 6 ? "now-start" : ""} ${nowPct > 94 ? "now-end" : ""}`}
               style={vertical ? { top: `${place(nowPct)}%` } : { left: `${nowPct}%` }}
             >
-              <span className="now-tag">NOW</span>
+              <span className="now-tag">Now</span>
             </div>
             <div
               className={`wait-dot ${nowPct > 78 ? "wait-end" : ""}`}
