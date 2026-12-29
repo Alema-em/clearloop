@@ -30,7 +30,7 @@ Then open `/api/health`. It should return `ok: true` and `synthetic: true`. The 
 
 ## Vercel, from your own account
 
-1. Push the repo to your own Git host if it is not already there. This overnight pass does not push.
+1. Push the repo to your own Git host if it is not already there.
 2. In Vercel, import that repo with your own account.
 3. Leave the framework as Next.js.
 4. Leave `LLM_API_KEY`, `LLM_ENDPOINT`, and `LLM_MODEL` unset.

@@ -25,7 +25,7 @@ Sources: S1 Al Tamimi and Company article (31 Oct 2025, a law firm summary), S2 
 ## Decision for the product
 
 - Keep every rule at verified: false. Do not claim any rule was checked against the directive.
-- Add an evidence level to each rule (see prompts/RUN-ALL-9.md): primary_verified, corroborated (two or more independent sources agree), single_source, unknown. Show it on screen with the list of sources so a judge can see the rigour.
+- Add an evidence level to each rule: primary_verified, corroborated (two or more independent sources agree), single_source, unknown. Show it on screen with the list of sources so a judge can see the rigour.
 - The information-request pause stays unknown. It is the honest centre of the demo.
 - To close the gap: get the PDF from a clinic, an insurer or DHIC. The outreach message in docs/OUTREACH.md asks for it. Then a person reads each clause and sets primary_verified.
 

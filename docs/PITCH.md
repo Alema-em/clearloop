@@ -11,7 +11,7 @@ Bullets:
 - The insurer holds the clock and the free-text reply.
 - The patient and the regulator each see only a piece of the same case.
 
-Visual: hero start screen at 09:00, then `docs/screenshots/hero-1440-start.png` if that file is still the start view. Otherwise use the live 09:00 screen after Demo reset.
+Visual: hero start screen at 09:00. Use the live 09:00 screen after Demo reset.
 
 Speaker notes: A delayed pre-authorisation is hard to follow because no one party holds the whole file. The clinic, the insurer, the patient and the regulator each keep a different record. Clearloop is built to follow that one case from the order to the overdue window.
 
@@ -24,7 +24,7 @@ Bullets:
 - During: it records the insurer ask and starts the response clock.
 - After: it proposes a requirements change and waits for a person.
 
-Visual: live case screen. Show the missing-items moment, then the 16:00 escalation. Use `docs/screenshots/hero-1440-escalation.png`.
+Visual: live case screen. Show the missing-items moment, then the 16:00 escalation. Use `docs/screenshots/round11-case-hero-1440-light.png`.
 
 Speaker notes: Before the submit, the agent checks the file against the insurer list. During the wait, it reads the insurer message and keeps the clock in view. After a new ask, it can propose a table change and it never edits that table itself.
 
@@ -50,7 +50,7 @@ Bullets:
 - What the model never does: it never sets a deadline, a finding or a send.
 - Deadlines, findings and the next owner still come from deterministic code.
 
-Visual: agent panel on the 16:00 screen, with Based on chips, the planner line and the audit log. Use `docs/screenshots/round9-hero-1440-arabic.png` if that file is present, otherwise `docs/screenshots/hero-1440-escalation.png`.
+Visual: agent panel on the 16:00 screen, with Based on chips, the planner line and the audit log. Use `docs/screenshots/round11-case-hero-1440-light.png`.
 
 Speaker notes: The language model never sets a deadline, a finding or a send. If a model output fails its check, the mock reader, the rules planner or the template is used. Every step is written to the audit log.
 
@@ -64,7 +64,7 @@ Bullets:
 - The model never sets a deadline, a finding or a send.
 - An unverified overdue clock is not called a confirmed breach.
 
-Visual: header SIMULATED DATA badge, the Rule evidence disclosure, and the preview banner if it is on. Use `docs/screenshots/round9-hero-1440-evidence.png` and `docs/screenshots/round9-hero-1440-preview.png`.
+Visual: header SIMULATED DATA badge, the Rule evidence disclosure and the preview banner if it is on. Use `docs/screenshots/round11-case-hero-1440-light.png`.
 
 Speaker notes: The prototype has no real patient file and no insurer connection. The model may read, plan and write. It never sets a deadline, a finding or a send. A real deployment would need UAE hosting and a legal review.
 
@@ -90,7 +90,7 @@ Bullets:
 - Today: rules stay unverified and the data stays synthetic.
 - Later: directive check, real insurer lists and a hosted demo.
 
-Visual: regulator table. Use `docs/screenshots/regulator-1440.png`.
+Visual: regulator table on the live `/app/regulator` screen.
 
 Speaker notes: What exists today is a working demo with tests and an evaluation report. It does not connect to eClaimLink or to a real clinic. The next work is verification and a public host.
 
