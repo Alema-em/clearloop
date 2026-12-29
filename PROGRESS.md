@@ -2,6 +2,20 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 12 part 4: verification and report
+
+Done:
+- `npm test` 157/157, typecheck, and `npm run build` passed.
+- Saved Round 12 screenshots for the story hero and four scroll steps at 390, 768, and 1440 in light and dark, a mid-animation baton frame, and the case hero at 390 and 768.
+- Scrolled the whole story at 390 and 1440. The four steps changed in order. The canvas stayed painted after the first load.
+- Phone number tiles were clipping at 390. The two-column grid now uses `minmax(0, 1fr)`, and the tiles stay on screen.
+- Wrote `docs/ROUND12-REPORT.md` with bundle sizes, including the 244.5 KB gzip 3D chunk.
+- Data scan found no `"verified": true`. Secret scan found no key. No commit message contains Co-Authored-By.
+
+Skipped:
+- A mid-range phone was not measured.
+- Nothing was pushed.
+
 ## 2026-12-29 — Round 12 part 3: headers, ticks, clusters, unused CSS
 
 Done:
