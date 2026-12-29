@@ -1,3 +1,7 @@
+# Design
+
+Round 11 uses `docs/DESIGN-V3.md`. Where this file and v3 differ, v3 wins. The v2 and v2.2 notes below are kept as history.
+
 # v2.2 FULL DETAIL (build this; it keeps the v2.1 look and the v2.1 board)
 Figma frame: "Case screen v2.2 / full detail". Everything above the fast-forward row is identical to v2.1 (top bar, hero, guide line, board, fast forward). The lower half is the detail layer, and nothing from the previous app version may be lost:
 LEFT column (760px):

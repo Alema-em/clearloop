@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 11 part 6: verification and report
+
+Done:
+- `npm test` 149/149, typecheck, and `npm run build` passed.
+- Saved Round 11 screenshots for the story page, case screen, and regulator view at 390, 768, and 1440 in light and dark, plus the Arabic draft on a phone.
+- Pointed `docs/DESIGN.md` at v3 and wrote `docs/ROUND11-REPORT.md` with bundle sizes and open problems.
+- Data scan found no `"verified": true`. Secret scan found no key. No commit message contains Co-Authored-By.
+
+Skipped:
+- Phone and tablet headers still wrap onto two rows.
+- At 768 the 09:00 and 10:00 timeline labels overlap.
+- The 3D chunk is 912.9 KB uncompressed. A mid-range phone was not measured.
+
 ## 2026-12-29 — Round 11 part 5: motion and polish
 
 Done:
