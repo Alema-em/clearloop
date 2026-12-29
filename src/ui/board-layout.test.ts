@@ -19,6 +19,19 @@ test("markers closer than 16px in the same lane become one cluster", () => {
   assert.equal(markers.filter((marker) => marker.lane === "patient").length, 1);
 });
 
+test("markers at the same clock time become one cluster even when the plot is wide", () => {
+  const markers = layoutLaneLabels(
+    [
+      { id: "order", lane: "clinic", x: 10, time: "09:00", title: "Physician order recorded" },
+      { id: "referral", lane: "clinic", x: 40, time: "09:00", title: "Referral letter" },
+    ],
+    1200,
+  );
+  assert.equal(markers.length, 1);
+  assert.equal(markers[0].cluster, true);
+  assert.equal(markers[0].count, 2);
+});
+
 test("markers 16px or more apart stay separate and keep a 170px label cap", () => {
   const markers = layoutLaneLabels(
     [

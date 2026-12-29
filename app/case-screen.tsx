@@ -409,6 +409,7 @@ export function CaseScreen() {
           </button>
         </div>
       </header>
+      <p className="sim-tag">Simulated data</p>
 
       {previewOn ? (
         <p className="preview-banner" role="status">

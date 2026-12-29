@@ -12,6 +12,7 @@ import {
   formatHeroClock,
   formatHourMinute,
   formatOffset,
+  hourTicks,
   heroExplanation,
   heroFocus,
   heroStatusChip,
@@ -199,6 +200,14 @@ test("an escalation is the primary waiting action when a proposal is also waitin
     { status: "proposed", kind: "escalate", subject: "Review requested" },
   ]);
   assert.equal(primary?.kind, "escalate");
+});
+
+test("narrow boards thin hour ticks to every second hour", () => {
+  const range = { startMs: Date.UTC(2026, 3, 6, 9, 0, 0), endMs: Date.UTC(2026, 3, 6, 17, 0, 0) };
+  const wide = hourTicks(range, false).map((tick) => new Date(tick).getUTCHours());
+  const narrow = hourTicks(range, true).map((tick) => new Date(tick).getUTCHours());
+  assert.deepEqual(wide, [9, 10, 11, 12, 13, 14, 15, 16, 17]);
+  assert.deepEqual(narrow, [9, 11, 13, 15, 17]);
 });
 
 test("the regulator headline counts past windows without calling unverified clocks a breach", () => {

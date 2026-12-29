@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 12 part 3: headers, ticks, clusters, unused CSS
+
+Done:
+- Case, regulator, and story headers stay on one row at 360, 390, and 768. "Simulated data" stays in the header on wide screens and as a tag under the header on narrow screens.
+- Narrow boards show every second hour tick. At 768 the hero ruler reads 09:00, 11:00, 13:00, 15:00, 17:00. At 1440 it still shows every hour.
+- Markers at the same clock time in one lane become one marker with a count, even when they would sit more than 16 px apart.
+- Unused CSS from earlier rounds is gone from `globals.css`. Status shapes, party colours, and drawer sides stay, because those class names are built in code.
+- `npm test` 157/157, typecheck, and `npm run build` passed.
+
+Skipped:
+- Screenshots, the Round 12 report, and the final scans are the next part.
+
 ## 2026-12-29 — Round 12 part 2b: Motion on the story page
 
 Done:

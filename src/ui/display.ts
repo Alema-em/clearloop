@@ -477,10 +477,11 @@ export function boardRange(nowIso: string, events: DisplayEvent[], findings: Dis
   return { startMs: start.getTime(), endMs };
 }
 
-export function hourTicks(range: BoardRange): number[] {
+export function hourTicks(range: BoardRange, narrow = false): number[] {
   const ticks: number[] = [];
   const spanHours = (range.endMs - range.startMs) / 3_600_000;
-  const step = spanHours > 36 ? 6 : spanHours > 16 ? 2 : 1;
+  let step = spanHours > 36 ? 6 : spanHours > 16 ? 2 : 1;
+  if (narrow && step === 1) step = 2;
   for (let time = range.startMs; time <= range.endMs; time += step * 3_600_000) {
     ticks.push(time);
   }

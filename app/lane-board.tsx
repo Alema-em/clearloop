@@ -96,7 +96,7 @@ export function LaneBoard({
   }, [vertical]);
 
   const range = useMemo(() => boardRange(now, events, findings), [now, events, findings]);
-  const ticks = useMemo(() => hourTicks(range), [range]);
+  const ticks = useMemo(() => hourTicks(range, plotWidth < 720), [range, plotWidth]);
   const nowMs = Date.parse(now);
   const nowPct = Number.isNaN(nowMs) ? 0 : positionInRange(nowMs, range);
 

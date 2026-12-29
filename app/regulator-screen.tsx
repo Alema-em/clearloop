@@ -135,6 +135,7 @@ export function RegulatorScreen() {
           <span className="sim-box">Simulated data</span>
         </div>
       </header>
+      <p className="sim-tag">Simulated data</p>
 
       <section className="hero-card" aria-labelledby="regulator-heading">
         <div className="hero-card-top">

@@ -54,7 +54,12 @@ export function layoutLaneLabels(events: LayoutEvent[], plotWidth: number): Layo
     const groups: LayoutEvent[][] = [];
     for (const event of sorted) {
       const last = groups[groups.length - 1];
-      if (last && event.x - last[last.length - 1].x < CLUSTER_PX) last.push(event);
+      if (
+        last &&
+        (event.x - last[last.length - 1].x < CLUSTER_PX || event.time === last[last.length - 1].time)
+      ) {
+        last.push(event);
+      }
       else groups.push([event]);
     }
 

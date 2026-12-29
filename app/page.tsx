@@ -62,6 +62,7 @@ export default function StoryPage() {
           <span className="sim-box">Simulated data</span>
         </div>
       </header>
+      <p className="sim-tag story-sim-tag">Simulated data</p>
 
       <div className="story-stage">
         <div className="story-canvas-pin">
