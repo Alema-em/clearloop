@@ -2,6 +2,19 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 11 part 5: motion and polish
+
+Done:
+- Drawers ease in over 200 ms. The hero number ticks when it changes. The baton marker slides when the owner or clock moves. Reduced motion turns these into instant changes.
+- Late chips, late numbers, and alerts sit on the surface colour so small late text meets AA in the light theme. Contrast tests still pass.
+- Escape closes the Demo drawer, the Details drawer, and the case menu. Focus returns to the button that opened the drawer. The first tab stop shows a visible ring.
+- Phone touch targets are at least 44 px on the case screen and the regulator view, including the wordmark, case links, and Auto.
+- `npm test` 149/149, typecheck, and `npm run build` passed.
+
+Skipped:
+- Old unused CSS from earlier rounds is still in `globals.css`.
+- Phone headers still wrap onto two rows.
+
 ## 2026-12-29 — Round 11 part 4: story page
 
 Done:

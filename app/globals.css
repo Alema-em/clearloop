@@ -830,8 +830,8 @@ h1 {
   top: -20px;
   bottom: auto;
   transform: translateX(-100%);
-  color: var(--late);
-  background: var(--paper);
+  color: var(--ink);
+  background: var(--surface);
   padding: 2px 4px;
   text-align: right;
   z-index: 3;
@@ -861,6 +861,7 @@ h1 {
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
+  transition: d 200ms ease;
 }
 
 .now-line {
@@ -870,7 +871,7 @@ h1 {
   width: 0;
   border-left: 2px solid var(--accent);
   z-index: 4;
-  transition: left 400ms ease;
+  transition: left 200ms ease, top 200ms ease;
 }
 
 .now-tag {
@@ -900,7 +901,7 @@ h1 {
   border-radius: 50%;
   background: var(--paper);
   z-index: 5;
-  transition: left 400ms ease, top 400ms ease;
+  transition: left 200ms ease, top 200ms ease;
 }
 
 .wait-word {
@@ -1404,6 +1405,10 @@ textarea {
 .alert {
   color: var(--late);
   font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
 }
 
 .note {
@@ -1824,7 +1829,7 @@ th button {
     margin-left: 0;
     border-left: 0;
     border-top: 2px solid var(--accent);
-    transition: top 400ms ease;
+    transition: top 200ms ease;
   }
 
   .lane-board.is-vertical .wait-dot {
@@ -2201,6 +2206,27 @@ th button {
   min-height: 44px;
 }
 
+a.case-picker-btn {
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  background: transparent;
+}
+
+.calm-table a,
+.case-card a {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .case-picker-menu {
   position: absolute;
   top: calc(100% + var(--space-2));
@@ -2284,6 +2310,7 @@ th button {
   line-height: 1;
   font-weight: 600;
   color: var(--ink);
+  animation: number-tick 200ms ease;
 }
 
 .hero-number.tone-past {
@@ -2302,7 +2329,7 @@ th button {
   border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   font-size: var(--small);
-  background: var(--paper);
+  background: var(--surface);
 }
 
 .status-chip.tone-ok {
@@ -2355,6 +2382,7 @@ th button {
   min-height: 0;
   border-radius: 0;
   background: color-mix(in srgb, var(--ink) 35%, transparent);
+  animation: fade-in 200ms ease;
 }
 
 .drawer {
@@ -2374,6 +2402,7 @@ th button {
   bottom: 0;
   width: min(28rem, 100%);
   border-radius: var(--radius-card) 0 0 var(--radius-card);
+  animation: drawer-in-right 200ms ease;
 }
 
 .drawer-sheet {
@@ -2382,6 +2411,27 @@ th button {
   bottom: 0;
   max-height: min(88vh, 40rem);
   border-radius: var(--radius-card) var(--radius-card) 0 0;
+  animation: drawer-in-sheet 200ms ease;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drawer-in-right {
+  from { transform: translateX(16px); opacity: 0.6; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes drawer-in-sheet {
+  from { transform: translateY(16px); opacity: 0.6; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes number-tick {
+  from { opacity: 0.35; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 
 .drawer-head,
@@ -2490,6 +2540,7 @@ th button {
   background: transparent;
   gap: var(--space-3);
   text-align: left;
+  min-height: 44px;
 }
 
 .timeline-now {
@@ -2514,6 +2565,23 @@ th button {
   .demo-open,
   .sim-box {
     font-size: var(--small);
+  }
+
+  .case-picker-btn {
+    min-width: 44px;
+  }
+
+  .app-header .brand {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .auto,
+  .insurer-box summary {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 
   .header-end {

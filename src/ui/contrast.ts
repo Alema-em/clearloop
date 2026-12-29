@@ -11,6 +11,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { name: "light muted text on paper", foreground: "#5e6268", background: "#f6f5f2", minimum: 4.5 },
   { name: "light muted text on surface", foreground: "#5e6268", background: "#ffffff", minimum: 4.5 },
   { name: "light late text on surface", foreground: "#d6342b", background: "#ffffff", minimum: 4.5 },
+  { name: "light late chip on surface", foreground: "#d6342b", background: "#ffffff", minimum: 4.5 },
   { name: "light ok text on paper", foreground: "#15803d", background: "#f6f5f2", minimum: 4.5 },
   { name: "light ok text on surface", foreground: "#15803d", background: "#ffffff", minimum: 4.5 },
   { name: "light ink on accent button", foreground: "#0e0f11", background: "#ff5b1f", minimum: 4.5 },

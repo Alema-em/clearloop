@@ -184,6 +184,15 @@ export function CaseScreen() {
   }, [auto]);
 
   useEffect(() => {
+    if (!caseMenuOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setCaseMenuOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [caseMenuOpen]);
+
+  useEffect(() => {
     let cancel = false;
     lock.current = true;
     setBusy(true);
@@ -421,14 +430,19 @@ export function CaseScreen() {
         <h1 id="hero-heading">
           {headline.kicker} {headline.name}
         </h1>
-        <p className={`hero-number mono tone-${windowBox.tone}`}>{windowBox.value}</p>
+        <p key={windowBox.value} className={`hero-number mono tone-${windowBox.tone}`}>
+          {windowBox.value}
+        </p>
         <p className="window-detail">{windowBox.detail}</p>
         <div className="hero-actions">
           {proposed && seesDrafts ? (
             <button
               type="button"
               className="primary-btn"
-              onClick={() => agentRef.current?.scrollIntoView({ block: "start", behavior: "smooth" })}
+              onClick={() => {
+                const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                agentRef.current?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+              }}
             >
               Review the draft
             </button>
