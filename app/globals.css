@@ -1964,34 +1964,55 @@ th button {
 }
 
 .story-page {
-  width: min(var(--content), 100%);
-  margin: 0 auto;
-  padding: var(--space-5) var(--pad) var(--space-8);
+  width: 100%;
+  margin: 0;
+  padding: 0 0 var(--space-8);
 }
 
 .story-header {
-  margin-bottom: var(--space-6);
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin: 0;
+  padding: var(--space-4) var(--pad);
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
 }
 
 .story-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: var(--space-6);
-  align-items: start;
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
 .story-hero {
-  min-height: 70vh;
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
   display: flex;
   align-items: center;
-  grid-column: 1;
+  margin-top: -100vh;
+  padding: var(--space-8) var(--pad);
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--paper) 0%,
+    color-mix(in srgb, var(--paper) 88%, transparent) 34%,
+    color-mix(in srgb, var(--paper) 28%, transparent) 58%,
+    transparent 74%
+  );
+}
+
+.story-hero-copy,
+.story-hero a {
+  pointer-events: auto;
 }
 
 .story-canvas-pin {
   position: sticky;
-  top: 12vh;
-  grid-column: 2;
-  grid-row: 1 / span 2;
+  top: 0;
+  z-index: 1;
+  height: 100vh;
+  margin-top: -76px;
 }
 
 .story-hero h1 {
@@ -2001,21 +2022,22 @@ th button {
   letter-spacing: -0.02em;
   font-weight: 600;
   margin: 0 0 var(--space-4);
+  max-width: 11ch;
 }
 
 .story-hero p {
   font-size: var(--body);
-  max-width: 36rem;
+  max-width: 32rem;
 }
 
 .story-canvas-slot {
   position: relative;
   width: 100%;
-  height: 420px;
-  border-radius: var(--radius-card);
+  height: 100%;
   overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 72% 46%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 46%),
+    var(--paper);
 }
 
 .story-canvas-host,
@@ -2026,35 +2048,103 @@ th button {
   height: 100%;
 }
 
+.story-canvas-host {
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.story-canvas-slot.is-painted .story-canvas-host {
+  opacity: 1;
+}
+
+.story-canvas-slot.is-painted .story-poster {
+  opacity: 0;
+}
+
 .story-poster {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 42%),
-    var(--surface);
+  color: var(--muted);
+  transition: opacity 420ms ease;
 }
 
-.story-dot {
+.story-poster-ring {
   position: absolute;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  inset: 16% 6% 14% 46%;
+  width: auto;
+  height: auto;
 }
 
-.story-dot.party-patient { top: 28%; left: 22%; background: var(--patient); }
-.story-dot.party-clinic { top: 22%; right: 24%; background: var(--clinic); }
-.story-dot.party-insurer { bottom: 26%; right: 28%; background: var(--insurer); }
-.story-dot.party-regulator { bottom: 30%; left: 26%; background: var(--regulator); }
+.story-poster-node {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.story-poster-label,
+.story-node-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.story-poster-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.story-node-label.is-light {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0e0f11;
+  border: 1px solid rgba(14, 15, 17, 0.08);
+}
+
+.story-node-label.is-dark {
+  background: rgba(20, 22, 26, 0.88);
+  color: #f4f4f2;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.story-node-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+}
 
 .story-how {
-  height: 280vh;
-  grid-column: 1;
+  position: relative;
+  z-index: 2;
+  height: 320vh;
 }
 
 .story-how-pin {
   position: sticky;
-  top: 18vh;
-  padding: var(--space-6) 0;
+  top: 22vh;
+  padding: var(--space-6) var(--pad);
+  max-width: 34rem;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--paper) 0%,
+    color-mix(in srgb, var(--paper) 82%, transparent) 70%,
+    transparent 100%
+  );
 }
 
 .story-how h2,
@@ -2084,8 +2174,11 @@ th button {
 }
 
 .story-promises,
-.story-numbers {
+.story-numbers,
+.story-footer {
   margin-top: var(--space-8);
+  padding-left: var(--pad);
+  padding-right: var(--pad);
 }
 
 .story-number-grid {
@@ -2099,31 +2192,63 @@ th button {
   color: var(--ink);
 }
 
+@media (min-width: 1024px) {
+  .story-poster-ring {
+    inset: 16% 6% 14% 46%;
+  }
+}
+
 @media (max-width: 1023px) {
   .story-stage {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .story-header {
+    position: sticky;
+    top: 0;
   }
 
   .story-hero {
+    order: 1;
     min-height: 0;
+    margin-top: 0;
+    padding: var(--space-7) var(--pad) var(--space-5);
+    background: none;
+    pointer-events: auto;
   }
 
   .story-canvas-pin {
+    order: 2;
     position: sticky;
-    top: 8px;
-    z-index: 2;
-    grid-column: 1;
-    grid-row: auto;
+    top: 76px;
+    z-index: 3;
+    height: min(46vh, 380px);
+    margin-top: 0;
     background: var(--paper);
-    padding-bottom: var(--space-3);
   }
 
   .story-how {
-    grid-column: 1;
+    order: 3;
+    height: 280vh;
   }
 
   .story-how-pin {
-    top: 448px;
+    top: calc(76px + min(46vh, 380px) + var(--space-3));
+    max-width: none;
+    background: var(--paper);
+    pointer-events: auto;
+  }
+
+  .story-poster-ring {
+    inset: 10% 12%;
+  }
+
+  .story-poster-node {
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    border-radius: 18px;
   }
 
   .story-number-grid {
@@ -2132,12 +2257,19 @@ th button {
 }
 
 @media (max-width: 767px) {
-  .story-canvas-slot {
-    height: 280px;
+  .story-canvas-pin {
+    height: min(42vh, 320px);
   }
 
   .story-how-pin {
-    top: 308px;
+    top: calc(76px + min(42vh, 320px) + var(--space-3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-canvas-host,
+  .story-poster {
+    transition: none;
   }
 }
 

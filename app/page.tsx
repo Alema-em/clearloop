@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { StoryCanvas } from "./story-canvas";
 import { ThemeToggle } from "./theme-toggle";
 import { CASE_PATH } from "../src/ui/routes";
+import { storyStepIndex } from "../src/ui/relay";
 import {
   STORY_FOOTER,
   STORY_HEADLINE,
@@ -28,8 +29,8 @@ export default function StoryPage() {
       const total = node.offsetHeight - window.innerHeight;
       const raw = total <= 0 ? 0 : Math.min(1, Math.max(0, -rect.top / total));
       setProgress(raw);
-      setStep(Math.min(STORY_STEPS.length - 1, Math.floor(raw * STORY_STEPS.length)));
-      setInStory(rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.4);
+      setStep(storyStepIndex(raw));
+      setInStory(rect.top < window.innerHeight * 0.72 && rect.bottom > window.innerHeight * 0.28);
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -51,6 +52,10 @@ export default function StoryPage() {
       </header>
 
       <div className="story-stage">
+        <div className="story-canvas-pin">
+          <StoryCanvas progress={inStory ? progress : 0} looping={!inStory} highlight={inStory ? step : 0} />
+        </div>
+
         <section className="story-hero">
           <div className="story-hero-copy">
             <h1>{STORY_HEADLINE}</h1>
@@ -65,10 +70,6 @@ export default function StoryPage() {
             </div>
           </div>
         </section>
-
-        <div className="story-canvas-pin">
-          <StoryCanvas progress={inStory ? progress : 0} looping={!inStory} />
-        </div>
 
         <section id="how-it-works" ref={howRef} className="story-how">
           <div className="story-how-pin">

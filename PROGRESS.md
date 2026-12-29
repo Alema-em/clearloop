@@ -2,6 +2,18 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 12 part 1: cinematic 3D hero
+
+Done:
+- The story scene fills the hero edge to edge. The boxed frame is gone. Headline text sits over a soft gradient.
+- Four larger rounded nodes sit on a ring facing the camera, with labels, a procedural environment, and contact glows. The baton is a glowing capsule with a short trail.
+- Scroll pins the scene. Each step moves the baton and brightens a node. On a phone the scene sits full width above the step text and does not cover it.
+- The poster matches the ring. The canvas fades in when ready. Reduced motion keeps a still frame. Pixel ratio stays capped at 2, and the scene pauses offscreen.
+- `npm test` 153/153, typecheck, and `npm run build` passed.
+
+Skipped:
+- Story page type, count-up, footer, Motion, and the round 11 header and timeline issues are later parts.
+
 ## 2026-12-29 — Round 11 part 6: verification and report
 
 Done:
