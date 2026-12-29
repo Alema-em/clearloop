@@ -1,7 +1,9 @@
 "use client";
 
+import { m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { CountUp } from "./count-up";
+import { MotionShell } from "./motion-shell";
 import { StoryCanvas } from "./story-canvas";
 import { ThemeToggle } from "./theme-toggle";
 import { CASE_PATH } from "../src/ui/routes";
@@ -43,7 +45,15 @@ export default function StoryPage() {
     };
   }, []);
 
+  const reveal = {
+    initial: { opacity: 0, y: 16 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.3 },
+    transition: { duration: 0.4 },
+  };
+
   return (
+    <MotionShell>
     <main className="story-page">
       <header className="app-header story-header">
         <p className="brand">Clearloop</p>
@@ -59,7 +69,7 @@ export default function StoryPage() {
         </div>
 
         <section className="story-hero">
-          <div className="story-hero-copy">
+          <m.div className="story-hero-copy" {...reveal}>
             <h1>{STORY_HEADLINE}</h1>
             <p>{STORY_SUB}</p>
             <div className="hero-actions">
@@ -70,7 +80,7 @@ export default function StoryPage() {
                 How it works
               </a>
             </div>
-          </div>
+          </m.div>
         </section>
 
         <section id="how-it-works" ref={howRef} className="story-how">
@@ -88,27 +98,42 @@ export default function StoryPage() {
         </section>
       </div>
 
-      <section className="story-promises">
+      <m.section className="story-promises" {...reveal}>
         <h2>Three promises</h2>
         <ul>
-          {STORY_PROMISES.map((line) => (
-            <li key={line}>{line}</li>
+          {STORY_PROMISES.map((line, index) => (
+            <m.li
+              key={line}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.4, delay: index * 0.06 }}
+            >
+              {line}
+            </m.li>
           ))}
         </ul>
-      </section>
+      </m.section>
 
-      <section className="story-numbers">
+      <m.section className="story-numbers" {...reveal}>
         <h2>Honest numbers</h2>
         <div className="story-number-grid">
-          {STORY_NUMBERS.map((item) => (
-            <article key={item.value} className="hero-card">
+          {STORY_NUMBERS.map((item, index) => (
+            <m.article
+              key={item.value}
+              className="hero-card"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.4, delay: index * 0.06 }}
+            >
               <CountUp value={item.value} />
               <p className="window-detail">{item.label}</p>
-            </article>
+            </m.article>
           ))}
         </div>
         <p className="quiet">{STORY_NUMBERS_NOTE}</p>
-      </section>
+      </m.section>
 
       <footer className="site-footer story-footer">
         <p>{STORY_FOOTER}</p>
@@ -123,5 +148,6 @@ export default function StoryPage() {
         </p>
       </footer>
     </main>
+    </MotionShell>
   );
 }

@@ -2,6 +2,17 @@
 
 Updated by the coding agent after every task. Newest first.
 
+## 2026-12-29 — Round 12 part 2b: Motion on the story page
+
+Done:
+- Added pinned `motion` 15.0.3. Story reveals, staggered promises and tiles, and the number count-up use LazyMotion with `domAnimation` and `m` components. Reduced motion makes those changes instant.
+- Putting Motion on `/app` added 41.2 KB gzip, over the 20 KB limit. Motion now loads only on `/`. The app keeps its CSS drawer and number transitions.
+- `/` first-load JS is 216.3 KB gzip, up from 177.0 KB. `/app` stays 189.6 KB gzip.
+- `npm test` 155/155, typecheck, and `npm run build` passed.
+
+Skipped:
+- App drawers and the hero number still use the earlier CSS motion.
+
 ## 2026-12-29 — Round 12 part 2: story page polish
 
 Done:
