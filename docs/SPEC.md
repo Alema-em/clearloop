@@ -4,7 +4,7 @@
 An agent that follows a Dubai health-insurance case across patient, clinic and insurer: it prepares
 the file before the order is submitted, checks every step against the documented clocks with plain
 code, tells whoever owns the next action what to do, drafts the follow-up, asks a human before
-sending, and re-checks after every update. Unknown stays unknown.
+sending and re-checks after every update. Unknown stays unknown.
 
 ## Parties
 patient, clinic, insurer, regulator. All fictional: patient "Sara Demo", clinic "Palm Clinic (fictional)",
@@ -13,9 +13,9 @@ insurer "Northgate Health (fictional)" and a few more for the 25-case dataset.
 ## The three phases of one case
 1. BEFORE: at the physician's order, the agent computes what this insurer asks for this service
    (requirements table), compares to what is on file, says who holds each missing item, drafts requests
-   to patient and clinic, and submits only when the file is complete (or the human overrides).
+   to patient and clinic and submits only when the file is complete (or the human overrides).
 2. DURING: the referee. Clocks are checked on every event and on every simulated clock tick.
-3. AFTER: resubmission, payment clocks, and a proposal (never an automatic change) to update the
+3. AFTER: resubmission, payment clocks and a proposal (never an automatic change) to update the
    requirements table when the insurer asked for something the table did not list.
 
 ## Hero scenario (build this first, make it flawless)
@@ -36,7 +36,7 @@ Case DX-1042, elective outpatient MRI.
 9. Agent proposes adding "additional clinical report" to the requirements for this service, flagged for
    human review. It never edits the table itself.
 
-Two short scenarios: provider submits late (late_verified, provider owner), and missing timestamp
+Two short scenarios: provider submits late (late_verified, provider owner) and missing timestamp
 (cannot_verify, agent refuses to judge).
 
 ## Rules (data, not code) - all start verified:false
@@ -70,7 +70,7 @@ The agent only judges regulatory timing. It says so on screen.
 - Timeline: events with actor, time, source, provenance badge, evidence link.
 - Findings panel: outcome badge (on time, late verified, overdue unverified, cannot verify) and the reason.
 - Agent panel: proposed action card (draft text, Approve / Edit / Reject), audit log below.
-- Regulator tab: table of all 25 cases with clock breaches, filters, and recurring-delay counts.
+- Regulator tab: table of all 25 cases with clock breaches, filters and recurring-delay counts.
 
 ## Evaluation metrics (run with npm run eval)
 deadline calculation accuracy, unknown-state accuracy (refuses to judge when evidence missing),
@@ -83,8 +83,8 @@ UAE-hosted infrastructure and legal review of the UAE health-data law (Federal L
 The agent does not replace the regulator, decide medical necessity or adjudicate claims.
 
 ## Reference pattern from the Trip check project (read-only reference, do not copy code)
-The author's earlier project has a loop in C:\Users\Alema\OneDrive\Desktop\dubai\src\agent\loop.ts and a
-revision search in revise.ts. The pattern to re-implement here from scratch:
+The author's earlier project has a loop in the earlier project (src/agent/loop.ts) and a
+revision search (revise.ts). The pattern to re-implement here from scratch:
 check the current state with plain code; if something is wrong, search a small set of candidate fixes
 (max two revisions); only a "verified" result may replace an approved plan; "not verified" is a real,
 displayed outcome; every step is logged. If you cannot open those files, use this description.
