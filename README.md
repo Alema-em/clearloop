@@ -1,8 +1,8 @@
 # Clearloop
 
-Clearloop follows one synthetic Dubai health-insurance case and tells each party whose turn it is.
+Clearloop follows one synthetic Dubai health-insurance case from the physician's order through pre-authorisation. It checks the file against a requirements list, watches the documented clocks, names who has to act next and drafts the message. A person approves every send. The clocks, the findings and the next owner come from plain code. A language model, if one is configured, may only read an insurer's free text into a structured event or draft the wording. It cannot set a deadline or a status.
 
-Clearloop follows one health-insurance case from the physician's order through pre-authorisation. It checks the file against a requirements list, watches the documented clocks, names who has to act next and drafts the message. A person approves every send. The clocks, the findings and the next owner come from plain code. A language model, if one is configured, may only read an insurer's free text into a structured event or draft the wording. It cannot set a deadline or a status. All data is synthetic.
+Repository: https://github.com/Alema-em/clearloop
 
 ## Screens
 
@@ -20,7 +20,7 @@ Case screen at 1440 in light and dark:
 
 ## What is simulated
 
-Every patient, clinic, insurer and case is fictional. The screen shows a SIMULATED DATA badge. There is no login, no database and no connection to eClaimLink or to any real insurer. The parties reply from a script. All data is synthetic.
+Every patient, clinic, insurer and case is fictional. The screen shows a Simulated data badge. There is no login, no database and no connection to eClaimLink or to any real insurer. The parties reply from a script.
 
 ## How to run
 
