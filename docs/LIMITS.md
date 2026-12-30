@@ -22,7 +22,7 @@ What would close this: a reviewed integration plan, credentials kept out of the 
 
 ## Reader accuracy and caveats
 
-The mock reader scores 40/40 on the training messages. That training score can be inflated because the reader was improved against those known lines. The held-out score is 23/30. Misses include unseen document names, the word refuse and mixed lines such as "Approved, but the file is still incomplete." The language model reader was not scored because no key, endpoint and model were set. Both sets are small and hand-written. Model numbers for the reader, planner, drafter and explanations appear only after the owner runs `npm run eval:model` with a key. No tuning on the held-out file is allowed.
+The mock reader scores 40/40 on the training messages. That training score can be inflated because the reader was improved against those known lines. The held-out score is 23/30. Misses include unseen document names, the word refuse and mixed lines such as "Approved, but the file is still incomplete." The language model reader was not scored because no key, endpoint and model were set. Both sets are small and hand-written. Model numbers for the reader, planner, drafter and explanations appear only after `npm run eval:model` is run with a key. No tuning on the held-out file is allowed.
 
 What would close this: a larger held-out set written by someone else, a scored language-model run with keys kept in the environment and no further tuning on the current held-out file.
 
@@ -36,4 +36,4 @@ What would close this: a short session with a clinic reviewer and a phone check 
 
 The case screen is still about 2.7 screens tall at 1440 by 900. Morning documents still land at 09:00. The public host is not deployed.
 
-What would close this: another layout pass, scripted morning reply times that still keep the 16:00 demo path and a host from the owner's own account.
+What would close this: another layout pass, scripted morning reply times that still keep the 16:00 demo path and a public host.

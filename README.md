@@ -52,7 +52,7 @@ Only synthetic text may be sent to a language model. Real health data must never
 
 ## Unverified rules
 
-The clocks are copied from notes on Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC). The author has not read the full directive. Every rule in `src/domain/rules.json` has `verified: false`. An overdue clock is shown as overdue (unverified). The agent does not call it a violation. `info_request_pauses_insurer_clock` is unknown, so an unanswered information request makes the insurer clock `cannot_verify`. Rules from PD-05-2025 are unverified.
+The clocks are copied from notes on Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC). Every rule in `src/domain/rules.json` has `verified: false`. An overdue clock is shown as overdue (unverified). The agent does not call it a violation. `info_request_pauses_insurer_clock` is unknown, so an unanswered information request makes the insurer clock `cannot_verify`. Rules from PD-05-2025 are unverified.
 
 ## Evaluation
 
@@ -72,7 +72,7 @@ These numbers come from synthetic test cases. They show that the plain code matc
 
 The training reader score can be inflated because the mock reader was improved against those known messages. The held-out score is the more honest number. Full results are in `eval-report.md`.
 
-## What I would verify before real use
+## What to verify before real use
 
 - Access to eClaimLink and whether a prototype is allowed to connect at all.
 - The full text of the directive, so each clock can be marked verified or corrected.

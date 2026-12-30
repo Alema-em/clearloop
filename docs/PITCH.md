@@ -105,7 +105,7 @@ Bullets:
 
 Visual: Timing findings with "Rule not yet verified" on the 16:00 screen.
 
-Speaker notes: The current limits come from notes on the Dubai claims directive. The author has not marked any rule verified. The roadmap is to read the directive, check each clock and then update the table.
+Speaker notes: The current limits come from notes on the Dubai claims directive. No rule is marked verified. The roadmap is to read the directive, check each clock and then update the table.
 
 ## Slide 9. The ask
 
@@ -122,7 +122,7 @@ Speaker notes: The ask is practical. The clocks need a human check against the d
 
 ## Slide 10. Why the Youth category
 
-Headline: This is a student prototype that keeps the hard judgements in plain code.
+Headline: This is a youth prototype that keeps the hard judgements in plain code.
 
 Bullets:
 - The Youth category fits a first working agent with honest limits.

@@ -20,7 +20,7 @@ Click: Demo reset.
 
 Screen: 09:00 board with the physician order.
 
-Say: I will play the whole story. The agent will draft each step. A person still has to approve a send. For this recording the script approves the early drafts and stops at the escalation.
+Say: Play the whole story. The agent will draft each step. A person still has to approve a send. For this recording the script approves the early drafts and stops at the escalation.
 
 Click: Play the whole story.
 
@@ -52,7 +52,7 @@ Click: none. Play stops here.
 
 Screen: agent panel. Title: Ask Northgate Health to confirm the status of DX-1042. Approve is visible.
 
-Say: The agent drafts a status ask. Nothing leaves until someone approves. I will leave this draft unsent.
+Say: The agent drafts a status ask. Nothing leaves until someone approves. This draft stays unsent.
 
 Click: do not click Approve.
 

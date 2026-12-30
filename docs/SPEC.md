@@ -50,7 +50,7 @@ Two short scenarios: provider submits late (late_verified, provider owner) and m
 - delay fee 0.03% per day in specified cases; fines AED 10,000 / 20,000 / 50,000 by violation (informational only)
 - info_request_pauses_insurer_clock: UNKNOWN (must yield cannot_verify)
 Source for all: Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC), effective
-16 Nov 2025. The author has NOT read the full directive; every rule carries verified:false until checked.
+16 Nov 2025. Every rule carries verified:false until checked.
 
 ## What is AI and what is not
 - Plain deterministic code: clocks, state machine, findings, next-owner choice, readiness check.
@@ -83,7 +83,7 @@ UAE-hosted infrastructure and legal review of the UAE health-data law (Federal L
 The agent does not replace the regulator, decide medical necessity or adjudicate claims.
 
 ## Reference pattern from the Trip check project (read-only reference, do not copy code)
-The author's earlier project has a loop in the earlier project (src/agent/loop.ts) and a
+The earlier Trip check project has a loop (src/agent/loop.ts) and a
 revision search (revise.ts). The pattern to re-implement here from scratch:
 check the current state with plain code; if something is wrong, search a small set of candidate fixes
 (max two revisions); only a "verified" result may replace an approved plan; "not verified" is a real,

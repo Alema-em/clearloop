@@ -439,7 +439,7 @@ export function formatReport(result: EvalResult): string {
   lines.push("Every timing rule still has verified set to false. An overdue clock is overdue (unverified), not a confirmed violation.");
   lines.push("The review time for a fixture case is its latest recorded event. An insurer-silent case is reviewed 7 hours after receipt. The three scenarios are scored at the end of their scripts.");
   lines.push("Reader scores use 40 training messages and 30 held-out messages, all synthetic and hand-written. The mock reader is keyword-based, so paraphrases and unseen wording can miss. The training score can be inflated. The LLM reader is scored only when a key, endpoint and model are set.");
-  lines.push("Model numbers for the reader, planner, drafter and explanations appear only after the owner runs npm run eval:model with a key, an endpoint and a model name. No tuning on the held-out file is allowed.");
+  lines.push("Model numbers for the reader, planner, drafter and explanations appear only after npm run eval:model is run with a key, an endpoint and a model name. No tuning on the held-out file is allowed.");
   lines.push("");
   return lines.join("\n");
 }

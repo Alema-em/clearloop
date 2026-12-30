@@ -31,4 +31,4 @@ Sources: S1 Al Tamimi and Company article (31 Oct 2025, a law firm summary), S2 
 
 ## Safe wording for the pitch
 
-"The timing limits come from the Dubai directive as summarised by several independent sources. We have not yet checked them against the directive text, so Clearloop says overdue, unverified and never calls a breach. The one thing nobody states, whether an information request pauses the insurer's clock, the agent reports as unknown."
+"The timing limits come from the Dubai directive as summarised by several independent sources. They have not yet been checked against the directive text, so Clearloop says overdue, unverified and never calls a breach. The one thing nobody states, whether an information request pauses the insurer's clock, the agent reports as unknown."
