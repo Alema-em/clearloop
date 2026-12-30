@@ -168,6 +168,7 @@ export function CaseScreen() {
   const [view, setView] = useState<CaseView | null>(null);
   const [role, setRole] = useState<ScreenRole>("clinic");
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(true);
   const [showCaptions, setShowCaptions] = useState(false);
@@ -177,6 +178,7 @@ export function CaseScreen() {
   const [showAllClocks, setShowAllClocks] = useState(false);
   const autoRef = useRef(true);
   const lock = useRef(false);
+  const retryAction = useRef<(() => Promise<CaseView>) | null>(null);
   const playToken = useRef(0);
   const previousOwner = useRef<string | null>(null);
   const [ownerNote, setOwnerNote] = useState("");
@@ -245,15 +247,22 @@ export function CaseScreen() {
     };
   }, []);
 
-  async function run(task: () => Promise<CaseView>) {
+  async function run(task: () => Promise<CaseView>, fromAction = false) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
     setError(null);
+    if (fromAction) setActionError(null);
     try {
       setView(await task());
+      if (fromAction) retryAction.current = null;
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The request failed.");
+      const message = reason instanceof Error ? reason.message : "The request failed.";
+      setError(message);
+      if (fromAction) {
+        setActionError(message);
+        retryAction.current = task;
+      }
     } finally {
       lock.current = false;
       setBusy(false);
@@ -275,6 +284,8 @@ export function CaseScreen() {
     setPlaying(false);
     setRole("clinic");
     clearStoredSnapshot();
+    setActionError(null);
+    retryAction.current = null;
     return run(async () => request("/api/demo-reset"));
   }
 
@@ -365,6 +376,7 @@ export function CaseScreen() {
   const chip = heroStatusChip(focus.finding);
   const windowBox = focus.window;
   const proposed = primaryProposedAction(view.actions);
+  const settled = view.actions.some((action) => action.status === "sent" || action.status === "rejected");
   const explanation =
     role === "patient"
       ? patientNextStep(view.items)
@@ -538,7 +550,7 @@ export function CaseScreen() {
         </section>
       )}
 
-      {seesDrafts && proposed ? (
+      {seesDrafts && (proposed || settled || actionError) ? (
         <div className="agent-slot" ref={agentRef}>
           <AgentPanel
             actions={view.actions}
@@ -546,6 +558,11 @@ export function CaseScreen() {
             events={view.events}
             busy={busy}
             plannerLabel={view.planner.label}
+            error={actionError}
+            onRetry={() => {
+              const task = retryAction.current;
+              if (task) void run(task, true);
+            }}
             onApprove={(id, body) =>
               run(async () => {
                 const current = view.actions.find((action) => action.id === id);
@@ -555,14 +572,20 @@ export function CaseScreen() {
                 let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER, body });
                 if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
                 return next;
-              })
+              }, true)
             }
-            onEdit={(id, body) => change(`/api/action/${encodeURIComponent(id)}/edit`, { body })}
+            onEdit={(id, body) =>
+              run(async () => request(`/api/action/${encodeURIComponent(id)}/edit`, { body }), true)
+            }
             onReject={(id) =>
-              change(`/api/action/${encodeURIComponent(id)}/reject`, {
-                who: APPROVER,
-                reason: "rejected from the case screen",
-              })
+              run(
+                async () =>
+                  request(`/api/action/${encodeURIComponent(id)}/reject`, {
+                    who: APPROVER,
+                    reason: "rejected from the case screen",
+                  }),
+                true,
+              )
             }
           />
         </div>

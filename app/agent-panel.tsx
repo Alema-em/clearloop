@@ -17,10 +17,15 @@ type AgentPanelProps = {
   onEdit: (id: string, body: string) => void;
   onReject: (id: string) => void;
   plannerLabel?: string;
+  error?: string | null;
+  onRetry?: () => void;
 };
 
 export function AgentPanel(props: AgentPanelProps) {
   const proposed = props.actions.filter((action) => action.status === "proposed");
+  const settled = [...props.actions]
+    .reverse()
+    .find((action) => action.status === "sent" || action.status === "rejected");
   const escalationWaiting = proposed.some((action) => action.kind === "escalate");
   const primary = proposed.filter((action) => !(escalationWaiting && action.kind === "propose_requirement_update"));
   const secondary = proposed.filter((action) => escalationWaiting && action.kind === "propose_requirement_update");
@@ -30,6 +35,7 @@ export function AgentPanel(props: AgentPanelProps) {
       <div className="agent-strip">
         <p className="agent-kicker">The agent proposes</p>
       </div>
+      {settled ? <SettledCard action={settled} /> : null}
       {primary.map((action) => (
         <ActionCard
           key={action.id}
@@ -56,8 +62,34 @@ export function AgentPanel(props: AgentPanelProps) {
           />
         </details>
       ))}
+      {props.error ? (
+        <div className="action-error" role="alert">
+          <p>{props.error}</p>
+          {props.onRetry ? (
+            <button type="button" disabled={props.busy} onClick={props.onRetry}>
+              Try again
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <p className="agent-footer">Nothing leaves until you approve.</p>
     </aside>
+  );
+}
+
+function SettledCard(props: { action: ViewAction }) {
+  const { action } = props;
+  const titleId = `action-${action.id}`;
+  const status = action.status === "sent" ? "Sent (simulated)" : "Rejected";
+  return (
+    <article className={`action is-${action.status}`} aria-labelledby={titleId}>
+      <p className="settled-status">{status}</p>
+      <h2 id={titleId}>{action.subject}</h2>
+      <p className="draft-route">
+        To {partyLabel(action.toParty)} · From Clearloop agent
+      </p>
+      <p className="settled-body">{action.body}</p>
+    </article>
   );
 }
 

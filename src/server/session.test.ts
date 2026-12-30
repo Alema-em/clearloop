@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   advanceHours,
   approveAction,
+  editAction,
   loadNamedScenario,
   openFixtureCase,
   playInsurer,
@@ -146,6 +147,29 @@ test("approvals and the audit log stay complete after a snapshot restore", async
   const rejectedRestored = readState(rejected.snapshot);
   assert.equal(rejectedRestored.actions.find((action) => action.id === waiting.id)?.status, "rejected");
   assert.equal(rejectedRestored.audit.some((entry) => entry.step === "reject"), true);
+});
+
+test("approve, edit and reject work through the snapshot state flow", async () => {
+  let view = await step(startHero());
+  const first = view.actions.find((action) => action.status === "proposed");
+  assert.ok(first);
+  const edited = "Please send the Referral letter for case DX-1042. Edited in the snapshot flow.";
+  view = editAction(view.snapshot, first.id, edited);
+  assert.equal(view.actions.find((action) => action.id === first.id)?.body, edited);
+  assert.equal(view.audit.some((entry) => entry.step === "edit"), true);
+  view = approveAction(view.snapshot, first.id, "demo reviewer", edited);
+  assert.equal(view.actions.find((action) => action.id === first.id)?.status, "sent");
+  assert.equal(view.audit.some((entry) => entry.step === "approve"), true);
+  assert.equal(view.audit.some((entry) => entry.step === "sent"), true);
+  assert.equal(view.snapshot.world.sent.length, 1);
+  assert.equal(view.actions.find((action) => action.id === first.id)?.sentAt !== null, true);
+  view = await step(view);
+  const second = view.actions.find((action) => action.status === "proposed");
+  assert.ok(second);
+  view = rejectAction(view.snapshot, second.id, "demo reviewer", "not this draft");
+  assert.equal(view.actions.find((action) => action.id === second.id)?.status, "rejected");
+  assert.equal(view.audit.some((entry) => entry.step === "reject"), true);
+  assert.equal(view.snapshot.world.sent.length, 1);
 });
 
 test("demo reset returns a fresh hero snapshot", () => {

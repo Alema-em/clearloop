@@ -927,6 +927,33 @@ textarea {
   font-size: 14px;
 }
 
+.settled-status {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.action.is-sent .settled-status {
+  color: var(--ok);
+}
+
+.settled-body {
+  margin: var(--space-3) 0 0;
+  white-space: pre-wrap;
+}
+
+.action-error {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border: 1px solid var(--late);
+  border-radius: var(--radius-card);
+}
+
+.action-error p {
+  margin: 0 0 var(--space-2);
+  color: var(--late);
+}
+
 .site-footer {
   margin: 0.5rem 0 0;
   color: var(--muted);

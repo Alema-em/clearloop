@@ -17,6 +17,7 @@ scripts/run-al[l].ps1
 scripts/measure-bundle.mjs
 scripts/unused-css.mjs
 docs/OVERNIGHT-REPORT.md
+docs/OVERNIGHT-2-NOTES.md
 docs/REVIEW-CHECKLIST.md
 docs/ROUND*-REPORT.md
 docs/screenshots/*
