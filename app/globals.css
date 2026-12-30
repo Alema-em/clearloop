@@ -1734,6 +1734,17 @@ th button {
   color: var(--ink);
 }
 
+.story-footer a.story-repo {
+  color: var(--muted);
+}
+
+.story-step-detail {
+  margin: var(--space-3) 0 0;
+  max-width: 32rem;
+  color: var(--muted);
+  font-size: var(--small);
+}
+
 @media (min-width: 1024px) {
   .story-poster-ring {
     inset: 16% 6% 14% 46%;
@@ -1875,6 +1886,7 @@ th button {
 .sim-tag {
   display: none;
   margin: var(--space-2) 0 0;
+  padding: 0 var(--pad);
   font-size: var(--small);
   color: var(--muted);
 }

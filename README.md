@@ -2,7 +2,7 @@
 
 Clearloop follows one synthetic Dubai health-insurance case from the physician's order through pre-authorisation. It checks the file against a requirements list, watches the documented clocks, names who has to act next and drafts the message. A person approves every send. The clocks, the findings and the next owner come from plain code. A language model, if one is configured, may only read an insurer's free text into a structured event or draft the wording. It cannot set a deadline or a status.
 
-Repository: https://github.com/Alema-em/clearloop
+Repository: [https://github.com/Alema-em/clearloop](https://github.com/Alema-em/clearloop)
 
 ## Screens
 

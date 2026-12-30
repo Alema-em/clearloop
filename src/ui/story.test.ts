@@ -7,6 +7,7 @@ import {
   STORY_NUMBERS_NOTE,
   STORY_PROMISES,
   STORY_REPO_URL,
+  STORY_STEP_DETAILS,
   STORY_STEPS,
   STORY_SUB,
 } from "./story";
@@ -15,6 +16,10 @@ test("the story page keeps the honest v3 lines", () => {
   assert.equal(STORY_HEADLINE, "Every approval is a relay.");
   assert.match(STORY_SUB, /whose turn it is/);
   assert.equal(STORY_STEPS.length, 4);
+  assert.equal(STORY_STEP_DETAILS.length, 4);
+  assert.match(STORY_STEP_DETAILS[3], /6 hours/);
+  assert.match(STORY_STEP_DETAILS[3], /clock, not the claim/);
+  assert.doesNotMatch(STORY_STEP_DETAILS.join(" "), /verified: true/);
   assert.equal(STORY_PROMISES.length, 3);
   assert.deepEqual(
     STORY_NUMBERS.map((item) => item.value),
@@ -23,5 +28,5 @@ test("the story page keeps the honest v3 lines", () => {
   assert.match(STORY_NUMBERS_NOTE, /synthetic/);
   assert.match(STORY_FOOTER, /unverified/);
   assert.doesNotMatch(STORY_FOOTER, /verified: true/);
-  assert.equal(STORY_REPO_URL, "");
+  assert.equal(STORY_REPO_URL, "https://github.com/Alema-em/clearloop");
 });

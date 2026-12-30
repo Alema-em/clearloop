@@ -15,6 +15,7 @@ import {
   STORY_NUMBERS_NOTE,
   STORY_PROMISES,
   STORY_REPO_URL,
+  STORY_STEP_DETAILS,
   STORY_STEPS,
   STORY_SUB,
 } from "../src/ui/story";
@@ -88,6 +89,7 @@ export default function StoryPage() {
           <div className="story-how-pin">
             <p className="quiet">How it works</p>
             <h2>{STORY_STEPS[step]}</h2>
+            <p className="story-step-detail">{STORY_STEP_DETAILS[step]}</p>
             <ol className="story-steps">
               {STORY_STEPS.map((line, index) => (
                 <li key={line} className={index === step ? "is-current" : ""}>
@@ -143,7 +145,7 @@ export default function StoryPage() {
           {STORY_REPO_URL ? (
             <>
               {" · "}
-              <a href={STORY_REPO_URL}>Repository</a>
+              <a className="story-repo" href={STORY_REPO_URL}>Repository</a>
             </>
           ) : null}
         </p>

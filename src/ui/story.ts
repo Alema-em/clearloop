@@ -9,6 +9,13 @@ export const STORY_STEPS = [
   "Plain code checks the clocks. If it cannot verify, it says so.",
 ] as const;
 
+export const STORY_STEP_DETAILS = [
+  "DX-1042 starts at 09:00 with a physician order. The clinic then has 1 hour to submit.",
+  "Palm Clinic sends the MRI request. Clearloop moves the next action to Northgate Health.",
+  "Northgate Health may ask for a report that is not on the requirements list.",
+  "The insurer has 6 hours for an elective outpatient request. Clearloop checks the clock, not the claim.",
+] as const;
+
 export const STORY_PROMISES = [
   "Plain code decides deadlines.",
   "A person approves everything.",
@@ -24,5 +31,4 @@ export const STORY_NUMBERS = [
 
 export const STORY_NUMBERS_NOTE = "These are our own synthetic tests. They are not real-world accuracy.";
 export const STORY_FOOTER = "Simulated data. Rules from PD-05-2025 are unverified.";
-// Fill in when the public repository is published. Leave empty until then.
-export const STORY_REPO_URL = "";
+export const STORY_REPO_URL = "https://github.com/Alema-em/clearloop";
