@@ -1,11 +1,11 @@
 export const STORY_HEADLINE = "Every approval is a relay.";
 export const STORY_SUB =
-  "Clearloop follows one health insurance case across the patient, the clinic, the insurer and the regulator, and tells you whose turn it is.";
+  "Clearloop follows one health insurance case across the patient, the clinic, the insurer and the regulator and tells you whose turn it is.";
 
 export const STORY_STEPS = [
   "The order starts the clock.",
   "The clinic submits. The baton moves.",
-  "The insurer replies, or asks for more.",
+  "The insurer replies or asks for more.",
   "Plain code checks the clocks. If it cannot verify, it says so.",
 ] as const;
 

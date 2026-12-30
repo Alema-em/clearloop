@@ -9,7 +9,7 @@ export type ActionKind =
 
 export type ActionStatus = "proposed" | "approved" | "rejected" | "sent" | "accepted";
 
-/** A review queue. Not a party, and never a message recipient. */
+/** A review queue. Not a party and never a message recipient. */
 export const HUMAN_REVIEW_QUEUE = "human_review";
 export type ReviewQueue = typeof HUMAN_REVIEW_QUEUE;
 

@@ -72,7 +72,7 @@ export function validateReaderOutput(input: unknown, message: string): ReaderRes
   }
   if (!isRecord(input)) return { ok: false, reason: "reader output must be an object" };
   if (hasForbidden(input)) {
-    return { ok: false, reason: "reader output must not set a time, deadline, or status" };
+    return { ok: false, reason: "reader output must not set a time, deadline or status" };
   }
   if (input.ok === false) {
     return { ok: false, reason: typeof input.reason === "string" && input.reason.trim() !== "" ? input.reason : "unreadable message" };

@@ -19,7 +19,7 @@ function heroCase() {
 const ACTION = { kind: "request_item" as const, caseId: "DX-1042", toParty: "clinic" as const };
 const CONTEXT = { caseData: heroCase(), itemLabel: "Referral letter" };
 
-test("the draft checker rejects accusation words, a changed label, and a new number", () => {
+test("the draft checker rejects accusation words, a changed label and a new number", () => {
   const facts = draftFacts(ACTION, CONTEXT);
   assert.equal(
     checkDraft({ subject: "DX-1042", body: "Please send the Referral letter. The clinic violated the rule." }, facts).ok,

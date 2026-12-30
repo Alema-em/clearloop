@@ -31,7 +31,7 @@ function responseRule(caseData: Case): string {
   return "insurer_response_elective_outpatient";
 }
 
-test("directory, requirements, and 25 cases validate", () => {
+test("directory, requirements and 25 cases validate", () => {
   const directory = loadDirectory();
   assert.equal(directory.provenance, "synthetic");
   assert.equal(directory.insurers.length, 5);

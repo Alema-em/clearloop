@@ -5,7 +5,7 @@ const PAST_UNVERIFIED =
   "past the limit, but this rule is not yet verified against the directive";
 
 const PAUSE_UNKNOWN =
-  "Whether an information request pauses the insurer clock is unknown, and an information request is still unanswered.";
+  "Whether an information request pauses the insurer clock is unknown and an information request is still unanswered.";
 
 function addToClock(start: Date, amount: number, unit: Rule["unit"]): Date {
   if (unit === "hours") {

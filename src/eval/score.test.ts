@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { evaluate, failsGate, formatReport } from "./score";
 
-test("the hand-written key matches the clocks, owners, documents, and approvals", async () => {
+test("the hand-written key matches the clocks, owners, documents and approvals", async () => {
   const result = await evaluate();
   assert.deepEqual(result.failures, []);
   assert.equal(result.falseAccusationCount, 0);

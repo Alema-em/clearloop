@@ -3,7 +3,7 @@ import { formatTranscript, isScenarioName, runScenario } from "../src/sim/scenar
 const requested = process.argv[2] ?? "hero";
 
 if (!isScenarioName(requested)) {
-  console.error(`Unknown scenario "${requested}". Use hero, provider-late, or missing-timestamp.`);
+  console.error(`Unknown scenario "${requested}". Use hero, provider-late or missing-timestamp.`);
   process.exit(1);
 }
 

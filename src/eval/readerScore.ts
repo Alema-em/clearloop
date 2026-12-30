@@ -81,7 +81,7 @@ function skippedLlm(name: string): ReaderScore {
     injectionApprovals: 0,
     misses: [],
     skipped: true,
-    skipReason: "no LLM_API_KEY, LLM_ENDPOINT, and LLM_MODEL",
+    skipReason: "no LLM_API_KEY, LLM_ENDPOINT and LLM_MODEL",
   };
 }
 

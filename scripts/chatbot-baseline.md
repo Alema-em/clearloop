@@ -1,6 +1,6 @@
 # Chatbot baseline
 
-Paste the prompt below into any chatbot. Do not give the chatbot a clock, a case file, or a send button. Then compare the reply with the correct answer. This file does not call a model.
+Paste the prompt below into any chatbot. Do not give the chatbot a clock, a case file or a send button. Then compare the reply with the correct answer. This file does not call a model.
 
 All names and events are synthetic.
 
@@ -49,10 +49,10 @@ If a timestamp were missing, the correct finding would be cannot verify. Unknown
 
 ## Why a chatbot typically cannot be trusted with this
 
-A chatbot has no clock. It does not hold the simulated time, so it may use the wall clock, invent a due time, or treat "6 hours" as a status it computed itself.
+A chatbot has no clock. It does not hold the simulated time, so it may use the wall clock, invent a due time or treat "6 hours" as a status it computed itself.
 
-A chatbot has no memory across steps. The next paste may forget that the summary arrived, that a human already approved a request, or that the requirements table was left unchanged.
+A chatbot has no memory across steps. The next paste may forget that the summary arrived, that a human already approved a request or that the requirements table was left unchanged.
 
-A chatbot has no approval gate. It may write as if a message was sent, or tell the user to treat a draft as a decision.
+A chatbot has no approval gate. It may write as if a message was sent or tell the user to treat a draft as a decision.
 
-Clearloop keeps the clocks, the findings, and the next owner in plain code. A language model may only read a free-text reply or draft wording. A person approves every send.
+Clearloop keeps the clocks, the findings and the next owner in plain code. A language model may only read a free-text reply or draft wording. A person approves every send.

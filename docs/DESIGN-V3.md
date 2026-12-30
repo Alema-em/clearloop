@@ -13,7 +13,7 @@ Reference mood (principles only, never copy a layout, image or brand): big confi
 
 ## 2. Principles
 
-- One question per screen. Case screen: **Whose turn is it, and is it late?** Everything else is secondary.
+- One question per screen. Case screen: **Whose turn is it and is it late?** Everything else is secondary.
 - Progressive disclosure. Show the answer first. Details open on demand.
 - Sentence case everywhere. No all-caps headlines, no italics, no serif.
 - Mono type only for times and numbers.
@@ -60,11 +60,11 @@ Same header and hero pattern. A calm table of cases with one status chip each. C
 
 Honest, short, no hype. Sections:
 
-1. **Hero.** Display line: "Every approval is a relay." Sub line: "Clearloop follows one health insurance case across the patient, the clinic, the insurer and the regulator, and tells you whose turn it is." Primary button "See the live case" (to `/app`). Secondary "How it works" (scrolls). The 3D scene sits behind and beside the text.
+1. **Hero.** Display line: "Every approval is a relay." Sub line: "Clearloop follows one health insurance case across the patient, the clinic, the insurer and the regulator and tells you whose turn it is." Primary button "See the live case" (to `/app`). Secondary "How it works" (scrolls). The 3D scene sits behind and beside the text.
 2. **How it works,** a pinned scroll story of four steps with the 3D scene reacting:
    - The order starts the clock.
    - The clinic submits. The baton moves.
-   - The insurer replies, or asks for more.
+   - The insurer replies or asks for more.
    - Plain code checks the clocks. If it cannot verify, it says so.
 3. **Three promises.** Plain code decides deadlines. A person approves everything. Unknown stays "cannot verify".
 4. **Honest numbers.** Four number tiles (127/127, 25/25, 82/82, 23/30 held-out) with a one-line note that these are our own synthetic tests.
@@ -73,7 +73,7 @@ Honest, short, no hype. Sections:
 ### 3D scene
 
 - Libraries: `three`, `@react-three/fiber`, `@react-three/drei`. Dynamic import with `ssr: false`. Load only on `/`. Show a static poster image (or CSS gradient with four dots) until it is ready and whenever WebGL is missing.
-- Objects: four soft rounded nodes on a loose ring (patient, clinic, insurer, regulator, each in its party colour, matte with subtle glass), thin guide curves between them, and one glowing capsule baton in the accent colour travelling along the curves with easing. Soft studio lighting. Light theme gets a bright backdrop, dark theme a deep one with a faint glow.
+- Objects: four soft rounded nodes on a loose ring (patient, clinic, insurer, regulator, each in its party colour, matte with subtle glass), thin guide curves between them and one glowing capsule baton in the accent colour travelling along the curves with easing. Soft studio lighting. Light theme gets a bright backdrop, dark theme a deep one with a faint glow.
 - Motion: the baton loops slowly in the hero. In the pinned story, scroll progress drives the baton and a gentle camera move. Smooth, never jumpy. Use damping.
 - Respect `prefers-reduced-motion`: no camera motion, no loop, show a still frame and let the step text change instead.
 - Performance: cap device pixel ratio at 2, pause rendering when the tab or canvas is offscreen, no heavy textures, no models over 200 KB, no post-processing. Phones get a simplified scene (fewer segments, no shadows). Target: smooth on a mid-range phone.

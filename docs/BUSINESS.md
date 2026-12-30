@@ -15,7 +15,7 @@ The directive took effect on 16 November 2025 and put binding clocks on everyone
 Start with one clinic that already handles many pre-authorisations. Prove one number: hours saved per week or clocks missed per month. Use the Dubai Chamber mentorship to meet clinics and a claims management entity.
 
 ## Why an agent and not a dashboard
-A dashboard shows delay after the fact. An agent keeps the case, knows who owns the next step and drafts the message, and a human approves it. The approval gate and the audit log are what make it usable in a regulated setting.
+A dashboard shows delay after the fact. An agent keeps the case, knows who owns the next step and drafts the message and a human approves it. The approval gate and the audit log are what make it usable in a regulated setting.
 
 ## Risks we state openly
 - Rules not yet checked against the directive text.

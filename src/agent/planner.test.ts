@@ -22,7 +22,7 @@ test("the deterministic planner asks the clinic for the missing referral", () =>
   assert.equal(plan.args.item, "referral_letter");
 });
 
-test("the validator blocks a send, a deadline, and a missing evidence ref", () => {
+test("the validator blocks a send, a deadline and a missing evidence ref", () => {
   const state = compactPlannerInput(hero(), new Date("2026-04-06T09:00:00.000Z"), []);
   assert.equal(
     validatePlannerOutput(

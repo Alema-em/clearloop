@@ -171,7 +171,7 @@ test("the window readout uses the checker due time and does not invent one", () 
   const unknown = windowReadout("2026-04-06T16:00:00.000Z", [
     finding({
       outcome: "cannot_verify",
-      reason: "Whether an information request pauses the insurer clock is unknown, and an information request is still unanswered.",
+      reason: "Whether an information request pauses the insurer clock is unknown and an information request is still unanswered.",
       dueAt: null,
     }),
   ]);

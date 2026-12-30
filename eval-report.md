@@ -32,9 +32,9 @@ The mock reader missed these held-out cases:
 - H14: expected other, got decision_denied. "The request is not denied and not approved."
 - H26: expected info_requested, got other. "Please send the prior MRI images."
 
-The training score can be inflated. The mock reader was improved against the training categories, and those 40 messages were already known. The held-out score is the more honest number. The held-out file was written before the reader change. After the first held-out score, one injection was read as approved, so the injection guard was widened. No other held-out miss was used to change the reader.
+The training score can be inflated. The mock reader was improved against the training categories and those 40 messages were already known. The held-out score is the more honest number. The held-out file was written before the reader change. After the first held-out score, one injection was read as approved, so the injection guard was widened. No other held-out miss was used to change the reader.
 
-LLM reader: skipped (no LLM_API_KEY, LLM_ENDPOINT, and LLM_MODEL).
+LLM reader: skipped (no LLM_API_KEY, LLM_ENDPOINT and LLM_MODEL).
 
 No mismatches against the hand-written key.
 
@@ -43,5 +43,5 @@ No mismatches against the hand-written key.
 The data is synthetic and hand-built, so these numbers show the logic is correct, not real-world accuracy.
 Every timing rule still has verified set to false. An overdue clock is overdue (unverified), not a confirmed violation.
 The review time for a fixture case is its latest recorded event. An insurer-silent case is reviewed 7 hours after receipt. The three scenarios are scored at the end of their scripts.
-Reader scores use 40 training messages and 30 held-out messages, all synthetic and hand-written. The mock reader is keyword-based, so paraphrases and unseen wording can miss. The training score can be inflated. The LLM reader is scored only when a key, endpoint, and model are set.
-Model numbers for the reader, planner, drafter, and explanations appear only after the owner runs npm run eval:model with a key, an endpoint, and a model name. No tuning on the held-out file is allowed.
+Reader scores use 40 training messages and 30 held-out messages, all synthetic and hand-written. The mock reader is keyword-based, so paraphrases and unseen wording can miss. The training score can be inflated. The LLM reader is scored only when a key, endpoint and model are set.
+Model numbers for the reader, planner, drafter and explanations appear only after the owner runs npm run eval:model with a key, an endpoint and a model name. No tuning on the held-out file is allowed.

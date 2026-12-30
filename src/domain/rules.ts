@@ -86,7 +86,7 @@ export function validateRules(input: unknown): Rule[] {
       fail(id, "verified must be a boolean");
     }
     if (typeof entry.evidenceLevel !== "string" || !EVIDENCE_LEVELS.has(entry.evidenceLevel as EvidenceLevel)) {
-      fail(id, "evidenceLevel must be corroborated, single_source, or unknown");
+      fail(id, "evidenceLevel must be corroborated, single_source or unknown");
     }
     if (!Array.isArray(entry.sources)) {
       fail(id, "sources must be an array");
@@ -97,7 +97,7 @@ export function validateRules(input: unknown): Rule[] {
       }
     }
     if (typeof entry.kind !== "string" || !KINDS.has(entry.kind as RuleKind)) {
-      fail(id, "kind must be clock, informational, or modifier");
+      fail(id, "kind must be clock, informational or modifier");
     }
     const kind = entry.kind as RuleKind;
     let amount: number | null;

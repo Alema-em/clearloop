@@ -410,7 +410,7 @@ export function formatReport(result: EvalResult): string {
     }
   }
   lines.push("");
-  lines.push("The training score can be inflated. The mock reader was improved against the training categories, and those 40 messages were already known. The held-out score is the more honest number. The held-out file was written before the reader change. After the first held-out score, one injection was read as approved, so the injection guard was widened. No other held-out miss was used to change the reader.");
+  lines.push("The training score can be inflated. The mock reader was improved against the training categories and those 40 messages were already known. The held-out score is the more honest number. The held-out file was written before the reader change. After the first held-out score, one injection was read as approved, so the injection guard was widened. No other held-out miss was used to change the reader.");
   lines.push("");
   if (result.readers.llm.skipped) {
     lines.push(`LLM reader: skipped (${result.readers.llm.skipReason}).`);
@@ -438,8 +438,8 @@ export function formatReport(result: EvalResult): string {
   lines.push("The data is synthetic and hand-built, so these numbers show the logic is correct, not real-world accuracy.");
   lines.push("Every timing rule still has verified set to false. An overdue clock is overdue (unverified), not a confirmed violation.");
   lines.push("The review time for a fixture case is its latest recorded event. An insurer-silent case is reviewed 7 hours after receipt. The three scenarios are scored at the end of their scripts.");
-  lines.push("Reader scores use 40 training messages and 30 held-out messages, all synthetic and hand-written. The mock reader is keyword-based, so paraphrases and unseen wording can miss. The training score can be inflated. The LLM reader is scored only when a key, endpoint, and model are set.");
-  lines.push("Model numbers for the reader, planner, drafter, and explanations appear only after the owner runs npm run eval:model with a key, an endpoint, and a model name. No tuning on the held-out file is allowed.");
+  lines.push("Reader scores use 40 training messages and 30 held-out messages, all synthetic and hand-written. The mock reader is keyword-based, so paraphrases and unseen wording can miss. The training score can be inflated. The LLM reader is scored only when a key, endpoint and model are set.");
+  lines.push("Model numbers for the reader, planner, drafter and explanations appear only after the owner runs npm run eval:model with a key, an endpoint and a model name. No tuning on the held-out file is allowed.");
   lines.push("");
   return lines.join("\n");
 }

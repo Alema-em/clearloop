@@ -59,7 +59,7 @@ test("a cannot_verify draft stays neutral and quotes the reason", () => {
       finding: {
         ruleId: "insurer_response_elective_outpatient",
         outcome: "cannot_verify",
-        reason: "Whether an information request pauses the insurer clock is unknown, and an information request is still unanswered.",
+        reason: "Whether an information request pauses the insurer clock is unknown and an information request is still unanswered.",
         evidenceRefs: [],
         ownerParty: "clinic",
         dueAt: null,

@@ -55,7 +55,7 @@ test("approve clicks and a 7 hour jump reach the escalation still unsent", async
   );
 });
 
-test("a typed insurer reply becomes an event, and an unreadable reply changes nothing", async () => {
+test("a typed insurer reply becomes an event and an unreadable reply changes nothing", async () => {
   let view = loadNamedScenario("hero");
   view = await stepCase(view.caseId);
   const before = view.events.map((event) => event.id);

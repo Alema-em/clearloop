@@ -102,7 +102,7 @@ const EXPLAIN_SYSTEM = [
   "Return JSON only: {\"patient\":\"...\",\"clinic\":\"...\",\"insurer\":\"...\",\"regulator\":\"...\"}.",
   "Each value is 3 or 4 sentences.",
   "Use only numbers and times that appear in the findings.",
-  "Do not set a deadline, a finding, or a status.",
+  "Do not set a deadline, a finding or a status.",
   "The patient view must be readable by a 12 year old and must not give medical or coverage advice.",
 ].join(" ");
 

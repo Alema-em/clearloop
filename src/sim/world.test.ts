@@ -113,7 +113,7 @@ test("a live insurer reply lands in the inbox and reset clears it", () => {
   assert.equal(world.inbox().length, 0);
 });
 
-test("reset restores the clock, the case, and the messages", () => {
+test("reset restores the clock, the case and the messages", () => {
   const world = heroWorld();
   world.send(approved({ id: "m-referral", to: "clinic", body: "Please send the Referral letter." }));
   world.advance(6);

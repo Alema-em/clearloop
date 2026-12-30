@@ -111,12 +111,12 @@
       },
       "llm": {
         "skipped": true,
-        "reason": "no LLM_API_KEY, LLM_ENDPOINT, and LLM_MODEL"
+        "reason": "no LLM_API_KEY, LLM_ENDPOINT and LLM_MODEL"
       }
     },
     "llm": {
       "skipped": true,
-      "reason": "no LLM_API_KEY, LLM_ENDPOINT, and LLM_MODEL"
+      "reason": "no LLM_API_KEY, LLM_ENDPOINT and LLM_MODEL"
     }
   },
   "limits": "The data is synthetic and hand-built, so these numbers show the logic is correct, not real-world accuracy."

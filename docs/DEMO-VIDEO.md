@@ -4,7 +4,7 @@ Synthetic data only. Record the live app. Use Play the whole story.
 
 Window: 1440 by 900. Hide the browser toolbar. No personal data on screen.
 
-Take screenshots and recordings from a production build: `npm run build`, then `npm start`. Do not record `npm run dev`. The development server can show a Next.js badge, and that badge is not part of the demo.
+Take screenshots and recordings from a production build: `npm run build`, then `npm start`. Do not record `npm run dev`. The development server can show a Next.js badge and that badge is not part of the demo.
 
 ## Shot list
 
@@ -71,7 +71,7 @@ Click: Regulator.
 - Hide the browser toolbar and any bookmark bar.
 - Set the window to 1440 by 900 if the board labels need to stay readable.
 - Confirm the SIMULATED DATA badge is in frame.
-- Confirm no personal email, file path, or real name is on screen.
+- Confirm no personal email, file path or real name is on screen.
 - Leave the language model off. The header should say Language model: off (mock).
 - Start from Demo reset so the clock is 09:00.
 - Use Play the whole story. Do not approve the final escalation.
