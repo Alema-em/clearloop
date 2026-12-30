@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { rejectAction } from "../../../../../src/server/session";
+import { snapshotFromBody } from "../../../../../src/server/snapshot";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -16,7 +17,7 @@ export async function POST(request: Request, context: RouteContext) {
     return Response.json({ error: "reason is required" }, { status: 400 });
   }
   try {
-    return Response.json(rejectAction(decodeURIComponent(id), who, reason));
+    return Response.json(rejectAction(snapshotFromBody(body), decodeURIComponent(id), who, reason));
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not reject the action";
     return Response.json({ error: message }, { status: 400 });

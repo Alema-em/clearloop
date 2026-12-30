@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { approveAction } from "../../../../../src/server/session";
+import { snapshotFromBody } from "../../../../../src/server/snapshot";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -13,7 +14,9 @@ export async function POST(request: Request, context: RouteContext) {
     return Response.json({ error: "who is required" }, { status: 400 });
   }
   try {
-    return Response.json(approveAction(decodeURIComponent(id), who, typeof shown === "string" ? shown : undefined));
+    return Response.json(
+      approveAction(snapshotFromBody(body), decodeURIComponent(id), who, typeof shown === "string" ? shown : undefined),
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not approve the action";
     return Response.json({ error: message }, { status: 400 });

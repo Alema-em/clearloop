@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { editAction } from "../../../../../src/server/session";
+import { snapshotFromBody } from "../../../../../src/server/snapshot";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -12,7 +13,7 @@ export async function POST(request: Request, context: RouteContext) {
     return Response.json({ error: "body is required" }, { status: 400 });
   }
   try {
-    return Response.json(editAction(decodeURIComponent(id), body));
+    return Response.json(editAction(snapshotFromBody(payload), decodeURIComponent(id), body));
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not edit the draft";
     return Response.json({ error: message }, { status: 400 });

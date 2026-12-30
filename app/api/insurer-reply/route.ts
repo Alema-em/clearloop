@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { playInsurer } from "../../../src/server/session";
+import { snapshotFromBody } from "../../../src/server/snapshot";
 
 export async function POST(request: Request) {
   await connection();
@@ -9,7 +10,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "body is required" }, { status: 400 });
   }
   try {
-    return Response.json(await playInsurer(body));
+    return Response.json(await playInsurer(snapshotFromBody(payload), body));
   } catch (error) {
     const message = error instanceof Error ? error.message : "The reader could not understand that message. Nothing was changed.";
     return Response.json({ error: message }, { status: 400 });

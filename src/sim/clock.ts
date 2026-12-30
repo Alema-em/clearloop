@@ -25,4 +25,12 @@ export class SimClock {
   reset(): void {
     this.current = this.origin;
   }
+
+  restore(now: Date): void {
+    const time = now.getTime();
+    if (Number.isNaN(time)) {
+      throw new Error("clock restore is not a valid time");
+    }
+    this.current = time;
+  }
 }

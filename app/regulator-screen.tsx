@@ -7,6 +7,8 @@ import type { LanguageModelStatus } from "../src/reader/config";
 import { partyLabel } from "../src/ui/badges";
 import { formatHeroClock, regulatorHeadline } from "../src/ui/display";
 import { formatHoursPastDue } from "../src/ui/hours";
+import { isDemoSnapshot } from "../src/server/snapshot";
+import { readStoredSnapshot, writeStoredSnapshot } from "../src/ui/demo-store";
 import { CASE_PATH, casePath } from "../src/ui/routes";
 
 type RegulatorView = RegulatorSummary & { languageModel: LanguageModelStatus };
@@ -39,10 +41,22 @@ export function RegulatorScreen() {
   const [outcome, setOutcome] = useState("all");
   const [insurer, setInsurer] = useState("all");
 
+  function rememberSnapshot(payload: unknown): void {
+    if (payload && typeof payload === "object" && "snapshot" in payload && isDemoSnapshot(payload.snapshot)) {
+      writeStoredSnapshot(payload.snapshot);
+    }
+  }
+
   async function load() {
-    const response = await fetch("/api/regulator");
+    const snapshot = readStoredSnapshot();
+    const response = await fetch("/api/regulator", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(snapshot ? { snapshot } : {}),
+    });
     const payload: unknown = await response.json().catch(() => null);
     if (!response.ok) throw new Error(messageFrom(payload, "The regulator view could not be loaded."));
+    rememberSnapshot(payload);
     return payload as RegulatorView;
   }
 
@@ -71,13 +85,15 @@ export function RegulatorScreen() {
     setBusy(true);
     setError(null);
     try {
+      const snapshot = readStoredSnapshot();
       const response = await fetch("/api/advance", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ hours }),
+        body: JSON.stringify({ hours, snapshot }),
       });
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(messageFrom(payload, "The clock could not move."));
+      rememberSnapshot(payload);
       setSummary(await load());
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The clock could not move.");
@@ -90,9 +106,15 @@ export function RegulatorScreen() {
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch("/api/reset", { method: "POST" });
+      const snapshot = readStoredSnapshot();
+      const response = await fetch("/api/reset", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ snapshot }),
+      });
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(messageFrom(payload, "The clock could not be reset."));
+      rememberSnapshot(payload);
       setSummary(await load());
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The clock could not be reset.");

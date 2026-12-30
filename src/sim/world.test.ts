@@ -126,3 +126,20 @@ test("reset restores the clock, the case and the messages", () => {
   assert.equal(world.outbox().length, 0);
   assert.equal(world.inbox().length, 0);
 });
+
+test("a world snapshot restores the clock, events and messages", () => {
+  const world = heroWorld();
+  world.send(approved({ id: "m-referral", to: "clinic", body: "Please send the Referral letter." }));
+  world.advance(1);
+  const restored = World.restore(world.snapshot());
+  assert.equal(restored.now().toISOString(), world.now().toISOString());
+  assert.deepEqual(
+    restored.getCase("DX-1042").events.map((event) => event.id),
+    world.getCase("DX-1042").events.map((event) => event.id),
+  );
+  assert.equal(restored.outbox().length, 1);
+  restored.advance(5);
+  assert.equal(world.now().toISOString(), "2026-04-06T10:00:00.000Z");
+  assert.equal(restored.now().toISOString(), "2026-04-06T15:00:00.000Z");
+  assert.equal(restored.inbox().some((message) => message.body === INFO_TEXT), true);
+});

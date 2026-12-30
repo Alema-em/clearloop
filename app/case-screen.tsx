@@ -8,8 +8,10 @@ import { StatusMark } from "./status-mark";
 import { ThemeToggle } from "./theme-toggle";
 import { HERO_STORY, STORY_PAUSE_MS } from "../src/demo/story";
 import type { CaseView } from "../src/server/session";
+import { isDemoSnapshot } from "../src/server/snapshot";
 import { partyLabel } from "../src/ui/badges";
 import { isCaseView } from "../src/ui/case-view";
+import { clearStoredSnapshot, readStoredSnapshot, writeStoredSnapshot } from "../src/ui/demo-store";
 import { languageModelLabel } from "../src/ui/hours";
 import { demoCaption } from "../src/ui/captions";
 import {
@@ -111,23 +113,37 @@ function messageFrom(payload: unknown, fallback: string): string {
   return fallback;
 }
 
-async function request(url: string, body?: unknown): Promise<CaseView> {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const payload: unknown = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(messageFrom(payload, "The request failed."));
+function remember(payload: unknown): CaseView {
   if (!isCaseView(payload)) throw new Error("The case view was incomplete.");
+  const snapshot = payload && typeof payload === "object" && "snapshot" in payload ? payload.snapshot : null;
+  if (!isDemoSnapshot(snapshot)) throw new Error("The case view was incomplete.");
+  writeStoredSnapshot(snapshot);
   return payload;
 }
 
-async function loadState(): Promise<CaseView> {
-  const response = await fetch("/api/state");
+async function request(url: string, body?: unknown): Promise<CaseView> {
+  const snapshot = readStoredSnapshot();
+  const payloadBody = {
+    ...(body && typeof body === "object" ? (body as Record<string, unknown>) : {}),
+    ...(snapshot ? { snapshot } : {}),
+  };
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payloadBody),
+  });
   const payload: unknown = await response.json().catch(() => null);
-  if (response.ok && isCaseView(payload)) return payload;
-  return request("/api/demo-reset");
+  if (!response.ok) throw new Error(messageFrom(payload, "The request failed."));
+  return remember(payload);
+}
+
+async function loadState(): Promise<CaseView> {
+  try {
+    return await request("/api/state", {});
+  } catch {
+    clearStoredSnapshot();
+    return request("/api/demo-reset");
+  }
 }
 
 function wait(ms: number): Promise<void> {
@@ -258,6 +274,7 @@ export function CaseScreen() {
     lock.current = false;
     setPlaying(false);
     setRole("clinic");
+    clearStoredSnapshot();
     return run(async () => request("/api/demo-reset"));
   }
 
@@ -454,7 +471,11 @@ export function CaseScreen() {
             disabled={busy}
             onClick={() => {
               setExplainOpen(true);
-              void fetch("/api/explain", { method: "POST" })
+              void fetch("/api/explain", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ snapshot: readStoredSnapshot() }),
+              })
                 .then((response) => response.json())
                 .then((payload: { views?: Record<string, string> }) => {
                   if (payload.views) setExplainText(payload.views);

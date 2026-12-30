@@ -3,6 +3,18 @@ import { SimClock } from "./clock";
 import { clinicReply, insurerReply, patientReply } from "./parties";
 import type { Message, ScenarioScript, ScriptedEvent } from "./types";
 
+export type WorldSnapshot = {
+  start: string;
+  now: string;
+  initial: Case;
+  script: ScenarioScript;
+  cases: Case[];
+  queue: Event[];
+  released: string[];
+  sent: Message[];
+  received: Message[];
+};
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -42,6 +54,31 @@ export class World {
     if (Number.isNaN(this.origin)) throw new Error("world start is not a valid time");
     this.clock = new SimClock(start);
     this.cases.set(initial.id, clone(initial));
+  }
+
+  snapshot(): WorldSnapshot {
+    return {
+      start: new Date(this.origin).toISOString(),
+      now: this.clock.now().toISOString(),
+      initial: clone(this.initial),
+      script: clone(this.script),
+      cases: [...this.cases.values()].map((item) => clone(item)),
+      queue: clone(this.queue),
+      released: [...this.released],
+      sent: clone(this.sent),
+      received: clone(this.received),
+    };
+  }
+
+  static restore(snapshot: WorldSnapshot): World {
+    const world = new World(snapshot.initial, snapshot.script, new Date(snapshot.start));
+    world.clock.restore(new Date(snapshot.now));
+    world.cases = new Map(snapshot.cases.map((item) => [item.id, clone(item)]));
+    world.queue = clone(snapshot.queue);
+    world.released = new Set(snapshot.released);
+    world.sent = clone(snapshot.sent);
+    world.received = clone(snapshot.received);
+    return world;
   }
 
   now(): Date {

@@ -14,6 +14,10 @@ import { regeneratedArabicDraft } from "../ui/arabic";
 import { DEMO_APPROVER, DEMO_START, HERO_STORY, type StoryOp } from "../demo/story";
 import { isScenarioName, loadScenario, type ScenarioName } from "../sim/scenarios";
 import { World } from "../sim/world";
+import { isDemoSnapshot, type DemoSnapshot, type SessionName } from "./snapshot";
+
+export type { DemoSnapshot, SessionName };
+export { isDemoSnapshot };
 
 export type ViewEvent = {
   id: string;
@@ -95,7 +99,7 @@ export type CaseView = {
   planner: { label: string; reason: string; evidenceRefs: string[] };
 };
 
-type SessionName = ScenarioName | "fixture";
+export type SessionResult = CaseView & { snapshot: DemoSnapshot };
 
 type Session = {
   name: SessionName;
@@ -104,21 +108,35 @@ type Session = {
   loop: Loop;
 };
 
-const globalStore = globalThis as typeof globalThis & { __clearloop?: Session };
-
 function open(name: ScenarioName): Session {
   const loaded = loadScenario(name);
   return { name, world: loaded.world, caseId: loaded.caseId, loop: createConfiguredLoop() };
 }
 
-function session(): Session {
-  const current = globalStore.__clearloop;
-  const usable = current?.loop && (isScenarioName(current.name) || current.name === "fixture");
-  if (!usable) {
-    const name = current && isScenarioName(current.name) ? current.name : "hero";
-    globalStore.__clearloop = open(name);
-  }
-  return globalStore.__clearloop as Session;
+function restore(snapshot: DemoSnapshot): Session {
+  if (!isDemoSnapshot(snapshot)) throw new Error("demo state is incomplete");
+  const loop = createConfiguredLoop();
+  loop.restore(snapshot.loop);
+  return {
+    name: snapshot.name,
+    world: World.restore(snapshot.world),
+    caseId: snapshot.caseId,
+    loop,
+  };
+}
+
+function pack(session: Session): SessionResult {
+  return { ...viewFrom(session), snapshot: snapshotFrom(session) };
+}
+
+function snapshotFrom(session: Session): DemoSnapshot {
+  return {
+    version: 1,
+    name: session.name,
+    caseId: session.caseId,
+    world: session.world.snapshot(),
+    loop: session.loop.snapshot(),
+  };
 }
 
 function unverified(ruleId: string, outcome: FindingOutcome): boolean {
@@ -164,8 +182,7 @@ function sentAtFor(action: ProposedAction, audit: AuditEntry[]): string | null {
   return null;
 }
 
-export function readState(): CaseView {
-  const current = session();
+function viewFrom(current: Session): CaseView {
   const now = current.world.now();
   const caseData = current.world.getCase(current.caseId);
   const owner = nextOwner(caseData, now);
@@ -234,93 +251,102 @@ export function readState(): CaseView {
   };
 }
 
-export function advanceHours(hours: number): CaseView {
+export function startHero(): SessionResult {
+  return pack(open("hero"));
+}
+
+export function readState(snapshot: DemoSnapshot): SessionResult {
+  return pack(restore(snapshot));
+}
+
+export function readStateOrStart(snapshot: DemoSnapshot | null): SessionResult {
+  if (!snapshot) return startHero();
+  return readState(snapshot);
+}
+
+export function advanceHours(snapshot: DemoSnapshot, hours: number): SessionResult {
   if (!Number.isFinite(hours) || hours < 0) throw new Error("hours must be a non-negative number");
-  session().world.advance(hours);
-  return readState();
+  const current = restore(snapshot);
+  current.world.advance(hours);
+  return pack(current);
 }
 
-export function resetSession(): CaseView {
-  const name = session().name;
-  globalStore.__clearloop = open(isScenarioName(name) ? name : "hero");
-  return readState();
+export function resetSession(snapshot: DemoSnapshot): SessionResult {
+  const name = snapshot.name;
+  return pack(open(isScenarioName(name) ? name : "hero"));
 }
 
-export function resetDemo(): CaseView {
-  globalStore.__clearloop = open("hero");
-  const view = readState();
-  if (view.now !== DEMO_START || view.caseId !== "DX-1042") {
+export function resetDemo(): SessionResult {
+  const result = pack(open("hero"));
+  if (result.now !== DEMO_START || result.caseId !== "DX-1042") {
     throw new Error("demo reset did not return to the 09:00 hero start");
   }
-  return view;
+  return result;
 }
 
-export function readStateOrReset(): CaseView {
-  try {
-    return readState();
-  } catch {
-    return resetDemo();
-  }
-}
-
-export async function applyStoryOp(op: StoryOp): Promise<CaseView> {
-  const current = readState();
-  if (op.kind === "step") return stepCase(current.caseId);
-  if (op.kind === "advance") return advanceHours(op.hours);
+export async function applyStoryOp(snapshot: DemoSnapshot, op: StoryOp): Promise<SessionResult> {
+  const current = readState(snapshot);
+  if (op.kind === "step") return stepCase(current.snapshot, current.caseId);
+  if (op.kind === "advance") return advanceHours(current.snapshot, op.hours);
   const proposed = current.actions.find((action) => action.status === "proposed" && action.kind !== "escalate");
   if (!proposed) throw new Error("nothing waiting for a scripted approval");
-  return approveAction(proposed.id, DEMO_APPROVER);
+  return approveAction(current.snapshot, proposed.id, DEMO_APPROVER);
 }
 
-export async function playHeroStory(): Promise<CaseView> {
-  resetDemo();
+export async function playHeroStory(): Promise<SessionResult> {
+  let current = resetDemo();
   for (const op of HERO_STORY) {
-    await applyStoryOp(op);
+    current = await applyStoryOp(current.snapshot, op);
   }
-  return readState();
+  return current;
 }
 
-export function openFixtureCase(caseId: string): CaseView {
+export function openFixtureCase(snapshot: DemoSnapshot | null, caseId: string): SessionResult {
   const caseData = loadCases().find((item) => item.id === caseId);
   if (!caseData) throw new Error("unknown case");
-  const now = session().world.now();
+  const now = snapshot ? restore(snapshot).world.now() : new Date(DEMO_START);
   const world = new World(caseData, { caseId, scheduled: [], replies: [] }, now);
-  globalStore.__clearloop = { name: "fixture", world, caseId, loop: createConfiguredLoop() };
-  return readState();
+  return pack({ name: "fixture", world, caseId, loop: createConfiguredLoop() });
 }
 
-export function readRegulator(): RegulatorSummary {
-  return summariseRegulator(loadCases(), session().world.now());
+export function readRegulator(snapshot: DemoSnapshot | null): RegulatorSummary {
+  const now = snapshot ? restore(snapshot).world.now() : new Date(DEMO_START);
+  return summariseRegulator(loadCases(), now);
 }
 
-export function loadNamedScenario(name: string): CaseView {
+export function loadNamedScenario(name: string): SessionResult {
   if (!isScenarioName(name)) throw new Error("unknown scenario");
-  globalStore.__clearloop = open(name);
-  return readState();
+  return pack(open(name));
 }
 
-export async function stepCase(caseId: string): Promise<CaseView> {
-  const current = session();
+export async function stepCase(snapshot: DemoSnapshot, caseId: string): Promise<SessionResult> {
+  const current = restore(snapshot);
   if (caseId !== current.caseId) throw new Error("case does not match the open scenario");
   await current.loop.step(current.world, current.caseId, current.world.now());
-  return readState();
+  return pack(current);
 }
 
-export function approveAction(actionId: string, who: string, shownBody?: string): CaseView {
-  const current = session();
+export function approveAction(
+  snapshot: DemoSnapshot,
+  actionId: string,
+  who: string,
+  shownBody?: string,
+): SessionResult {
+  const current = restore(snapshot);
   current.loop.approve(current.world, actionId, who, shownBody);
-  return readState();
+  return pack(current);
 }
 
-export function rejectAction(actionId: string, who: string, reason: string): CaseView {
-  session().loop.reject(actionId, who, reason);
-  return readState();
+export function rejectAction(snapshot: DemoSnapshot, actionId: string, who: string, reason: string): SessionResult {
+  const current = restore(snapshot);
+  current.loop.reject(actionId, who, reason);
+  return pack(current);
 }
 
-export async function playInsurer(body: string): Promise<CaseView> {
+export async function playInsurer(snapshot: DemoSnapshot, body: string): Promise<SessionResult> {
   const text = typeof body === "string" ? body.trim() : "";
   if (text === "") throw new Error("The reader could not understand that message. Nothing was changed.");
-  const current = session();
+  const current = restore(snapshot);
   const result = await current.loop.interpret(text, {
     caseId: current.caseId,
     source: "demo-box",
@@ -331,11 +357,11 @@ export async function playInsurer(body: string): Promise<CaseView> {
   }
   current.world.receiveInsurer(current.caseId, text);
   await current.loop.step(current.world, current.caseId, current.world.now());
-  return readState();
+  return pack(current);
 }
 
-export function editAction(actionId: string, body: string): CaseView {
-  const current = session();
+export function editAction(snapshot: DemoSnapshot, actionId: string, body: string): SessionResult {
+  const current = restore(snapshot);
   const before = current.loop.actions().find((action) => action.id === actionId)?.draftBody;
   const currentAction = current.loop.actions().find((action) => action.id === actionId);
   const arabic =
@@ -347,5 +373,5 @@ export function editAction(actionId: string, body: string): CaseView {
   if (before !== body && after !== body) {
     throw new Error("This draft has already been revised twice.");
   }
-  return readState();
+  return pack(current);
 }

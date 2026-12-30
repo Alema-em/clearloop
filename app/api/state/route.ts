@@ -1,7 +1,14 @@
 import { connection } from "next/server";
-import { readStateOrReset } from "../../../src/server/session";
+import { readStateOrStart } from "../../../src/server/session";
+import { optionalSnapshotFromBody } from "../../../src/server/snapshot";
 
-export async function GET() {
+export async function POST(request: Request) {
   await connection();
-  return Response.json(readStateOrReset());
+  const body: unknown = await request.json().catch(() => null);
+  try {
+    return Response.json(readStateOrStart(optionalSnapshotFromBody(body)));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The case could not be loaded.";
+    return Response.json({ error: message }, { status: 400 });
+  }
 }

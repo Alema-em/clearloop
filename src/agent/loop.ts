@@ -24,6 +24,7 @@ import {
   plannerLabel,
   plansAgree,
   validatePlannerOutput,
+  type PlannerOutput,
   type PlannerUse,
 } from "./planner";
 import { languageModelConfigured } from "../reader/config";
@@ -43,7 +44,22 @@ type LoopState = {
   plannerUse: PlannerUse;
   plannerReason: string;
   plannerEvidence: string[];
-  lastPlan: { action: string; args: { party?: string; item?: string; reason?: string }; reason: string; evidenceRefs: string[] } | null;
+  lastPlan: PlannerOutput | null;
+};
+
+export type LoopSnapshot = {
+  actions: ProposedAction[];
+  auditLog: AuditEntry[];
+  seen: Record<string, string[]>;
+  planKeyByAction: Record<string, string>;
+  revisions: Record<string, number>;
+  sequence: number;
+  lastNow: string | null;
+  readMessages: string[];
+  plannerUse: PlannerUse;
+  plannerReason: string;
+  plannerEvidence: string[];
+  lastPlan: PlannerOutput | null;
 };
 
 export type Loop = {
@@ -55,6 +71,8 @@ export type Loop = {
   actions(): ProposedAction[];
   audit(): AuditEntry[];
   planner(): { use: PlannerUse; label: string; reason: string; evidenceRefs: string[] };
+  snapshot(): LoopSnapshot;
+  restore(snapshot: LoopSnapshot): void;
 };
 
 function clone<T>(value: T): T {
@@ -654,6 +672,40 @@ export function createLoop(
         reason: state.plannerReason,
         evidenceRefs: [...state.plannerEvidence],
       };
+    },
+
+    snapshot() {
+      const seen: Record<string, string[]> = {};
+      for (const [caseId, ids] of state.seen) seen[caseId] = [...ids];
+      return {
+        actions: clone(state.actions),
+        auditLog: clone(state.auditLog),
+        seen,
+        planKeyByAction: Object.fromEntries(state.planKeyByAction),
+        revisions: Object.fromEntries(state.revisions),
+        sequence: state.sequence,
+        lastNow: state.lastNow ? state.lastNow.toISOString() : null,
+        readMessages: [...state.readMessages],
+        plannerUse: state.plannerUse,
+        plannerReason: state.plannerReason,
+        plannerEvidence: [...state.plannerEvidence],
+        lastPlan: state.lastPlan ? clone(state.lastPlan) : null,
+      };
+    },
+
+    restore(snapshot) {
+      state.actions = clone(snapshot.actions);
+      state.auditLog = clone(snapshot.auditLog);
+      state.seen = new Map(Object.entries(snapshot.seen).map(([caseId, ids]) => [caseId, new Set(ids)]));
+      state.planKeyByAction = new Map(Object.entries(snapshot.planKeyByAction));
+      state.revisions = new Map(Object.entries(snapshot.revisions));
+      state.sequence = snapshot.sequence;
+      state.lastNow = snapshot.lastNow ? new Date(snapshot.lastNow) : null;
+      state.readMessages = new Set(snapshot.readMessages);
+      state.plannerUse = snapshot.plannerUse;
+      state.plannerReason = snapshot.plannerReason;
+      state.plannerEvidence = [...snapshot.plannerEvidence];
+      state.lastPlan = snapshot.lastPlan ? clone(snapshot.lastPlan) : null;
     },
   };
 }
