@@ -6,7 +6,7 @@ export const RELAY_PARTIES = [
 ] as const;
 
 export const NODE_RADIUS = 2.08;
-export const NODE_SIZE = 1.18;
+export const NODE_SIZE = 1.02;
 export const LOOP_TRAVEL_S = 2.4;
 export const LOOP_PAUSE_S = 0.75;
 

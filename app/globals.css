@@ -1564,7 +1564,7 @@ th button {
 
 .story-canvas-host {
   opacity: 0;
-  transition: opacity 420ms ease;
+  transition: opacity 300ms ease;
 }
 
 .story-canvas-slot.is-painted .story-canvas-host {
@@ -1591,11 +1591,24 @@ th button {
 
 .story-poster-node {
   position: absolute;
-  width: 72px;
-  height: 72px;
-  margin: -36px 0 0 -36px;
-  border-radius: 22px;
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 12%, transparent);
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, #ffffff 42%, transparent),
+    0 14px 32px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.story-poster-baton {
+  position: absolute;
+  width: 18px;
+  height: 34px;
+  margin: -17px 0 0 -9px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent);
+  transform: rotate(28deg);
 }
 
 .story-poster-label,
@@ -1779,10 +1792,16 @@ th button {
   }
 
   .story-poster-node {
-    width: 56px;
-    height: 56px;
-    margin: -28px 0 0 -28px;
-    border-radius: 18px;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    border-radius: 16px;
+  }
+
+  .story-poster-baton {
+    width: 14px;
+    height: 26px;
+    margin: -13px 0 0 -7px;
   }
 
   .story-number-grid {

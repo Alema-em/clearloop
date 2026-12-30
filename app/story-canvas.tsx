@@ -16,6 +16,7 @@ function webglAvailable(): boolean {
 }
 
 function StoryPoster() {
+  const baton = posterPercents(0);
   return (
     <div className="story-poster" aria-hidden="true">
       <svg className="story-poster-ring" viewBox="0 0 100 100">
@@ -36,6 +37,7 @@ function StoryPoster() {
           </span>
         );
       })}
+      <span className="story-poster-baton" style={{ left: `${baton.left}%`, top: `${baton.top - 7}%` }} />
     </div>
   );
 }

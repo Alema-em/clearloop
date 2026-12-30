@@ -13,7 +13,14 @@ import {
   storyCurveT,
 } from "../src/ui/relay";
 
-const TRAIL_COUNT = 9;
+const BATON_FRONT = 0.92;
+const TRAIL_SPAN = 0.14;
+
+function lighten(hex: string, amount: number): string {
+  const color = new THREE.Color(hex);
+  color.offsetHSL(0, -0.04, amount);
+  return `#${color.getHexString()}`;
+}
 
 function StudioEnvironment({ dark }: { dark: boolean }) {
   const { gl, scene } = useThree();
@@ -22,10 +29,10 @@ function StudioEnvironment({ dark }: { dark: boolean }) {
     const pmrem = new THREE.PMREMGenerator(gl);
     const env = new THREE.Scene();
     env.add(new THREE.HemisphereLight(dark ? "#9aafc4" : "#ffffff", dark ? "#121418" : "#e4dfd6", 1.1));
-    const key = new THREE.DirectionalLight("#ffffff", dark ? 1.6 : 2.1);
+    const key = new THREE.DirectionalLight("#ffffff", dark ? 1.35 : 1.7);
     key.position.set(3.5, 5.5, 4);
     env.add(key);
-    const fill = new THREE.DirectionalLight(dark ? "#6d7c90" : "#f3efe6", 0.7);
+    const fill = new THREE.DirectionalLight(dark ? "#6d7c90" : "#f3efe6", 0.55);
     fill.position.set(-4, 1.5, 2);
     env.add(fill);
     const texture = pmrem.fromScene(env, 0.06).texture;
@@ -38,6 +45,81 @@ function StudioEnvironment({ dark }: { dark: boolean }) {
   }, [dark, gl, scene]);
 
   return null;
+}
+
+function BatonTrail({
+  curve,
+  tRef,
+  accent,
+  phone,
+}: {
+  curve: THREE.CatmullRomCurve3;
+  tRef: { current: number };
+  accent: string;
+  phone: boolean;
+}) {
+  const mesh = useRef<THREE.Mesh>(null);
+  const samples = phone ? 16 : 28;
+  const radial = phone ? 5 : 7;
+  const scratch = useMemo(
+    () => ({
+      points: Array.from({ length: samples }, () => new THREE.Vector3()),
+      curve: null as THREE.CatmullRomCurve3 | null,
+    }),
+    [samples],
+  );
+  const geometry = useMemo(() => new THREE.BufferGeometry(), []);
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+        side: THREE.DoubleSide,
+        uniforms: { uColor: { value: new THREE.Color(accent) } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          varying vec2 vUv;
+          void main() {
+            float fade = pow(max(1.0 - vUv.x, 0.0), 1.15);
+            gl_FragColor = vec4(uColor, fade * 0.82);
+          }
+        `,
+      }),
+    [accent],
+  );
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      material.dispose();
+    };
+  }, [geometry, material]);
+
+  useFrame(() => {
+    const t = ((tRef.current % 1) + 1) % 1;
+    for (let index = 0; index < samples; index += 1) {
+      const along = index / (samples - 1);
+      const back = ((t - along * TRAIL_SPAN) % 1 + 1) % 1;
+      const point = curve.getPointAt(back);
+      point.z += BATON_FRONT;
+      scratch.points[index].copy(point);
+    }
+    scratch.curve = new THREE.CatmullRomCurve3(scratch.points, false, "catmullrom", 0.2);
+    const next = new THREE.TubeGeometry(scratch.curve, samples - 1, phone ? 0.055 : 0.07, radial, false);
+    geometry.copy(next);
+    next.dispose();
+    if (mesh.current) mesh.current.geometry = geometry;
+  });
+
+  return <mesh ref={mesh} geometry={geometry} material={material} renderOrder={3} frustumCulled={false} />;
 }
 
 function RelayScene({
@@ -56,7 +138,7 @@ function RelayScene({
   highlight: number;
 }) {
   const baton = useRef<THREE.Mesh>(null);
-  const trail = useRef<Array<THREE.Mesh | null>>([]);
+  const batonLight = useRef<THREE.PointLight>(null);
   const nodes = useRef<Array<THREE.Group | null>>([]);
   const current = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
@@ -64,8 +146,9 @@ function RelayScene({
   const cameraGoal = useRef(new THREE.Vector3(lookX, 0.12, phone ? 10.1 : 11.4));
   const lookGoal = useRef(new THREE.Vector3(lookX, 0, 0));
   const { camera } = useThree();
-  const segments = phone ? 28 : 72;
+  const segments = phone ? 24 : 64;
   const accent = dark ? "#ff7a3d" : "#ff5b1f";
+  const radius = NODE_SIZE * 0.3;
 
   const points = useMemo(
     () => RELAY_PARTIES.map((_, index) => {
@@ -76,7 +159,7 @@ function RelayScene({
   );
 
   const curve = useMemo(() => new THREE.CatmullRomCurve3(points, true, "catmullrom", 0.42), [points]);
-  const tube = useMemo(() => new THREE.TubeGeometry(curve, segments, phone ? 0.018 : 0.022, 8, true), [curve, phone, segments]);
+  const tube = useMemo(() => new THREE.TubeGeometry(curve, segments, phone ? 0.016 : 0.02, phone ? 6 : 8, true), [curve, phone, segments]);
 
   useEffect(() => {
     if (reduced || phone) return;
@@ -99,23 +182,20 @@ function RelayScene({
     const t = ((current.current % 1) + 1) % 1;
     const point = curve.getPointAt(t);
     const next = curve.getPointAt((t + 0.018) % 1);
+    point.z += BATON_FRONT;
+    next.z += BATON_FRONT;
     if (baton.current) {
       baton.current.position.copy(point);
       baton.current.lookAt(next);
     }
-    trail.current.forEach((mesh, index) => {
-      if (!mesh) return;
-      const back = ((t - (index + 1) * 0.016) % 1 + 1) % 1;
-      const trailPoint = curve.getPointAt(back);
-      const trailNext = curve.getPointAt((back + 0.018) % 1);
-      mesh.position.copy(trailPoint);
-      mesh.lookAt(trailNext);
-    });
+    if (batonLight.current) {
+      batonLight.current.position.copy(point);
+    }
 
     const active = reduced || !looping ? highlight : nearestNode(t);
     nodes.current.forEach((group, index) => {
       if (!group) return;
-      const goal = index === active ? 1.08 : 0.96;
+      const goal = index === active ? 1.04 : 0.97;
       const nextScale = group.scale.x + (goal - group.scale.x) * damp;
       group.scale.setScalar(nextScale);
     });
@@ -139,16 +219,17 @@ function RelayScene({
   return (
     <>
       <StudioEnvironment dark={dark} />
-      <ambientLight intensity={dark ? 0.28 : 0.55} />
-      <directionalLight position={[4, 6, 5]} intensity={dark ? 1.15 : 1.35} castShadow={!phone} />
-      <hemisphereLight args={[dark ? "#243044" : "#ffffff", dark ? "#0b0c0e" : "#e7e1d6", 0.5]} />
+      <ambientLight intensity={dark ? 0.34 : 0.62} />
+      <directionalLight position={[4, 6, 5]} intensity={dark ? 0.95 : 1.1} castShadow={false} />
+      <hemisphereLight args={[dark ? "#243044" : "#ffffff", dark ? "#0b0c0e" : "#e7e1d6", 0.55]} />
+      <pointLight ref={batonLight} color={accent} intensity={dark ? 2.4 : 1.8} distance={3.2} decay={2} />
       {!phone
         ? RELAY_PARTIES.map((party, index) => {
             const point = nodePosition(index);
             return (
               <mesh key={`${party.id}-glow`} rotation={[-Math.PI / 2, 0, 0]} position={[point.x, -2.15, point.z]}>
-                <circleGeometry args={[0.72, 24]} />
-                <meshBasicMaterial color={party.color} transparent opacity={dark ? 0.16 : 0.12} />
+                <circleGeometry args={[0.62, 20]} />
+                <meshBasicMaterial color={party.color} transparent opacity={dark ? 0.14 : 0.1} />
               </mesh>
             );
           })
@@ -164,23 +245,25 @@ function RelayScene({
             }}
           >
             <RoundedBox
-              args={[NODE_SIZE, NODE_SIZE, NODE_SIZE]}
-              radius={0.34}
-              smoothness={phone ? 3 : 6}
-              castShadow={!phone}
+              args={[NODE_SIZE + 0.028, NODE_SIZE + 0.028, NODE_SIZE + 0.028]}
+              radius={radius + 0.012}
+              smoothness={phone ? 3 : 5}
             >
-              <meshPhysicalMaterial
+              <meshBasicMaterial color={lighten(party.color, 0.18)} transparent opacity={0.42} side={THREE.BackSide} depthWrite={false} />
+            </RoundedBox>
+            <RoundedBox
+              args={[NODE_SIZE, NODE_SIZE, NODE_SIZE]}
+              radius={radius}
+              smoothness={phone ? 3 : 5}
+            >
+              <meshStandardMaterial
                 color={party.color}
-                roughness={0.22}
-                metalness={0.04}
-                clearcoat={0.85}
-                clearcoatRoughness={0.18}
-                transmission={phone ? 0 : 0.12}
-                thickness={0.6}
-                envMapIntensity={0.9}
+                roughness={0.5}
+                metalness={0.08}
+                envMapIntensity={0.48}
               />
             </RoundedBox>
-            <Html center distanceFactor={phone ? 9 : 7.4} position={[0, NODE_SIZE * 0.78, 0]} style={{ pointerEvents: "none" }}>
+            <Html center distanceFactor={phone ? 9 : 7.4} position={[0, NODE_SIZE * 0.82, 0]} style={{ pointerEvents: "none" }}>
               <div className={`story-node-label ${dark ? "is-dark" : "is-light"}`}>
                 <span className="story-node-dot" style={{ background: party.color }} />
                 {party.label}
@@ -190,29 +273,18 @@ function RelayScene({
         );
       })}
       <mesh geometry={tube}>
-        <meshStandardMaterial color={dark ? "#4a515a" : "#cfc9c0"} roughness={0.7} metalness={0.05} />
+        <meshStandardMaterial color={dark ? "#4a515a" : "#cfc9c0"} roughness={0.78} metalness={0.04} />
       </mesh>
-      {Array.from({ length: TRAIL_COUNT }, (_, index) => (
-        <mesh
-          key={`trail-${index}`}
-          ref={(node) => {
-            trail.current[index] = node;
-          }}
-        >
-          <capsuleGeometry args={[0.09, 0.28, phone ? 3 : 5, phone ? 8 : 12]} />
-          <meshStandardMaterial
-            color={accent}
-            emissive={accent}
-            emissiveIntensity={0.7}
-            transparent
-            opacity={0.42 * (1 - index / TRAIL_COUNT)}
-            roughness={0.35}
-          />
-        </mesh>
-      ))}
-      <mesh ref={baton}>
-        <capsuleGeometry args={[0.17, 0.58, phone ? 4 : 8, phone ? 10 : 16]} />
-        <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={1.15} roughness={0.22} />
+      <BatonTrail curve={curve} tRef={current} accent={accent} phone={phone} />
+      <mesh ref={baton} renderOrder={4}>
+        <capsuleGeometry args={[0.16, 0.52, phone ? 3 : 6, phone ? 8 : 14]} />
+        <meshStandardMaterial
+          color={accent}
+          emissive={accent}
+          emissiveIntensity={2.6}
+          roughness={0.16}
+          toneMapped={false}
+        />
       </mesh>
     </>
   );
@@ -250,6 +322,7 @@ export default function StoryScene({
     const themeObserver = new MutationObserver(sync);
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const onVis = () => setPageVisible(document.visibilityState === "visible");
+    onVis();
     document.addEventListener("visibilitychange", onVis);
     const node = host.current;
     const observer = node
@@ -271,11 +344,11 @@ export default function StoryScene({
     <div ref={host} className="story-canvas-host" aria-hidden="true">
       <Canvas
         aria-hidden="true"
-        dpr={[1, 2]}
+        dpr={phone ? [1, 1.5] : [1, 2]}
         frameloop={running ? "always" : "demand"}
         camera={{ position: [phone ? 0 : -1.55, 0.1, phone ? 10.1 : 11.4], fov: 34 }}
         gl={{ antialias: !phone, alpha: true }}
-        shadows={!phone}
+        shadows={false}
         onCreated={() => onReady()}
       >
         <group position={[phone ? 0 : 0.55, phone ? 0 : -0.08, 0]}>
