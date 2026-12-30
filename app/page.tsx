@@ -13,6 +13,7 @@ import {
   STORY_HEADLINE,
   STORY_NUMBERS,
   STORY_NUMBERS_NOTE,
+  STORY_DEMO_URL,
   STORY_PROMISES,
   STORY_REPO_URL,
   STORY_STEP_DETAILS,
@@ -142,6 +143,12 @@ export default function StoryPage() {
         <p>{STORY_FOOTER}</p>
         <p>
           <a href={CASE_PATH}>Open the live case</a>
+          {STORY_DEMO_URL ? (
+            <>
+              {" · "}
+              <a className="story-demo" href={STORY_DEMO_URL}>Live demo</a>
+            </>
+          ) : null}
           {STORY_REPO_URL ? (
             <>
               {" · "}

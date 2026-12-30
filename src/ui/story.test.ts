@@ -6,6 +6,7 @@ import {
   STORY_NUMBERS,
   STORY_NUMBERS_NOTE,
   STORY_PROMISES,
+  STORY_DEMO_URL,
   STORY_REPO_URL,
   STORY_STEP_DETAILS,
   STORY_STEPS,
@@ -29,4 +30,5 @@ test("the story page keeps the honest v3 lines", () => {
   assert.match(STORY_FOOTER, /unverified/);
   assert.doesNotMatch(STORY_FOOTER, /verified: true/);
   assert.equal(STORY_REPO_URL, "https://github.com/Alema-em/clearloop");
+  assert.equal(STORY_DEMO_URL, "https://clearloop-brown.vercel.app");
 });
