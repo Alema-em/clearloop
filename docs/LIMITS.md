@@ -34,6 +34,6 @@ What would close this: a short session with a clinic reviewer and a phone check 
 
 ## Other open demo limits
 
-The case screen is still about 2.7 screens tall at 1440 by 900. Morning documents still land at 09:00. The public host is not deployed.
+The case screen is still about 2.7 screens tall at 1440 by 900. Morning documents still land at 09:00. The live demo is at https://clearloop-brown.vercel.app. It runs in mock mode, uses synthetic data and keeps each visitor's state in the browser. The first load of the 3D scene can take a moment.
 
-What would close this: another layout pass, scripted morning reply times that still keep the 16:00 demo path and a public host.
+What would close this: another layout pass and scripted morning reply times that still keep the 16:00 demo path.

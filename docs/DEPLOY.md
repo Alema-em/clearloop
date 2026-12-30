@@ -2,7 +2,7 @@
 
 Do not put API keys in the repo. The public demo should run with the language model left off.
 
-Clearloop needs no database and no login. State lives in memory. A restart returns the demo to the hero start.
+Clearloop needs no database and no login. Each browser tab keeps its own demo state. A refresh keeps that tab's case. Demo reset clears only that tab.
 
 ## Environment
 
@@ -38,7 +38,7 @@ Then open `/api/health`. It should return `ok: true` and `synthetic: true`. The 
 6. Open the deployment URL, then `/api/health`, `/`, `/app` and `/app/regulator`.
 7. Confirm the header shows `SIMULATED DATA` and `Language model: off (mock)`.
 
-Vercel memory is not shared across every server instance. A refresh can land on a fresh 09:00 case. That is acceptable for the public demo.
+The public demo keeps each visitor's state in the browser. Two visitors do not share a case.
 
 ## Small VPS, from your own account
 
@@ -50,7 +50,7 @@ Vercel memory is not shared across every server instance. A refresh can land on 
 6. Leave the three LLM variables unset.
 7. Open `/api/health`, `/`, `/app` and `/app/regulator`.
 
-A process restart clears the in-memory case. Use Demo reset if the screen looks stale.
+A process restart does not clear a visitor's browser state. Use Demo reset if the screen looks stale.
 
 ## What not to do
 
