@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { SimDataButton } from "./sim-data";
 import { ThemeToggle } from "./theme-toggle";
 import type { RegulatorSummary } from "../src/domain/regulator";
 import type { LanguageModelStatus } from "../src/reader/config";
@@ -154,10 +155,9 @@ export function RegulatorScreen() {
         </a>
         <div className="header-end">
           <ThemeToggle />
-          <span className="sim-box">Simulated data</span>
+          <SimDataButton />
         </div>
       </header>
-      <p className="sim-tag">Simulated data</p>
 
       <section className="hero-card" aria-labelledby="regulator-heading">
         <div className="hero-card-top">

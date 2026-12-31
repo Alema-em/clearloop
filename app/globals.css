@@ -880,6 +880,12 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+li.chip,
+span.chip {
+  border: 0;
+  padding: 0;
+}
+
 .agent-panel {
   background: var(--surface);
   color: var(--ink);
@@ -2039,6 +2045,10 @@ a.case-picker-btn {
   box-shadow: var(--shadow);
 }
 
+.sim-data {
+  position: relative;
+}
+
 .sim-box {
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -2049,6 +2059,50 @@ a.case-picker-btn {
   font-size: var(--small);
   font-family: var(--ui);
   letter-spacing: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.sim-popover,
+.sim-sheet {
+  z-index: 30;
+  width: min(22rem, calc(100vw - 32px));
+  padding: var(--space-4);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+
+.sim-popover {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+}
+
+.sim-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.sim-popover p,
+.sim-sheet p {
+  margin: 0 0 var(--space-3);
+  font-size: var(--small);
+}
+
+.sim-popover-title {
+  font-weight: 700;
+}
+
+.sim-popover a,
+.sim-sheet a {
+  color: var(--ink);
 }
 
 .hero-card {
@@ -2121,11 +2175,10 @@ a.case-picker-btn {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line);
+  padding: 0;
+  border: 0;
   font-size: var(--small);
-  background: var(--surface);
+  background: transparent;
 }
 
 .status-chip.tone-ok {
@@ -2356,12 +2409,8 @@ a.case-picker-btn {
     gap: var(--space-2);
   }
 
-  .app-header .sim-box {
-    display: none;
-  }
-
   .sim-tag {
-    display: block;
+    display: none;
   }
 
   .theme-toggle,

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { CountUp } from "./count-up";
 import { MotionShell } from "./motion-shell";
 import { StoryCanvas } from "./story-canvas";
+import { SimDataButton } from "./sim-data";
 import { ThemeToggle } from "./theme-toggle";
 import { CASE_PATH } from "../src/ui/routes";
 import { storyStepIndex } from "../src/ui/relay";
@@ -62,11 +63,10 @@ export default function StoryPage() {
           <p className="brand">Clearloop</p>
           <div className="header-end">
             <ThemeToggle />
-            <span className="sim-box">Simulated data</span>
+            <SimDataButton />
           </div>
         </div>
       </header>
-      <p className="sim-tag story-sim-tag">Simulated data</p>
 
       <div className="story-stage">
         <div className="story-canvas-pin">
@@ -144,7 +144,7 @@ export default function StoryPage() {
       </m.section>
 
       <footer className="site-footer story-footer story-section story-shell">
-        <p>{STORY_FOOTER}</p>
+        <p id="three-clocks">{STORY_FOOTER}</p>
         <p>
           <a href={CASE_PATH}>Open the live case</a>
           {STORY_DEMO_URL ? (

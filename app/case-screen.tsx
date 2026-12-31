@@ -5,6 +5,7 @@ import { AgentPanel, AuditLog } from "./agent-panel";
 import { Drawer } from "./drawer";
 import { LaneBoard } from "./lane-board";
 import { StatusMark } from "./status-mark";
+import { SimDataButton } from "./sim-data";
 import { ThemeToggle } from "./theme-toggle";
 import { HERO_STORY, STORY_PAUSE_MS } from "../src/demo/story";
 import type { CaseView } from "../src/server/session";
@@ -432,13 +433,12 @@ export function CaseScreen() {
         </div>
         <div className="header-end">
           <ThemeToggle />
-          <span className="sim-box">Simulated data</span>
+          <SimDataButton />
           <button type="button" className="demo-open" onClick={() => setDemoOpen(true)}>
             Demo
           </button>
         </div>
       </header>
-      <p className="sim-tag">Simulated data</p>
 
       {previewOn ? (
         <p className="preview-banner" role="status">
