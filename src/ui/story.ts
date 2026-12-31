@@ -17,9 +17,21 @@ export const STORY_STEP_DETAILS = [
 ] as const;
 
 export const STORY_PROMISES = [
-  "Plain code decides deadlines.",
-  "A person approves everything.",
-  "Unknown stays \"cannot verify\".",
+  {
+    number: "01",
+    title: "Plain code decides deadlines.",
+    body: "A deadline is arithmetic. The model never touches it.",
+  },
+  {
+    number: "02",
+    title: "A person approves everything.",
+    body: "The agent drafts. Nothing leaves without a yes and every action is logged.",
+  },
+  {
+    number: "03",
+    title: "Unknown stays unknown.",
+    body: "If a rule or a timestamp is missing the answer is \"cannot verify\" and never a guess.",
+  },
 ] as const;
 
 export const STORY_NUMBERS = [

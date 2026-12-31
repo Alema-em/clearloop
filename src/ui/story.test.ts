@@ -22,6 +22,10 @@ test("the story page keeps the honest v3 lines", () => {
   assert.match(STORY_STEP_DETAILS[3], /clock, not the claim/);
   assert.doesNotMatch(STORY_STEP_DETAILS.join(" "), /verified: true/);
   assert.equal(STORY_PROMISES.length, 3);
+  assert.equal(STORY_PROMISES[0].title, "Plain code decides deadlines.");
+  assert.equal(STORY_PROMISES[1].title, "A person approves everything.");
+  assert.equal(STORY_PROMISES[2].title, "Unknown stays unknown.");
+  assert.match(STORY_PROMISES[2].body, /cannot verify/);
   assert.deepEqual(
     STORY_NUMBERS.map((item) => item.value),
     ["127/127", "25/25", "82/82", "23/30"],

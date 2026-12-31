@@ -22,6 +22,46 @@ import {
   STORY_SUB,
 } from "../src/ui/story";
 
+function PromiseIcon({ index }: { index: number }) {
+  if (index === 0) {
+    return (
+      <svg className="promise-icon" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="17" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M16 17V11M16 17l5 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M12 5h8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (index === 1) {
+    return (
+      <svg className="promise-icon" viewBox="0 0 32 32" aria-hidden="true">
+        <path
+          d="M11 15V9.5a1.5 1.5 0 0 1 3 0V14M14 14V8.5a1.5 1.5 0 0 1 3 0V14M17 14V9.5a1.5 1.5 0 0 1 3 0V16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M11 15.5c0 5 2.2 8.5 6.2 8.5 3.4 0 5.8-2.4 5.8-6.2V16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <path d="M8.5 20.5l2 2 3.6-3.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="promise-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M13.4 13.2c.4-1.6 1.6-2.4 3-2.4 1.7 0 3 1.1 3 2.7 0 2.2-3 2.4-3 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="16.4" cy="22.2" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}
+
 export default function StoryPage() {
   const howRef = useRef<HTMLElement | null>(null);
   const [progress, setProgress] = useState(0);
@@ -107,19 +147,23 @@ export default function StoryPage() {
       <m.section className="story-promises story-section story-shell" {...reveal}>
         <p className="section-kicker">Promises</p>
         <h2>Three promises</h2>
-        <ul>
-          {STORY_PROMISES.map((line, index) => (
-            <m.li
-              key={line}
+        <div className="promise-grid">
+          {STORY_PROMISES.map((item, index) => (
+            <m.article
+              key={item.number}
+              className="promise-card"
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.4, delay: index * 0.06 }}
             >
-              {line}
-            </m.li>
+              <p className="promise-number mono">{item.number}</p>
+              <PromiseIcon index={index} />
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </m.article>
           ))}
-        </ul>
+        </div>
       </m.section>
 
       <m.section className="story-numbers story-section story-shell" {...reveal}>

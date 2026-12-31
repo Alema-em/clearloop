@@ -1761,18 +1761,72 @@ th button {
   margin: 0;
 }
 
-.story-steps,
-.story-promises ul {
+.story-steps {
   list-style: none;
   margin: var(--space-4) 0 0;
   padding: 0;
 }
 
-.story-steps li,
-.story-promises li {
+.story-steps li {
   font-size: var(--body);
   color: var(--muted);
   margin: 0 0 var(--space-3);
+}
+
+.promise-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.promise-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 32px;
+  min-width: 0;
+}
+
+.promise-card h3 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--body);
+  letter-spacing: -0.02em;
+}
+
+.promise-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.promise-number {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--mono-small);
+}
+
+.promise-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .promise-card {
+    transition: transform 180ms ease;
+  }
+
+  .promise-card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 767px) {
+  .promise-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .story-steps li.is-current {
