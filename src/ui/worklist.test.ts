@@ -7,7 +7,9 @@ import { approveAction, openFixtureCase, readWorklist, startHero, stepCase } fro
 import { heroFocus, heroStatusChip } from "./display";
 import {
   filterWorklist,
+  firstActionCase,
   nextUpCase,
+  selectedRowVisible,
   sortWorklist,
   worklistCounts,
   worklistRow,
@@ -101,6 +103,16 @@ test("approve updates the worklist row and the audit log", async () => {
   assert.equal(afterRow.caseId, "DX-1042");
   assert.notEqual(after.events.length, before.events.length);
   assert.equal(typeof beforeRow.ownerParty, "string");
+});
+
+test("the first action case is the first needing row and a selected row stays visible in the full list", () => {
+  const rows = sortWorklist(loadCases().map((item) => worklistRow(sourceFromCase(item.id), "clinic")));
+  const first = firstActionCase(rows);
+  assert.ok(first);
+  assert.equal(rows.find((row) => row.needsAction)?.caseId, first);
+  assert.equal(selectedRowVisible(rows, first), true);
+  assert.equal(selectedRowVisible(filterWorklist(rows, "unknown", ""), first), rows.find((row) => row.caseId === first)?.cannotVerify ?? false);
+  assert.equal(selectedRowVisible(rows, "NO-SUCH"), false);
 });
 
 test("the hero and the list row never disagree for any of the 25 cases", () => {

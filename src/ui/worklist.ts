@@ -123,6 +123,15 @@ export function worklistCounts(rows: WorklistRow[]): {
   };
 }
 
+export function firstActionCase(rows: WorklistRow[]): string | null {
+  return sortWorklist(rows).find((row) => row.needsAction)?.caseId ?? sortWorklist(rows)[0]?.caseId ?? null;
+}
+
+export function selectedRowVisible(visible: WorklistRow[], selectedId: string | null): boolean {
+  if (!selectedId) return false;
+  return visible.some((row) => row.caseId === selectedId);
+}
+
 export function nextUpCase(rows: WorklistRow[], currentId: string | null): string | null {
   const needing = sortWorklist(rows).filter((row) => row.needsAction);
   if (needing.length === 0) return null;

@@ -25,6 +25,7 @@ import {
 } from "../src/ui/tour";
 import {
   filterWorklist,
+  firstActionCase,
   nextUpCase,
   partyDotClass,
   sortWorklist,
@@ -115,6 +116,7 @@ export function Workspace() {
   const [reloadToken, setReloadToken] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const searchRef = useRef<HTMLInputElement | null>(null);
+  const selectedRowRef = useRef<HTMLButtonElement | null>(null);
   const visitorPlace = useRef<{ caseId: string | null; phoneDetail: boolean; href: string } | null>(null);
   const startedFromQuery = useRef(false);
   const phone = usePhone();
@@ -199,6 +201,18 @@ export function Workspace() {
     setPhoneDetail(true);
     window.history.pushState({}, "", casePath(caseId));
   }
+
+  useEffect(() => {
+    if (!sources || selectedId || tour.open) return;
+    const first = firstActionCase(rows);
+    if (!first) return;
+    setSelectedId(first);
+    window.history.replaceState({}, "", casePath(first));
+  }, [rows, selectedId, sources, tour.open]);
+
+  useEffect(() => {
+    selectedRowRef.current?.scrollIntoView({ block: "nearest" });
+  }, [selectedId, visible]);
 
   function goNext() {
     const next = nextUpCase(rows, selectedId);
@@ -402,17 +416,27 @@ export function Workspace() {
                   <li key={row.caseId}>
                     <button
                       type="button"
+                      ref={row.caseId === selectedId ? selectedRowRef : undefined}
+                      data-case={row.caseId}
                       className={`worklist-row${row.caseId === selectedId ? " is-selected" : ""}`}
+                      aria-current={row.caseId === selectedId ? "true" : undefined}
                       onClick={() => openCase(row.caseId)}
                     >
                       <span className="worklist-title">{row.title}</span>
+                      <span className="worklist-meta">
+                        <span className={`status-chip tone-${row.tone}`}>{row.chip}</span>
+                        <span className="worklist-time">
+                          <DurationText value={row.timeLabel} />
+                        </span>
+                      </span>
                       <span className="worklist-owner">
                         <span className={`party-dot ${partyDotClass(row.ownerParty)}`} />
                         {row.ownerName}
-                      </span>
-                      <span className={`status-chip tone-${row.tone}`}>{row.chip}</span>
-                      <span className="worklist-time">
-                        <DurationText value={row.timeLabel} />
+                        {row.ownerParty === "patient" || row.ownerParty === "regulator" || row.ownerParty === "unknown" ? (
+                          <span className="worklist-party">
+                            {row.clinicLabel.replace(/\s*\(fictional\)\s*/i, "")}
+                          </span>
+                        ) : null}
                       </span>
                     </button>
                   </li>
