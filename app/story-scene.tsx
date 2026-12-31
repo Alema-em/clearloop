@@ -17,9 +17,9 @@ const BATON_FRONT = 0.92;
 const TRAIL_SPAN = 0.14;
 const TRAIL_AMBER = "#e0a24a";
 
-function lighten(hex: string, amount: number): string {
+function partyTone(hex: string, dark: boolean): string {
   const color = new THREE.Color(hex);
-  color.offsetHSL(0, -0.04, amount);
+  if (dark) color.offsetHSL(0, -0.12, 0.02);
   return `#${color.getHexString()}`;
 }
 
@@ -136,7 +136,7 @@ function RelayScene({
   looping: boolean;
   highlight: number;
 }) {
-  const baton = useRef<THREE.Mesh>(null);
+  const baton = useRef<THREE.Group>(null);
   const batonLight = useRef<THREE.PointLight>(null);
   const nodes = useRef<Array<THREE.Group | null>>([]);
   const current = useRef(0);
@@ -159,7 +159,43 @@ function RelayScene({
   );
 
   const curve = useMemo(() => new THREE.CatmullRomCurve3(points, true, "catmullrom", 0.42), [points]);
-  const tube = useMemo(() => new THREE.TubeGeometry(curve, segments, phone ? 0.016 : 0.02, phone ? 6 : 8, true), [curve, phone, segments]);
+  const tube = useMemo(() => new THREE.TubeGeometry(curve, segments, phone ? 0.026 : 0.034, phone ? 6 : 8, true), [curve, phone, segments]);
+  const lineMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uColor: { value: new THREE.Color(dark ? "#ffffff" : "#0e0f11") },
+          uOpacity: { value: dark ? 0.3 : 0.35 },
+          uT: { value: 0 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          uniform float uT;
+          varying vec2 vUv;
+          void main() {
+            float dist = abs(vUv.x - uT);
+            dist = min(dist, 1.0 - dist);
+            float glow = smoothstep(0.22, 0.0, dist);
+            gl_FragColor = vec4(uColor, uOpacity + glow * 0.28);
+          }
+        `,
+      }),
+    [dark],
+  );
+
+  useEffect(() => {
+    return () => lineMaterial.dispose();
+  }, [lineMaterial]);
 
   useEffect(() => {
     if (reduced || phone) return;
@@ -180,6 +216,7 @@ function RelayScene({
         : storyCurveT(progress);
     current.current += (target - current.current) * damp;
     const t = ((current.current % 1) + 1) % 1;
+    lineMaterial.uniforms.uT.value = t;
     const point = curve.getPointAt(t);
     const next = curve.getPointAt((t + 0.018) % 1);
     point.z += BATON_FRONT;
@@ -222,7 +259,7 @@ function RelayScene({
       <ambientLight intensity={dark ? 0.34 : 0.62} />
       <directionalLight position={[4, 6, 5]} intensity={dark ? 0.95 : 1.1} castShadow={false} />
       <hemisphereLight args={[dark ? "#243044" : "#ffffff", dark ? "#0b0c0e" : "#e7e1d6", 0.55]} />
-      <pointLight ref={batonLight} color={accent} intensity={dark ? 2.4 : 1.8} distance={3.2} decay={2} />
+      <pointLight ref={batonLight} color={accent} intensity={dark ? 0.7 : 0.55} distance={1.6} decay={2} />
       {!phone
         ? RELAY_PARTIES.map((party, index) => {
             const point = nodePosition(index);
@@ -245,22 +282,21 @@ function RelayScene({
             }}
           >
             <RoundedBox
-              args={[nodeSize + 0.028, nodeSize + 0.028, nodeSize + 0.028]}
-              radius={radius + 0.012}
-              smoothness={phone ? 3 : 5}
-            >
-              <meshBasicMaterial color={lighten(party.color, 0.12)} transparent opacity={0.28} side={THREE.BackSide} depthWrite={false} />
-            </RoundedBox>
-            <RoundedBox
               args={[nodeSize, nodeSize, nodeSize]}
               radius={radius}
-              smoothness={phone ? 3 : 5}
+              smoothness={phone ? 4 : 6}
             >
-              <meshStandardMaterial
-                color={party.color}
-                roughness={0.82}
-                metalness={0}
-                envMapIntensity={0.16}
+              <meshPhysicalMaterial
+                color={partyTone(party.color, dark)}
+                roughness={0.4}
+                metalness={0.04}
+                clearcoat={0.22}
+                clearcoatRoughness={0.45}
+                sheen={0.35}
+                sheenRoughness={0.55}
+                sheenColor={partyTone(party.color, dark)}
+                envMapIntensity={0.32}
+                transmission={0}
               />
             </RoundedBox>
             <Html center distanceFactor={phone ? 6.2 : 7.4} position={[0, nodeSize * 0.82, 0]} style={{ pointerEvents: "none" }}>
@@ -272,20 +308,31 @@ function RelayScene({
           </group>
         );
       })}
-      <mesh geometry={tube}>
-        <meshStandardMaterial color={dark ? "#4a515a" : "#cfc9c0"} roughness={0.78} metalness={0.04} />
-      </mesh>
+      <mesh geometry={tube} material={lineMaterial} />
       <BatonTrail curve={curve} tRef={current} phone={phone} />
-      <mesh ref={baton} renderOrder={4}>
-        <capsuleGeometry args={[0.16, 0.52, phone ? 3 : 6, phone ? 8 : 14]} />
-        <meshStandardMaterial
-          color={accent}
-          emissive={accent}
-          emissiveIntensity={2.6}
-          roughness={0.16}
-          toneMapped={false}
-        />
-      </mesh>
+      <group ref={baton}>
+        <mesh renderOrder={4}>
+          <capsuleGeometry args={[0.13, 0.46, phone ? 3 : 6, phone ? 8 : 14]} />
+          <meshStandardMaterial
+            color={accent}
+            emissive={accent}
+            emissiveIntensity={0.85}
+            roughness={0.22}
+            toneMapped={false}
+          />
+        </mesh>
+        <mesh renderOrder={3}>
+          <capsuleGeometry args={[0.17, 0.5, phone ? 3 : 5, phone ? 8 : 12]} />
+          <meshBasicMaterial
+            color={accent}
+            transparent
+            opacity={0.18}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+            toneMapped={false}
+          />
+        </mesh>
+      </group>
     </>
   );
 }
