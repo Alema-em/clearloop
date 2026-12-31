@@ -314,6 +314,41 @@ export function readRegulator(snapshot: DemoSnapshot | null): RegulatorSummary {
   return summariseRegulator(loadCases(), now);
 }
 
+export function readWorklist(snapshot: DemoSnapshot | null): {
+  now: string;
+  rows: Array<{
+    caseId: string;
+    serviceName: string;
+    clinicLabel: string;
+    insurerLabel: string;
+    patientLabel: string;
+    ownerParty: string;
+    findings: ViewFinding[];
+    events: Array<{ type: string; at: string | null }>;
+    now: string;
+  }>;
+} {
+  const current = snapshot ? restore(snapshot) : null;
+  const now = current ? current.world.now() : new Date(DEMO_START);
+  const liveId = current?.caseId ?? null;
+  const rows = loadCases().map((item) => {
+    const caseData = current && item.id === liveId ? current.world.getCase(liveId) : item;
+    const owner = nextOwner(caseData, now);
+    return {
+      caseId: caseData.id,
+      serviceName: caseData.service.name,
+      clinicLabel: caseData.clinicLabel,
+      insurerLabel: caseData.insurerLabel,
+      patientLabel: caseData.patientLabel,
+      ownerParty: owner.party,
+      findings: checkCase(caseData, now).map(viewFinding),
+      events: caseData.events.map((event) => ({ type: event.type, at: event.at })),
+      now: now.toISOString(),
+    };
+  });
+  return { now: now.toISOString(), rows };
+}
+
 export function loadNamedScenario(name: string): SessionResult {
   if (!isScenarioName(name)) throw new Error("unknown scenario");
   return pack(open(name));

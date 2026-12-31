@@ -1,5 +1,5 @@
-import { CaseScreen } from "../case-screen";
+import { Workspace } from "../workspace";
 
 export default function AppPage() {
-  return <CaseScreen />;
+  return <Workspace />;
 }

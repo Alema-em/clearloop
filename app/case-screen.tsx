@@ -165,9 +165,18 @@ function usePhoneSheet(): boolean {
   return phone;
 }
 
-export function CaseScreen() {
+export function CaseScreen({
+  embedded = false,
+  role: roleProp,
+  onView,
+}: {
+  embedded?: boolean;
+  role?: ScreenRole;
+  onView?: (view: CaseView | null) => void;
+} = {}) {
   const [view, setView] = useState<CaseView | null>(null);
-  const [role, setRole] = useState<ScreenRole>("clinic");
+  const [roleState, setRole] = useState<ScreenRole>("clinic");
+  const role = roleProp ?? roleState;
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -226,6 +235,7 @@ export function CaseScreen() {
         }
         if (cancel) return;
         setView(loaded);
+        onView?.(loaded);
         const waiting = loaded.actions.some((action) => action.status === "proposed");
         if (autoRef.current && !waiting) {
           try {
@@ -255,7 +265,9 @@ export function CaseScreen() {
     setError(null);
     if (fromAction) setActionError(null);
     try {
-      setView(await task());
+      const next = await task();
+      setView(next);
+      onView?.(next);
       if (fromAction) retryAction.current = null;
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : "The request failed.";
@@ -391,7 +403,8 @@ export function CaseScreen() {
         });
 
   return (
-    <main className="screen case-screen">
+    <main className={`screen case-screen${embedded ? " is-embedded" : ""}`}>
+      {embedded ? null : (
       <header className="app-header">
         <a className="brand" href="/app">
           Clearloop
@@ -439,6 +452,15 @@ export function CaseScreen() {
           </button>
         </div>
       </header>
+      )}
+
+      {embedded ? (
+        <div className="embedded-tools">
+          <button type="button" className="demo-open" onClick={() => setDemoOpen(true)}>
+            Demo
+          </button>
+        </div>
+      ) : null}
 
       {previewOn ? (
         <p className="preview-banner" role="status">

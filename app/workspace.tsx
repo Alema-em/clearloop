@@ -1,0 +1,292 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CaseScreen } from "./case-screen";
+import { SimDataButton } from "./sim-data";
+import { ThemeToggle } from "./theme-toggle";
+import { isDemoSnapshot } from "../src/server/snapshot";
+import { readStoredSnapshot, writeStoredSnapshot } from "../src/ui/demo-store";
+import { casePath } from "../src/ui/routes";
+import type { ScreenRole } from "../src/ui/roles";
+import {
+  filterWorklist,
+  nextUpCase,
+  partyDotClass,
+  sortWorklist,
+  worklistCounts,
+  worklistRow,
+  type WorklistFilter,
+  type WorklistRole,
+  type WorklistRow,
+  type WorklistSource,
+} from "../src/ui/worklist";
+
+const ROLES: WorklistRole[] = ["clinic", "insurer", "regulator"];
+
+type WorklistPayload = {
+  now: string;
+  rows: WorklistSource[];
+  snapshot: unknown;
+};
+
+function isWorklistPayload(value: unknown): value is WorklistPayload {
+  if (!value || typeof value !== "object") return false;
+  const payload = value as WorklistPayload;
+  return Array.isArray(payload.rows) && typeof payload.now === "string";
+}
+
+export function Workspace() {
+  const [sources, setSources] = useState<WorklistSource[] | null>(null);
+  const [role, setRole] = useState<WorklistRole>("clinic");
+  const [filter, setFilter] = useState<WorklistFilter>("all");
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [phoneDetail, setPhoneDetail] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  const phone = usePhone();
+
+  const loadList = useCallback(async () => {
+    const snapshot = readStoredSnapshot();
+    const response = await fetch("/api/worklist", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(snapshot ? { snapshot } : {}),
+    });
+    const payload: unknown = await response.json().catch(() => null);
+    if (!response.ok || !isWorklistPayload(payload)) {
+      throw new Error("The worklist could not be loaded.");
+    }
+    if (isDemoSnapshot(payload.snapshot)) writeStoredSnapshot(payload.snapshot);
+    setSources(payload.rows);
+  }, []);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("case");
+    setSelectedId(requested);
+    if (requested) setPhoneDetail(true);
+    void loadList().catch((reason: unknown) => {
+      setError(reason instanceof Error ? reason.message : "The worklist could not be loaded.");
+    });
+  }, [loadList]);
+
+  const rows = useMemo(() => {
+    if (!sources) return [];
+    return sortWorklist(sources.map((source) => worklistRow(source, role)));
+  }, [role, sources]);
+  const visible = useMemo(() => filterWorklist(rows, filter, query), [filter, query, rows]);
+  const counts = worklistCounts(rows);
+
+  function openCase(caseId: string) {
+    setSelectedId(caseId);
+    setPhoneDetail(true);
+    window.history.pushState({}, "", casePath(caseId));
+  }
+
+  function goNext() {
+    const next = nextUpCase(rows, selectedId);
+    if (!next) return;
+    openCase(next);
+  }
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target;
+      const typing = target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA");
+      if (event.key === "/" && !typing) {
+        event.preventDefault();
+        searchRef.current?.focus();
+        return;
+      }
+      if (event.key === "Escape") {
+        if (query) setQuery("");
+        setKeysOpen(false);
+        return;
+      }
+      if (typing) return;
+      if (event.key === "j" || event.key === "ArrowDown" || event.key === "k" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (visible.length === 0) return;
+        const index = Math.max(0, visible.findIndex((row) => row.caseId === selectedId));
+        const delta = event.key === "j" || event.key === "ArrowDown" ? 1 : -1;
+        const next = visible[(index + delta + visible.length) % visible.length];
+        if (next) openCase(next.caseId);
+      }
+      if (event.key === "Enter" && selectedId) {
+        setPhoneDetail(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [query, selectedId, visible]);
+
+  const showList = !phone || !phoneDetail;
+  const showDetail = !phone || phoneDetail;
+
+  return (
+    <main className="workspace">
+      <header className="app-header workspace-header">
+        <a className="brand" href="/app">
+          Clearloop
+        </a>
+        <div className="role-switch" role="group" aria-label="Role">
+          {ROLES.map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={role === item}
+              onClick={() => setRole(item)}
+            >
+              {item === "clinic" ? "Clinic" : item === "insurer" ? "Insurer" : "Regulator"}
+            </button>
+          ))}
+        </div>
+        <div className="header-end">
+          <button type="button" className="text-button" onClick={() => setKeysOpen((value) => !value)}>
+            Keyboard
+          </button>
+          <ThemeToggle />
+          <SimDataButton />
+        </div>
+      </header>
+      {keysOpen ? (
+        <p className="keyboard-hint" role="note">
+          Arrow keys or j and k move through the list. Enter opens. / focuses search. Escape clears search.
+        </p>
+      ) : null}
+
+      <div className="summary-strip" role="toolbar" aria-label="Worklist filters">
+        <FilterChip label="Needs your action" count={counts.needs} active={filter === "needs"} onClick={() => setFilter(filter === "needs" ? "all" : "needs")} />
+        <FilterChip label="Waiting on others" count={counts.waiting} active={filter === "waiting"} onClick={() => setFilter(filter === "waiting" ? "all" : "waiting")} />
+        <FilterChip label="Past the window" count={counts.past} active={filter === "past"} onClick={() => setFilter(filter === "past" ? "all" : "past")} />
+        <FilterChip label="Cannot verify" count={counts.unknown} active={filter === "unknown"} onClick={() => setFilter(filter === "unknown" ? "all" : "unknown")} />
+      </div>
+
+      {error ? (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <div className={`workspace-body${phoneDetail ? " is-detail" : ""}`}>
+        {showList ? (
+          <section className="worklist" aria-label="Worklist">
+            <label className="worklist-search">
+              <span className="visually-hidden">Search cases</span>
+              <input
+                ref={searchRef}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search case, clinic or insurer"
+              />
+            </label>
+            {!sources ? (
+              <div className="skeleton-list" aria-hidden="true">
+                <div className="skeleton-row" />
+                <div className="skeleton-row" />
+                <div className="skeleton-row" />
+              </div>
+            ) : visible.length === 0 ? (
+              <div className="empty-state">
+                <p>{filter === "needs" ? "Nothing needs you right now." : "No cases match this filter."}</p>
+                <button type="button" onClick={() => { setFilter("all"); setQuery(""); }}>
+                  Show every case
+                </button>
+              </div>
+            ) : (
+              <ul>
+                {visible.map((row) => (
+                  <li key={row.caseId}>
+                    <button
+                      type="button"
+                      className={`worklist-row${row.caseId === selectedId ? " is-selected" : ""}`}
+                      onClick={() => openCase(row.caseId)}
+                    >
+                      <span className="worklist-title">{row.title}</span>
+                      <span className="worklist-owner">
+                        <span className={`party-dot ${partyDotClass(row.ownerParty)}`} />
+                        {row.ownerName}
+                      </span>
+                      <span className={`status-chip tone-${row.tone}`}>{row.chip}</span>
+                      <span className="mono">{row.timeLabel}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
+
+        {showDetail ? (
+          <section className="workspace-detail" aria-label="Case detail">
+            <div className="detail-head">
+              {phone ? (
+                <button type="button" className="text-button" onClick={() => setPhoneDetail(false)}>
+                  Back
+                </button>
+              ) : null}
+              <button type="button" onClick={goNext}>
+                Next up
+              </button>
+            </div>
+            {selectedId ? (
+              <CaseScreen
+                key={selectedId}
+                embedded
+                role={role as ScreenRole}
+                onView={() => {
+                  void loadList();
+                }}
+              />
+            ) : sources ? (
+              <CaseScreen
+                embedded
+                role={role as ScreenRole}
+                onView={(view) => {
+                  if (view) setSelectedId(view.caseId);
+                  void loadList();
+                }}
+              />
+            ) : (
+              <div className="skeleton-detail" aria-hidden="true">
+                <div className="skeleton-block" />
+                <div className="skeleton-block" />
+              </div>
+            )}
+          </section>
+        ) : null}
+      </div>
+    </main>
+  );
+}
+
+function FilterChip({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" className={`filter-chip${active ? " is-active" : ""}`} aria-pressed={active} onClick={onClick}>
+      <span className="mono">{count}</span> {label}
+    </button>
+  );
+}
+
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const sync = () => setPhone(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  return phone;
+}

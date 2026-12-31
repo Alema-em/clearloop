@@ -1965,6 +1965,134 @@ th button {
   max-width: 18ch;
 }
 
+.workspace {
+  width: min(var(--content), 100%);
+  margin: 0 auto;
+  padding: var(--space-4) var(--pad) var(--space-6);
+}
+
+.workspace-header {
+  margin-bottom: var(--space-4);
+}
+
+.role-switch {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.role-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.summary-strip {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  margin-bottom: var(--space-4);
+}
+
+.filter-chip {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.filter-chip.is-active {
+  border-color: var(--ink);
+}
+
+.workspace-body {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.worklist ul {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.worklist-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.worklist-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+  text-align: left;
+  margin-bottom: var(--space-2);
+  min-height: 44px;
+}
+
+.worklist-row.is-selected {
+  border-color: var(--ink);
+}
+
+.worklist-title {
+  font-weight: 600;
+}
+
+.worklist-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.party-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.party-patient { background: var(--patient); }
+.party-clinic { background: var(--clinic); }
+.party-insurer { background: var(--insurer); }
+.party-regulator { background: var(--regulator); }
+
+.detail-head {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.case-screen.is-embedded {
+  padding: 0;
+  width: 100%;
+}
+
+.skeleton-row,
+.skeleton-block {
+  height: 64px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--line);
+}
+
+.keyboard-hint,
+.empty-state {
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+}
+
+@media (max-width: 767px) {
+  .workspace-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 767px) {
   .clock-row {
     grid-template-columns: minmax(0, 1fr);
