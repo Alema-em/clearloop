@@ -52,7 +52,7 @@ Only synthetic text may be sent to a language model. Real health data must never
 
 ## Unverified rules
 
-The clocks are copied from notes on Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC). The author has not read the full directive. Every rule in `src/domain/rules.json` has `verified: false`. An overdue clock is shown as overdue (unverified). The agent does not call it a violation. `info_request_pauses_insurer_clock` is unknown, so an unanswered information request makes the insurer clock `cannot_verify`. Rules from PD-05-2025 are unverified.
+The clocks are copied from notes on Dubai Health Insurance Claims Management Policy Directive PD-05-2025 (DHIC). I have not read the full directive. Every rule in `src/domain/rules.json` has `verified: false`. An overdue clock is shown as overdue (unverified). The agent does not call it a violation. `info_request_pauses_insurer_clock` is unknown, so an unanswered information request makes the insurer clock `cannot_verify`. Rules from PD-05-2025 are unverified.
 
 ## Evaluation
 
