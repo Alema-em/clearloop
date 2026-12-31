@@ -128,7 +128,6 @@ export function Workspace() {
     if (!response.ok || !isWorklistPayload(payload)) {
       throw new Error("The worklist could not be loaded.");
     }
-    if (isDemoSnapshot(payload.snapshot)) writeStoredSnapshot(payload.snapshot);
     setSources(payload.rows);
   }, []);
 
