@@ -123,6 +123,7 @@ export function Workspace() {
   const selectedRowRef = useRef<HTMLButtonElement | null>(null);
   const visitorPlace = useRef<{ caseId: string | null; phoneDetail: boolean; href: string } | null>(null);
   const startedFromQuery = useRef(false);
+  const booted = useRef(false);
   const phone = usePhone();
 
   const loadList = useCallback(async () => {
@@ -176,6 +177,8 @@ export function Workspace() {
   }, [loadList, tour]);
 
   useEffect(() => {
+    if (booted.current) return;
+    booted.current = true;
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("case");
     setSelectedId(requested);
