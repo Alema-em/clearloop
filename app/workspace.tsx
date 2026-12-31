@@ -110,6 +110,7 @@ export function Workspace() {
   const [tour, setTour] = useState<TourState>(idleTour);
   const [tourOffer, setTourOffer] = useState(false);
   const [coachOpen, setCoachOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -358,6 +359,11 @@ export function Workspace() {
         <FilterChip label="Cannot verify" count={counts.unknown} active={filter === "unknown"} onClick={() => setFilter(filter === "unknown" ? "all" : "unknown")} />
       </div>
 
+      {toast ? (
+        <p className="toast" role="status">
+          {toast}
+        </p>
+      ) : null}
       {error ? (
         <p className="alert" role="alert">
           {error}
@@ -436,6 +442,7 @@ export function Workspace() {
                   void loadList();
                 }}
                 onLastApprove={tour.open ? undefined : goNext}
+                onToast={(message) => setToast(message)}
               />
             ) : (
               <div className="skeleton-detail" aria-hidden="true">

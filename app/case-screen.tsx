@@ -170,12 +170,14 @@ export function CaseScreen({
   role: roleProp,
   onView,
   onLastApprove,
+  onToast,
   preferSnapshot = false,
 }: {
   embedded?: boolean;
   role?: ScreenRole;
   onView?: (view: CaseView | null) => void;
   onLastApprove?: () => void;
+  onToast?: (message: string, undo?: boolean) => void;
   preferSnapshot?: boolean;
 } = {}) {
   const [view, setView] = useState<CaseView | null>(null);
@@ -185,6 +187,11 @@ export function CaseScreen({
   const [actionError, setActionError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [undoReject, setUndoReject] = useState(false);
+  function showToast(message: string, undo = false) {
+    setToast(message);
+    setUndoReject(undo);
+    onToast?.(message, undo);
+  }
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(true);
   const [showCaptions, setShowCaptions] = useState(false);
@@ -309,8 +316,7 @@ export function CaseScreen({
     retryAction.current = null;
     return run(async () => {
       const next = await request("/api/demo-reset");
-      setToast("Demo reset to the 09:00 start");
-      setUndoReject(false);
+      showToast("Demo reset to the 09:00 start");
       return next;
     });
   }
@@ -497,7 +503,7 @@ export function CaseScreen({
                 if (!previous) return;
                 writeStoredSnapshot(previous);
                 setUndoReject(false);
-                setToast("Reject undone");
+                showToast("Reject undone");
                 void run(async () => request("/api/state", {}));
               }}
             >
@@ -641,8 +647,7 @@ export function CaseScreen({
                 let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER, body });
                 if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
                 const to = current?.toParty === "patient" ? view.patientLabel : current?.toParty === "insurer" ? view.insurerLabel : view.clinicLabel;
-                setToast(`Sent to ${to.replace(/\s*\(fictional\)\s*/i, "")} (simulated)`);
-                setUndoReject(false);
+                showToast(`Sent to ${to.replace(/\s*\(fictional\)\s*/i, "")} (simulated)`);
                 if (!next.actions.some((action) => action.status === "proposed")) onLastApprove?.();
                 return next;
               }, true)
@@ -650,7 +655,7 @@ export function CaseScreen({
             onEdit={(id, body) =>
               run(async () => {
                 const next = await request(`/api/action/${encodeURIComponent(id)}/edit`, { body });
-                setToast("Draft updated");
+                showToast("Draft updated");
                 return next;
               }, true)
             }
@@ -661,8 +666,7 @@ export function CaseScreen({
                   who: APPROVER,
                   reason: "rejected from the case screen",
                 });
-                setToast("Draft rejected");
-                setUndoReject(true);
+                showToast("Draft rejected", true);
                 if (undoTimer.current) window.clearTimeout(undoTimer.current);
                 undoTimer.current = window.setTimeout(() => {
                   setUndoReject(false);
@@ -712,8 +716,7 @@ export function CaseScreen({
                 onClick={() =>
                   run(async () => {
                     const next = await request("/api/step", { caseId: view.caseId });
-                    setToast("Agent step finished");
-                    setUndoReject(false);
+                    showToast("Agent step finished");
                     return next;
                   })
                 }
