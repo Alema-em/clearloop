@@ -190,8 +190,19 @@ test("the board range covers the events, the due time and now", () => {
     [{ id: "order", type: "order_created", actor: "clinic", at: "2026-04-06T09:00:00.000Z", evidenceRef: null, detailLabel: null }],
     [finding({ outcome: "pending", reason: "not yet due", dueAt: "2026-04-06T10:00:00.000Z", ruleId: "preauth_submission" })],
   );
-  assert.equal(range.startMs, Date.parse("2026-04-06T09:00:00.000Z"));
+  assert.ok(range.startMs <= Date.parse("2026-04-06T09:00:00.000Z"));
+  assert.ok(range.endMs >= Date.parse("2026-04-06T10:00:00.000Z"));
   assert.ok(range.endMs - range.startMs >= 8 * 3_600_000);
+});
+
+test("a dataset case keeps the timeline on its own dates", () => {
+  const range = boardRange(
+    "2026-04-06T09:00:00.000Z",
+    [{ id: "order", type: "order_created", actor: "clinic", at: "2026-03-01T08:00:00.000Z", evidenceRef: null, detailLabel: null }],
+    [finding({ outcome: "pending", reason: "not yet due", dueAt: "2026-03-01T09:00:00.000Z", ruleId: "preauth_submission" })],
+  );
+  assert.ok(range.startMs <= Date.parse("2026-03-01T08:00:00.000Z"));
+  assert.ok(range.endMs < Date.parse("2026-04-06T09:00:00.000Z"));
 });
 
 test("an escalation is the primary waiting action when a proposal is also waiting", () => {

@@ -449,7 +449,6 @@ export type BoardRange = {
 export function boardRange(nowIso: string, events: DisplayEvent[], findings: DisplayFinding[]): BoardRange {
   const times: number[] = [];
   const now = parseIso(nowIso);
-  if (now) times.push(now.getTime());
   for (const event of events) {
     const at = parseIso(event.at);
     if (at) times.push(at.getTime());
@@ -458,12 +457,22 @@ export function boardRange(nowIso: string, events: DisplayEvent[], findings: Dis
     const due = parseIso(finding.dueAt);
     if (due) times.push(due.getTime());
   }
+  if (now) {
+    if (times.length === 0) times.push(now.getTime());
+    else {
+      const minCase = Math.min(...times);
+      const maxCase = Math.max(...times);
+      if (now.getTime() >= minCase - 12 * 3_600_000 && now.getTime() <= maxCase + 12 * 3_600_000) {
+        times.push(now.getTime());
+      }
+    }
+  }
   if (times.length === 0) {
     const fallback = Date.UTC(2026, 3, 6, 9, 0, 0);
     return { startMs: fallback, endMs: fallback + 8 * 3_600_000 };
   }
-  const min = Math.min(...times);
-  const max = Math.max(...times);
+  const min = Math.min(...times) - 30 * 60_000;
+  const max = Math.max(...times) + 30 * 60_000;
   const start = new Date(min);
   start.setUTCMinutes(0, 0, 0);
   let endMs = new Date(max).getTime();

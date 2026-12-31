@@ -8,6 +8,7 @@ import {
   clockLimitLabel,
   eventBoardTitle,
   eventTitle,
+  formatDayLine,
   formatHourMinute,
   isKeyTimelineEvent,
   hourTicks,
@@ -171,6 +172,7 @@ export function LaneBoard({
         <h2 id="board-heading" className="visually-hidden">
           Case timeline
         </h2>
+        <p className="day-line">{formatDayLine(new Date(range.startMs).toISOString())}</p>
         <ol className="vertical-timeline" data-demo="first-event">
           {points.map((event) => (
             <li key={event.id}>
@@ -214,6 +216,7 @@ export function LaneBoard({
           </span>
         ))}
       </div>
+      <p className="day-line">{formatDayLine(new Date(range.startMs).toISOString())}</p>
       <div className="board-frame">
         <div className="board-ruler" aria-hidden="true">
           {ticks.map((tick, index) => {
@@ -274,6 +277,9 @@ export function LaneBoard({
                 ) : null}
                 {lane.id === "regulator" && ownerParty !== "regulator" ? (
                   <span className="lane-idle">No action required</span>
+                ) : null}
+                {laidOut.every((marker) => marker.lane !== lane.id) && !(lane.id === "regulator" && ownerParty !== "regulator") ? (
+                  <span className="lane-idle">No events</span>
                 ) : null}
                 {laidOut
                   .filter((marker) => marker.lane === lane.id)
