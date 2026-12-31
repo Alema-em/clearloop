@@ -109,6 +109,10 @@ export function Workspace() {
   const [phoneDetail, setPhoneDetail] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [demoMenu, setDemoMenu] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [filterNote, setFilterNote] = useState(false);
   const [tour, setTour] = useState<TourState>(idleTour);
   const [tourOffer, setTourOffer] = useState(false);
   const [coachOpen, setCoachOpen] = useState(false);
@@ -313,20 +317,55 @@ export function Workspace() {
             </button>
           ))}
         </div>
-        <div className="header-end">
-          <button type="button" className="text-button" onClick={() => setKeysOpen((value) => !value)}>
-            Keyboard
+        <div className="header-end desktop-tools">
+          <button type="button" className="icon-btn" title="Keyboard" aria-label="Keyboard" onClick={() => setKeysOpen((value) => !value)}>
+            <KeyIcon />
           </button>
-          <button type="button" className="text-button" onClick={() => setCoachOpen(true)}>
-            How this works
+          <button type="button" className="icon-btn" title="How this works" aria-label="How this works" onClick={() => setCoachOpen(true)}>
+            <HelpIcon />
           </button>
-          <button type="button" className="demo-open" onClick={() => void startTour()}>
-            <span aria-hidden="true">▶</span> Watch the demo
-          </button>
+          <DemoMenu
+            open={demoMenu}
+            onToggle={() => setDemoMenu((value) => !value)}
+            onWatch={() => {
+              setDemoMenu(false);
+              void startTour();
+            }}
+            onAdvanced={() => {
+              setDemoMenu(false);
+              setAdvancedOpen(true);
+            }}
+          />
           <ThemeToggle />
           <SimDataButton />
         </div>
+        <div className="header-end phone-tools">
+          <ThemeToggle />
+          <button type="button" className="icon-btn" aria-label="More" title="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((value) => !value)}>
+            <MoreIcon />
+          </button>
+        </div>
       </header>
+      {moreOpen ? (
+        <div className="more-sheet" role="dialog" aria-label="More">
+          <button type="button" onClick={() => { setMoreOpen(false); setKeysOpen(true); }}>
+            Keyboard
+          </button>
+          <button type="button" onClick={() => { setMoreOpen(false); setCoachOpen(true); }}>
+            How this works
+          </button>
+          <button type="button" className="demo-open" onClick={() => { setMoreOpen(false); void startTour(); }}>
+            Watch the demo
+          </button>
+          <details>
+            <summary>Advanced</summary>
+            <button type="button" onClick={() => { setMoreOpen(false); setAdvancedOpen(true); }}>
+              Open advanced controls
+            </button>
+          </details>
+          <SimDataButton />
+        </div>
+      ) : null}
       {tourOffer && !tour.open ? (
         <p className="tour-offer" role="status">
           New here? Watch a 75 second demo.
@@ -367,6 +406,15 @@ export function Workspace() {
         </p>
       ) : null}
 
+      <div className="filter-head">
+        <p className="filter-label">Filters</p>
+        <button type="button" className="icon-btn filter-info" aria-label="About the counts" title="A case can be in more than one group" onClick={() => setFilterNote((value) => !value)}>
+          i
+        </button>
+      </div>
+      {filterNote ? (
+        <p className="filter-note">A case can be in more than one group, so the counts add up to more than the total.</p>
+      ) : null}
       <div className="summary-strip" role="toolbar" aria-label="Worklist filters">
         <FilterChip label="Needs your action" count={counts.needs} active={filter === "needs"} onClick={() => setFilter(filter === "needs" ? "all" : "needs")} />
         <FilterChip label="Waiting on others" count={counts.waiting} active={filter === "waiting"} onClick={() => setFilter(filter === "waiting" ? "all" : "waiting")} />
@@ -388,15 +436,18 @@ export function Workspace() {
       <div className={`workspace-body${phoneDetail ? " is-detail" : ""}`}>
         {showList ? (
           <section className="worklist" data-demo="worklist" aria-label="Worklist">
-            <label className="worklist-search">
-              <span className="visually-hidden">Search cases</span>
-              <input
-                ref={searchRef}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search case, clinic or insurer"
-              />
-            </label>
+            <div className="worklist-search-row">
+              <label className="worklist-search">
+                <span className="visually-hidden">Search cases</span>
+                <input
+                  ref={searchRef}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search case, clinic or insurer"
+                />
+              </label>
+              <p className="case-total">{sources?.length ?? 0} cases</p>
+            </div>
             {!sources ? (
               <div className="skeleton-list" aria-hidden="true">
                 <div className="skeleton-row" />
@@ -464,6 +515,8 @@ export function Workspace() {
                 key={screenKey}
                 embedded
                 preferSnapshot={tour.open}
+                advancedOpen={advancedOpen}
+                onAdvancedClose={() => setAdvancedOpen(false)}
                 role={role as ScreenRole}
                 onView={() => {
                   void loadList();
@@ -492,6 +545,71 @@ export function Workspace() {
         onAgain={() => void startTour()}
       />
     </main>
+  );
+}
+
+function DemoMenu({
+  open,
+  onToggle,
+  onWatch,
+  onAdvanced,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  onWatch: () => void;
+  onAdvanced: () => void;
+}) {
+  return (
+    <div className="demo-menu">
+      <button type="button" className="demo-open" onClick={onWatch}>
+        <span aria-hidden="true">▶</span> Watch the demo
+      </button>
+      <button type="button" className="icon-btn" aria-label="Demo menu" title="Demo menu" aria-expanded={open} onClick={onToggle}>
+        <MoreIcon />
+      </button>
+      {open ? (
+        <div className="header-pop" role="menu">
+          <button type="button" onClick={onWatch}>
+            Start the walkthrough
+          </button>
+          <details>
+            <summary>Advanced</summary>
+            <button type="button" onClick={onAdvanced}>
+              Open advanced controls
+            </button>
+          </details>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function KeyIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="6" cy="9" r="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M9 9h6M13 9v2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function HelpIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="9" cy="9" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M7.2 7.1a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.6.5-.6 1" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="9" cy="12.4" r="0.7" fill="currentColor" />
+    </svg>
+  );
+}
+
+function MoreIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="4" cy="9" r="1.2" fill="currentColor" />
+      <circle cx="9" cy="9" r="1.2" fill="currentColor" />
+      <circle cx="14" cy="9" r="1.2" fill="currentColor" />
+    </svg>
   );
 }
 

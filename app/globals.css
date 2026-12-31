@@ -1973,11 +1973,103 @@ th button {
 
 .workspace-header {
   margin-bottom: var(--space-4);
+  overflow-x: clip;
+  min-width: 0;
 }
 
 .role-switch {
   display: flex;
   gap: var(--space-2);
+  min-width: 0;
+}
+
+.icon-btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+}
+
+.demo-open {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.demo-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.header-pop,
+.more-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.header-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  min-width: 220px;
+}
+
+.phone-tools {
+  display: none;
+}
+
+.filter-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.filter-label {
+  margin: 0;
+  font-size: var(--small);
+  color: var(--muted);
+}
+
+.filter-info {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  font-family: var(--mono);
+}
+
+.filter-note {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.worklist-search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.worklist-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.case-total {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--small);
+  white-space: nowrap;
 }
 
 .role-switch button[aria-pressed="true"] {
@@ -2885,6 +2977,29 @@ a.case-picker-btn {
 }
 
 @media (max-width: 767px) {
+  .desktop-tools {
+    display: none;
+  }
+
+  .phone-tools {
+    display: flex;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+
+  .role-switch button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  .more-sheet {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 8;
+  }
+
   .app-header {
     align-items: center;
     gap: var(--space-2);

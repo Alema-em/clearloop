@@ -173,6 +173,8 @@ export function CaseScreen({
   onLastApprove,
   onToast,
   preferSnapshot = false,
+  advancedOpen = false,
+  onAdvancedClose,
 }: {
   embedded?: boolean;
   role?: ScreenRole;
@@ -180,6 +182,8 @@ export function CaseScreen({
   onLastApprove?: () => void;
   onToast?: (message: string, undo?: boolean) => void;
   preferSnapshot?: boolean;
+  advancedOpen?: boolean;
+  onAdvancedClose?: () => void;
 } = {}) {
   const [view, setView] = useState<CaseView | null>(null);
   const [roleState, setRole] = useState<ScreenRole>("clinic");
@@ -220,7 +224,14 @@ export function CaseScreen({
   const phone = usePhoneSheet();
   const agentRef = useRef<HTMLDivElement | null>(null);
 
-  const closeDemo = useCallback(() => setDemoOpen(false), []);
+  const closeDemo = useCallback(() => {
+    setDemoOpen(false);
+    onAdvancedClose?.();
+  }, [onAdvancedClose]);
+
+  useEffect(() => {
+    if (advancedOpen) setDemoOpen(true);
+  }, [advancedOpen]);
   const closeDetails = useCallback(() => setDetailsOpen(false), []);
 
   useEffect(() => {
@@ -487,14 +498,6 @@ export function CaseScreen({
         </div>
       </header>
       )}
-
-      {embedded ? (
-        <div className="embedded-tools">
-          <button type="button" className="demo-open" onClick={() => setDemoOpen(true)}>
-            Advanced
-          </button>
-        </div>
-      ) : null}
 
       {toast ? (
         <p className="toast" role="status">
