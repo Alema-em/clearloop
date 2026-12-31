@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { loadCases } from "../data/load";
 import { checkCase } from "../domain/check";
 import { nextOwner } from "../domain/owner";
-import { openFixtureCase, startHero } from "../server/session";
+import { approveAction, openFixtureCase, readWorklist, startHero, stepCase } from "../server/session";
 import { heroFocus, heroStatusChip } from "./display";
 import {
   filterWorklist,
@@ -83,6 +83,24 @@ test("Next up skips to the next case that needs the role", () => {
   assert.equal(nextUpCase(rows, needing[needing.length - 1].caseId), needing[0].caseId);
   const none = rows.map((row) => ({ ...row, needsAction: false }));
   assert.equal(nextUpCase(none, needing[0].caseId), null);
+});
+
+test("approve updates the worklist row and the audit log", async () => {
+  let view = startHero();
+  view = await stepCase(view.snapshot, view.caseId);
+  const proposed = view.actions.find((action) => action.status === "proposed");
+  assert.ok(proposed);
+  const before = readWorklist(view.snapshot).rows.find((row) => row.caseId === "DX-1042");
+  assert.ok(before);
+  view = approveAction(view.snapshot, proposed.id, "demo reviewer");
+  assert.equal(view.audit.some((entry) => entry.step === "approve"), true);
+  const after = readWorklist(view.snapshot).rows.find((row) => row.caseId === "DX-1042");
+  assert.ok(after);
+  const beforeRow = worklistRow(before, "clinic");
+  const afterRow = worklistRow(after, "clinic");
+  assert.equal(afterRow.caseId, "DX-1042");
+  assert.notEqual(after.events.length, before.events.length);
+  assert.equal(typeof beforeRow.ownerParty, "string");
 });
 
 test("the hero and the list row never disagree for any of the 25 cases", () => {

@@ -169,16 +169,20 @@ export function CaseScreen({
   embedded = false,
   role: roleProp,
   onView,
+  onLastApprove,
 }: {
   embedded?: boolean;
   role?: ScreenRole;
   onView?: (view: CaseView | null) => void;
+  onLastApprove?: () => void;
 } = {}) {
   const [view, setView] = useState<CaseView | null>(null);
   const [roleState, setRole] = useState<ScreenRole>("clinic");
   const role = roleProp ?? roleState;
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [undoReject, setUndoReject] = useState(false);
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(true);
   const [showCaptions, setShowCaptions] = useState(false);
@@ -189,6 +193,8 @@ export function CaseScreen({
   const autoRef = useRef(true);
   const lock = useRef(false);
   const retryAction = useRef<(() => Promise<CaseView>) | null>(null);
+  const undoSnapshot = useRef<ReturnType<typeof readStoredSnapshot>>(null);
+  const undoTimer = useRef<number | null>(null);
   const playToken = useRef(0);
   const previousOwner = useRef<string | null>(null);
   const [ownerNote, setOwnerNote] = useState("");
@@ -299,7 +305,12 @@ export function CaseScreen({
     clearStoredSnapshot();
     setActionError(null);
     retryAction.current = null;
-    return run(async () => request("/api/demo-reset"));
+    return run(async () => {
+      const next = await request("/api/demo-reset");
+      setToast("Demo reset to the 09:00 start");
+      setUndoReject(false);
+      return next;
+    });
   }
 
   async function playWholeStory() {
@@ -368,8 +379,18 @@ export function CaseScreen({
 
   if (!view) {
     return (
-      <main className="screen">
-        <p role={error ? "alert" : "status"}>{error ?? "Loading the simulated case…"}</p>
+      <main className={`screen case-screen${embedded ? " is-embedded" : ""}`}>
+        {error ? (
+          <p role="alert">{error}</p>
+        ) : (
+          <div className="skeleton-detail" aria-hidden="true">
+            <div className="skeleton-block" />
+            <div className="skeleton-block" />
+            <p className="visually-hidden" role="status">
+              Loading the simulated case…
+            </p>
+          </div>
+        )}
       </main>
     );
   }
@@ -460,6 +481,28 @@ export function CaseScreen({
             Demo
           </button>
         </div>
+      ) : null}
+
+      {toast ? (
+        <p className="toast" role="status">
+          {toast}
+          {undoReject ? (
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                const previous = undoSnapshot.current;
+                if (!previous) return;
+                writeStoredSnapshot(previous);
+                setUndoReject(false);
+                setToast("Reject undone");
+                void run(async () => request("/api/state", {}));
+              }}
+            >
+              Undo
+            </button>
+          ) : null}
+        </p>
       ) : null}
 
       {previewOn ? (
@@ -593,21 +636,36 @@ export function CaseScreen({
                 }
                 let next = await request(`/api/action/${encodeURIComponent(id)}/approve`, { who: APPROVER, body });
                 if (autoRef.current) next = await request("/api/step", { caseId: next.caseId });
+                const to = current?.toParty === "patient" ? view.patientLabel : current?.toParty === "insurer" ? view.insurerLabel : view.clinicLabel;
+                setToast(`Sent to ${to.replace(/\s*\(fictional\)\s*/i, "")} (simulated)`);
+                setUndoReject(false);
+                if (!next.actions.some((action) => action.status === "proposed")) onLastApprove?.();
                 return next;
               }, true)
             }
             onEdit={(id, body) =>
-              run(async () => request(`/api/action/${encodeURIComponent(id)}/edit`, { body }), true)
+              run(async () => {
+                const next = await request(`/api/action/${encodeURIComponent(id)}/edit`, { body });
+                setToast("Draft updated");
+                return next;
+              }, true)
             }
             onReject={(id) =>
-              run(
-                async () =>
-                  request(`/api/action/${encodeURIComponent(id)}/reject`, {
-                    who: APPROVER,
-                    reason: "rejected from the case screen",
-                  }),
-                true,
-              )
+              run(async () => {
+                undoSnapshot.current = readStoredSnapshot();
+                const next = await request(`/api/action/${encodeURIComponent(id)}/reject`, {
+                  who: APPROVER,
+                  reason: "rejected from the case screen",
+                });
+                setToast("Draft rejected");
+                setUndoReject(true);
+                if (undoTimer.current) window.clearTimeout(undoTimer.current);
+                undoTimer.current = window.setTimeout(() => {
+                  setUndoReject(false);
+                  undoSnapshot.current = null;
+                }, 5000);
+                return next;
+              }, true)
             }
           />
         </div>
@@ -642,7 +700,18 @@ export function CaseScreen({
         <div className="drawer-actions">
           {seesDrafts ? (
             <>
-              <button type="button" disabled={busy} onClick={() => run(() => request("/api/step", { caseId: view.caseId }))}>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    const next = await request("/api/step", { caseId: view.caseId });
+                    setToast("Agent step finished");
+                    setUndoReject(false);
+                    return next;
+                  })
+                }
+              >
                 Run agent step
               </button>
               <label className="auto">

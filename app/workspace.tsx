@@ -229,6 +229,7 @@ export function Workspace() {
               <button type="button" onClick={goNext}>
                 Next up
               </button>
+              {nextUpCase(rows, selectedId) ? null : <p className="quiet">Nothing needs you right now.</p>}
             </div>
             {selectedId ? (
               <CaseScreen
@@ -238,6 +239,7 @@ export function Workspace() {
                 onView={() => {
                   void loadList();
                 }}
+                onLastApprove={goNext}
               />
             ) : sources ? (
               <CaseScreen
@@ -247,6 +249,7 @@ export function Workspace() {
                   if (view) setSelectedId(view.caseId);
                   void loadList();
                 }}
+                onLastApprove={goNext}
               />
             ) : (
               <div className="skeleton-detail" aria-hidden="true">

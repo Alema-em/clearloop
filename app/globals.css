@@ -2087,6 +2087,17 @@ th button {
   color: var(--muted);
 }
 
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
 @media (max-width: 767px) {
   .workspace-body {
     grid-template-columns: minmax(0, 1fr);
