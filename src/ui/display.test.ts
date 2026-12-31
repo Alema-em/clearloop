@@ -213,6 +213,13 @@ test("an escalation is the primary waiting action when a proposal is also waitin
   assert.equal(primary?.kind, "escalate");
 });
 
+test("long dataset boards thin ticks to whole days", () => {
+  const range = { startMs: Date.UTC(2026, 0, 1, 8, 0, 0), endMs: Date.UTC(2026, 1, 15, 11, 0, 0) };
+  const ticks = hourTicks(range, false);
+  assert.ok(ticks.length < 50);
+  assert.equal(ticks[1] - ticks[0], 24 * 3_600_000);
+});
+
 test("narrow boards thin hour ticks to every second hour", () => {
   const range = { startMs: Date.UTC(2026, 3, 6, 9, 0, 0), endMs: Date.UTC(2026, 3, 6, 17, 0, 0) };
   const wide = hourTicks(range, false).map((tick) => new Date(tick).getUTCHours());
