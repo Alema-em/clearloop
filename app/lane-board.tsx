@@ -13,6 +13,7 @@ import {
   isKeyTimelineEvent,
   hourTicks,
   positionInRange,
+  visibleRulerTicks,
 } from "../src/ui/display";
 
 const LANES = [
@@ -97,7 +98,7 @@ export function LaneBoard({
   }, [vertical]);
 
   const range = useMemo(() => boardRange(now, events, findings), [now, events, findings]);
-  const ticks = useMemo(() => hourTicks(range, plotWidth < 720), [range, plotWidth]);
+  const ticks = useMemo(() => visibleRulerTicks(hourTicks(range, plotWidth < 720), range, plotWidth), [range, plotWidth]);
   const nowMs = Date.parse(now);
   const nowPct = Number.isNaN(nowMs) ? 0 : positionInRange(nowMs, range);
 
@@ -127,12 +128,13 @@ export function LaneBoard({
           lane: point.lane,
           x: (point.pct / 100) * plotWidth,
           time: point.time,
+          timeMs: Date.parse(events.find((event) => event.id === point.id)?.at ?? ""),
           title: point.title,
           fullTitle: point.fullTitle,
         })),
         plotWidth,
       ),
-    [points, plotWidth],
+    [events, points, plotWidth],
   );
 
   const ownerLane: LaneId =

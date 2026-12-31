@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLUSTER_PX, MAX_LABEL_PX, estimateLabelWidth, layoutLaneLabels } from "./board-layout";
+import { CLUSTER_MS, CLUSTER_PX, MAX_LABEL_PX, estimateLabelWidth, layoutLaneLabels } from "./board-layout";
 
 test("markers closer than 16px in the same lane become one cluster", () => {
   const markers = layoutLaneLabels(
@@ -30,6 +30,19 @@ test("markers at the same clock time become one cluster even when the plot is wi
   assert.equal(markers.length, 1);
   assert.equal(markers[0].cluster, true);
   assert.equal(markers[0].count, 2);
+});
+
+test("events a few minutes apart become one marker", () => {
+  const markers = layoutLaneLabels(
+    [
+      { id: "order", lane: "clinic", x: 20, time: "09:00", timeMs: Date.UTC(2026, 3, 6, 9, 0), title: "Physician order recorded" },
+      { id: "referral", lane: "clinic", x: 80, time: "09:04", timeMs: Date.UTC(2026, 3, 6, 9, 4), title: "Referral letter" },
+    ],
+    1200,
+  );
+  assert.equal(markers.length, 1);
+  assert.equal(markers[0].count, 2);
+  assert.ok(CLUSTER_MS === 5 * 60_000);
 });
 
 test("markers 16px or more apart stay separate and keep a 170px label cap", () => {

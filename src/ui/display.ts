@@ -553,6 +553,26 @@ export function hourTicks(range: BoardRange, narrow = false): number[] {
   return ticks;
 }
 
+export function visibleRulerTicks(ticks: number[], range: BoardRange, plotWidth: number): number[] {
+  if (ticks.length <= 2) return ticks;
+  const width = Math.max(plotWidth, 1);
+  const span = range.endMs - range.startMs;
+  const px = (time: number) => (span <= 0 ? 0 : ((time - range.startMs) / span) * width);
+  const shown: number[] = [];
+  for (const tick of ticks) {
+    const last = shown[shown.length - 1];
+    if (last !== undefined && px(tick) - px(last) < 64) continue;
+    shown.push(tick);
+  }
+  const end = ticks[ticks.length - 1];
+  if (shown[shown.length - 1] !== end) {
+    const last = shown[shown.length - 1];
+    if (last !== undefined && px(end) - px(last) < 64) shown[shown.length - 1] = end;
+    else shown.push(end);
+  }
+  return shown;
+}
+
 export function positionInRange(timeMs: number, range: BoardRange): number {
   const span = range.endMs - range.startMs;
   if (span <= 0) return 0;

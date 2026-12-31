@@ -508,6 +508,8 @@ h1 {
 
 .marker-label {
   position: absolute;
+  max-width: 170px;
+  white-space: normal;
   left: 50%;
   bottom: calc(100% + 2px);
   transform: translateX(-50%);
@@ -753,8 +755,9 @@ h1 {
   border: 1px solid var(--line);
   background: var(--surface);
   border-radius: var(--radius-card);
-  padding: 0.5rem;
+  padding: 24px;
   margin: 0 0 0.5rem;
+  overflow: hidden;
 }
 
 .insurer-box h2,

@@ -16,6 +16,7 @@ import {
   formatHourMinute,
   formatOffset,
   hourTicks,
+  visibleRulerTicks,
   heroExplanation,
   heroFocus,
   heroStatusChip,
@@ -237,6 +238,18 @@ test("long dataset boards thin ticks to whole days", () => {
   const ticks = hourTicks(range, false);
   assert.ok(ticks.length < 50);
   assert.equal(ticks[1] - ticks[0], 24 * 3_600_000);
+});
+
+test("ruler labels that would touch are hidden", () => {
+  const range = { startMs: Date.UTC(2026, 3, 6, 9, 0, 0), endMs: Date.UTC(2026, 3, 6, 17, 0, 0) };
+  const ticks = hourTicks(range, false);
+  const shown = visibleRulerTicks(ticks, range, 280);
+  assert.ok(shown.length < ticks.length);
+  for (let index = 1; index < shown.length; index += 1) {
+    const span = range.endMs - range.startMs;
+    const gap = ((shown[index] - shown[index - 1]) / span) * 280;
+    assert.ok(gap >= 64);
+  }
 });
 
 test("narrow boards thin hour ticks to every second hour", () => {

@@ -3,6 +3,7 @@ export type LayoutEvent = {
   lane: string;
   x: number;
   time: string;
+  timeMs?: number;
   title: string;
   fullTitle?: string;
 };
@@ -23,6 +24,7 @@ export type LayoutMarker = {
 };
 
 export const CLUSTER_PX = 16;
+export const CLUSTER_MS = 5 * 60_000;
 export const MAX_LABEL_PX = 170;
 const LABEL_GAP = 8;
 
@@ -54,10 +56,12 @@ export function layoutLaneLabels(events: LayoutEvent[], plotWidth: number): Layo
     const groups: LayoutEvent[][] = [];
     for (const event of sorted) {
       const last = groups[groups.length - 1];
-      if (
-        last &&
-        (event.x - last[last.length - 1].x < CLUSTER_PX || event.time === last[last.length - 1].time)
-      ) {
+      const previous = last?.[last.length - 1];
+      const closeInTime =
+        previous?.timeMs !== undefined &&
+        event.timeMs !== undefined &&
+        Math.abs(event.timeMs - previous.timeMs) <= CLUSTER_MS;
+      if (last && previous && (event.x - previous.x < CLUSTER_PX || event.time === previous.time || closeInTime)) {
         last.push(event);
       }
       else groups.push([event]);
