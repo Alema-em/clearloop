@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CaseScreen } from "./case-screen";
+import { DurationText } from "./duration-text";
 import { SimDataButton } from "./sim-data";
 import { ThemeToggle } from "./theme-toggle";
 import { TourOverlay } from "./tour";
@@ -410,7 +411,9 @@ export function Workspace() {
                         {row.ownerName}
                       </span>
                       <span className={`status-chip tone-${row.tone}`}>{row.chip}</span>
-                      <span className="mono">{row.timeLabel}</span>
+                      <span className="worklist-time">
+                        <DurationText value={row.timeLabel} />
+                      </span>
                     </button>
                   </li>
                 ))}

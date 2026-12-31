@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AgentPanel, AuditLog } from "./agent-panel";
+import { DurationText } from "./duration-text";
 import { Drawer } from "./drawer";
 import { LaneBoard } from "./lane-board";
 import { StatusMark } from "./status-mark";
@@ -23,7 +24,7 @@ import {
   eventDetailLine,
   eventTitle,
   formatDayLine,
-  formatHeroClock,
+  formatAsOf,
   formatHourMinute,
   heroExplanation,
   heroFocus,
@@ -531,7 +532,7 @@ export function CaseScreen({
 
       <section className="hero-card" data-demo="hero" aria-labelledby="hero-heading">
         <div className="hero-card-top">
-          <p className="hero-clock mono">{formatHeroClock(view.now)}</p>
+          <p className="hero-clock">{formatAsOf(view.now)}</p>
           <span className={`status-chip tone-${chip.tone}`} data-demo="status-chip">
             {chip.label}
           </span>
@@ -539,8 +540,8 @@ export function CaseScreen({
         <h1 id="hero-heading">
           {headline.kicker} {headline.name}
         </h1>
-        <p key={windowBox.value} className={`hero-number mono tone-${windowBox.tone}`} data-demo="hero-timer">
-          {windowBox.value}
+        <p key={windowBox.value} className={`hero-number tone-${windowBox.tone}`} data-demo="hero-timer">
+          <DurationText value={windowBox.value} />
         </p>
         <p className="window-detail">{windowBox.detail}</p>
         <div className="hero-actions">

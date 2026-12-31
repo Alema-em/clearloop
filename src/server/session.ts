@@ -15,6 +15,7 @@ import { DEMO_APPROVER, DEMO_START, HERO_STORY, type StoryOp } from "../demo/sto
 import { isScenarioName, loadScenario, type ScenarioName } from "../sim/scenarios";
 import { World } from "../sim/world";
 import { isDemoSnapshot, type DemoSnapshot, type SessionName } from "./snapshot";
+import { datasetAsOf } from "../ui/case-clock";
 
 export type { DemoSnapshot, SessionName };
 export { isDemoSnapshot };
@@ -301,17 +302,64 @@ export async function playHeroStory(): Promise<SessionResult> {
   return current;
 }
 
+function displayNowFor(caseData: { id: string; scenario?: string; events: Array<{ type: string; at: string | null }> }, liveId: string | null, liveNow: Date, liveName: SessionName | null): Date {
+  if (liveId && caseData.id === liveId && liveName !== "fixture") return liveNow;
+  return datasetAsOf(caseData);
+}
+
 export function openFixtureCase(snapshot: DemoSnapshot | null, caseId: string): SessionResult {
   const caseData = loadCases().find((item) => item.id === caseId);
   if (!caseData) throw new Error("unknown case");
-  const now = snapshot ? restore(snapshot).world.now() : new Date(DEMO_START);
+  const current = snapshot ? restore(snapshot) : null;
+  const liveNow = current ? current.world.now() : new Date(DEMO_START);
+  const now = displayNowFor(caseData, current?.caseId ?? null, liveNow, current?.name ?? null);
   const world = new World(caseData, { caseId, scheduled: [], replies: [] }, now);
   return pack({ name: "fixture", world, caseId, loop: createConfiguredLoop() });
 }
 
 export function readRegulator(snapshot: DemoSnapshot | null): RegulatorSummary {
-  const now = snapshot ? restore(snapshot).world.now() : new Date(DEMO_START);
-  return summariseRegulator(loadCases(), now);
+  const current = snapshot ? restore(snapshot) : null;
+  const liveNow = current ? current.world.now() : new Date(DEMO_START);
+  const liveId = current?.caseId ?? null;
+  const liveName = current?.name ?? null;
+  const cases = loadCases();
+  const rows = cases.map((caseData) => {
+    const source = current && caseData.id === liveId && liveName !== "fixture" ? current.world.getCase(liveId) : caseData;
+    const now = displayNowFor(source, liveId, liveNow, liveName);
+    return summariseRegulator([source], now).rows[0];
+  });
+  const summary = summariseRegulator(cases, liveNow);
+  const outcomeCounts = { ...summary.outcomeCounts };
+  for (const key of Object.keys(outcomeCounts) as Array<keyof typeof outcomeCounts>) outcomeCounts[key] = 0;
+  const delayParties: string[] = [];
+  const delayInsurers: string[] = [];
+  for (const caseData of cases) {
+    const source = current && caseData.id === liveId && liveName !== "fixture" ? current.world.getCase(liveId) : caseData;
+    const now = displayNowFor(source, liveId, liveNow, liveName);
+    const findings = checkCase(source, now);
+    for (const finding of findings) {
+      outcomeCounts[finding.outcome] += 1;
+      if (finding.outcome === "overdue_unverified" || finding.outcome === "late_verified") {
+        delayParties.push(finding.ownerParty);
+        delayInsurers.push(source.insurerLabel);
+      }
+    }
+  }
+  const tally = (labels: string[]) => {
+    const counts = new Map<string, number>();
+    for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
+    return [...counts.entries()]
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  };
+  return {
+    now: liveNow.toISOString(),
+    caseCount: cases.length,
+    outcomeCounts,
+    rows: rows.filter((row): row is NonNullable<typeof row> => Boolean(row)).sort((a, b) => a.caseId.localeCompare(b.caseId)),
+    delaysByParty: tally(delayParties),
+    delaysByInsurer: tally(delayInsurers),
+  };
 }
 
 export function readWorklist(snapshot: DemoSnapshot | null): {
@@ -329,10 +377,12 @@ export function readWorklist(snapshot: DemoSnapshot | null): {
   }>;
 } {
   const current = snapshot ? restore(snapshot) : null;
-  const now = current ? current.world.now() : new Date(DEMO_START);
+  const liveNow = current ? current.world.now() : new Date(DEMO_START);
   const liveId = current?.caseId ?? null;
+  const liveName = current?.name ?? null;
   const rows = loadCases().map((item) => {
-    const caseData = current && item.id === liveId ? current.world.getCase(liveId) : item;
+    const caseData = current && item.id === liveId && liveName !== "fixture" ? current.world.getCase(liveId) : item;
+    const now = displayNowFor(caseData, liveId, liveNow, liveName);
     const owner = nextOwner(caseData, now);
     return {
       caseId: caseData.id,
@@ -346,7 +396,7 @@ export function readWorklist(snapshot: DemoSnapshot | null): {
       now: now.toISOString(),
     };
   });
-  return { now: now.toISOString(), rows };
+  return { now: liveNow.toISOString(), rows };
 }
 
 export function loadNamedScenario(name: string): SessionResult {

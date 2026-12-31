@@ -6,8 +6,13 @@ import { ThemeToggle } from "./theme-toggle";
 import type { RegulatorSummary } from "../src/domain/regulator";
 import type { LanguageModelStatus } from "../src/reader/config";
 import { partyLabel } from "../src/ui/badges";
-import { formatHeroClock, regulatorHeadline } from "../src/ui/display";
-import { formatHoursPastDue } from "../src/ui/hours";
+import { formatAsOf, formatDuration, regulatorHeadline } from "../src/ui/display";
+import { DurationText } from "./duration-text";
+
+function RegulatorDuration({ hours }: { hours: number | null }) {
+  if (hours === null) return <>Unknown</>;
+  return <DurationText value={formatDuration(-hours * 3_600_000).text} />;
+}
 import { isDemoSnapshot } from "../src/server/snapshot";
 import { readStoredSnapshot, writeStoredSnapshot } from "../src/ui/demo-store";
 import { CASE_PATH, casePath } from "../src/ui/routes";
@@ -161,7 +166,7 @@ export function RegulatorScreen() {
 
       <section className="hero-card" aria-labelledby="regulator-heading">
         <div className="hero-card-top">
-          <p className="hero-clock mono">{summary ? formatHeroClock(summary.now) : "Loading…"}</p>
+          <p className="hero-clock">{summary ? formatAsOf(summary.now) : "Loading…"}</p>
           <span className="status-chip tone-unknown">Timing only</span>
         </div>
         <h1 id="regulator-heading" className="regulator-headline">
@@ -247,7 +252,9 @@ export function RegulatorScreen() {
                     <td>
                       <span className={`party-square party-${row.ownerParty}`} /> {partyLabel(row.ownerParty === "none" ? null : row.ownerParty)}
                     </td>
-                    <td className="mono">{formatHoursPastDue(row.ageHours)}</td>
+                    <td>
+                      <RegulatorDuration hours={row.ageHours} />
+                    </td>
                   </tr>
                 );
               })}
@@ -269,7 +276,9 @@ export function RegulatorScreen() {
                 <p>
                   <span className={`party-square party-${row.ownerParty}`} /> {partyLabel(row.ownerParty === "none" ? null : row.ownerParty)}
                 </p>
-                <p className="mono">{formatHoursPastDue(row.ageHours)}</p>
+                <p>
+                  <RegulatorDuration hours={row.ageHours} />
+                </p>
               </article>
             );
           })}

@@ -117,6 +117,55 @@ export function formatHourMinute(iso: string | null): string {
   return `${hours}:${minutes}`;
 }
 
+export function formatAsOf(iso: string): string {
+  return `As of ${formatHeroClock(iso)} (simulated)`;
+}
+
+export type DurationDisplay = {
+  text: string;
+  amount: string;
+  words: string;
+};
+
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+/** Signed milliseconds: positive is time left, negative is time over. */
+export function formatDuration(ms: number): DurationDisplay {
+  const overdue = ms < 0;
+  const abs = Math.abs(ms);
+  const direction = overdue ? "over" : "left";
+  if (abs < 60_000) {
+    return { text: `less than a minute ${direction}`, amount: "", words: `less than a minute ${direction}` };
+  }
+  const totalMinutes = Math.round(abs / 60_000);
+  const totalHours = Math.floor(totalMinutes / 60);
+  const days = Math.floor(totalHours / 24);
+  let amount: string;
+  if (days > 99) {
+    const weeks = Math.floor(days / 7);
+    amount = plural(weeks, "week", "weeks");
+  } else if (days >= 1) {
+    amount = plural(days, "day", "days");
+  } else if (totalHours >= 1) {
+    const minutes = totalMinutes % 60;
+    amount = minutes === 0 ? `${totalHours} h` : `${totalHours} h ${minutes} min`;
+  } else {
+    amount = `${totalMinutes} min`;
+  }
+  return { text: `${amount} ${direction}`, amount, words: direction };
+}
+
+export function chipAgreesWithNumber(
+  chip: "On time" | "Past the window" | "Cannot verify",
+  value: string,
+): boolean {
+  if (chip === "Cannot verify") return value === "Unknown";
+  if (chip === "Past the window") return /\bover\b/.test(value);
+  return !/\bover\b/.test(value) && value !== "Unknown";
+}
+
 export function formatDayLine(iso: string): string {
   const date = parseIso(iso);
   if (!date) return "Simulated date missing";
@@ -393,28 +442,34 @@ export function windowReadoutFor(
   }
   const deltaMs = now.getTime() - due.getTime();
   const limit = clockLimitLabel(lead.ruleId);
-  const dueText = `due ${formatHourMinute(lead.dueAt)}`;
-  const startText = windowStart ? ` from ${formatHourMinute(windowStart)}` : "";
-  const detail = `Window ${limit}${startText}, ${dueText}`;
-  if (lead.outcome === "on_time") {
-    return {
-      label: "On time",
-      value: formatHourMinute(lead.dueAt),
-      detail,
-      tone: "ok",
-    };
-  }
-  if (deltaMs > 0) {
+  const detail = `${limit} window, due at ${formatHourMinute(lead.dueAt)}`;
+  if (lead.outcome === "late_verified" || lead.outcome === "overdue_unverified" || deltaMs > 0) {
+    if (lead.outcome === "on_time") {
+      return {
+        label: "On time",
+        value: "On time",
+        detail,
+        tone: "ok",
+      };
+    }
     return {
       label: lead.outcome === "late_verified" ? "Past window" : "Past window, unverified",
-      value: `+${formatOffset(deltaMs)}`,
+      value: formatDuration(-(deltaMs > 0 ? deltaMs : 1)).text,
       detail,
       tone: "past",
     };
   }
+  if (lead.outcome === "on_time") {
+    return {
+      label: "On time",
+      value: formatDuration(Math.max(0, -deltaMs)).text,
+      detail,
+      tone: "ok",
+    };
+  }
   return {
     label: "Time remaining",
-    value: formatOffset(-deltaMs),
+    value: formatDuration(-deltaMs).text,
     detail,
     tone: "remain",
   };

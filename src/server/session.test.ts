@@ -96,18 +96,18 @@ test("preview findings can show the late path while shipped findings stay unveri
   assert.equal(view.findings.every((finding) => finding.evidenceLevel.length > 0), true);
 });
 
-test("a dataset case opens at the current simulated time and the regulator list stays at 25", () => {
+test("a dataset case opens at its own as-of time and the regulator list stays at 25", () => {
   const started = loadNamedScenario("hero");
   const advanced = advanceHours(started.snapshot, 3);
   const opened = openFixtureCase(advanced.snapshot, "ON-1001");
   assert.equal(opened.caseId, "ON-1001");
   assert.equal(opened.scenario, "fixture");
-  assert.equal(opened.now, advanced.now);
+  assert.equal(opened.now, "2026-04-06T12:00:00.000Z");
   const summary = readRegulator(opened.snapshot);
   assert.equal(summary.caseCount, 25);
-  assert.equal(summary.now, advanced.now);
+  assert.equal(summary.now, opened.now);
   assert.equal(summary.outcomeCounts.late_verified, 0);
-  assert.equal(summary.rows.find((row) => row.caseId === "DX-1042")?.worstOutcome, "overdue_unverified");
+  assert.equal(summary.rows.find((row) => row.caseId === "ON-1001")?.worstOutcome, "on_time");
   assert.throws(() => openFixtureCase(opened.snapshot, "NO-SUCH"), /unknown case/);
 });
 

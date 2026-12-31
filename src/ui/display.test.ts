@@ -8,7 +8,10 @@ import groundTruth from "../eval/groundTruth.json";
 import {
   boardRange,
   clockLimitLabel,
+  chipAgreesWithNumber,
+  formatAsOf,
   formatClockStamp,
+  formatDuration,
   formatHeroClock,
   formatHourMinute,
   formatOffset,
@@ -46,6 +49,22 @@ test("the clock stamp uses the simulated UTC time", () => {
 
 test("the hero clock is sentence case with a mono time", () => {
   assert.equal(formatHeroClock("2026-04-06T16:00:00.000Z"), "Mon 6 Apr, 16:00");
+});
+
+test("the as-of line names the simulated clock", () => {
+  assert.equal(formatAsOf("2026-04-06T11:00:00.000Z"), "As of Mon 6 Apr, 11:00 (simulated)");
+});
+
+test("durations are shown in words", () => {
+  assert.equal(formatDuration(0).text, "less than a minute left");
+  assert.equal(formatDuration(30_000).text, "less than a minute left");
+  assert.equal(formatDuration(-20_000).text, "less than a minute over");
+  assert.equal(formatDuration(45 * 60_000).text, "45 min left");
+  assert.equal(formatDuration(-(45 * 60_000)).text, "45 min over");
+  assert.equal(formatDuration((2 * 60 + 10) * 60_000).text, "2 h 10 min left");
+  assert.equal(formatDuration(3 * 24 * 3_600_000 * -1).text, "3 days over");
+  assert.equal(formatDuration(12 * 24 * 3_600_000).text, "12 days left");
+  assert.equal(formatDuration(-(100 * 24 * 3_600_000)).text, "14 weeks over");
 });
 
 test("the hero status chip uses the three v3 words", () => {
@@ -151,7 +170,7 @@ test("a preview late window is past the limit without calling the shipped rule v
     }),
   ]);
   assert.equal(preview.label, "Past window");
-  assert.equal(preview.value, "+6:00");
+  assert.equal(preview.value, "6 h over");
 });
 
 test("the window readout uses the checker due time and does not invent one", () => {
@@ -165,8 +184,8 @@ test("the window readout uses the checker due time and does not invent one", () 
     ],
     "2026-04-06T09:40:00.000Z",
   );
-  assert.equal(overdue.value, "+0:20");
-  assert.equal(overdue.detail, "Window 6 h from 09:40, due 15:40");
+  assert.equal(overdue.value, "20 min over");
+  assert.equal(overdue.detail, "6 h window, due at 15:40");
 
   const unknown = windowReadout("2026-04-06T16:00:00.000Z", [
     finding({
@@ -279,19 +298,41 @@ test("across the 25 cases the hero party, window text and offset come from the s
     assert.equal(focus.headline.name, partyNameFor(focus.finding.ownerParty, caseData), caseData.id);
     if (focus.finding.dueAt && focus.finding.outcome !== "cannot_verify") {
       assert.match(focus.window.detail, new RegExp(clockLimitLabel(focus.finding.ruleId).replace(" ", "\\s")));
-      assert.match(focus.window.detail, new RegExp(`due ${formatHourMinute(focus.finding.dueAt)}`));
+      assert.match(focus.window.detail, new RegExp(`due at ${formatHourMinute(focus.finding.dueAt)}`));
       const due = Date.parse(focus.finding.dueAt);
       const delta = now.getTime() - due;
+      const chip = heroStatusChip(focus.finding);
+      assert.equal(chipAgreesWithNumber(chip.label, focus.window.value), true, caseData.id);
       if (focus.finding.outcome === "on_time") {
-        assert.equal(focus.window.value, formatHourMinute(focus.finding.dueAt), caseData.id);
+        assert.doesNotMatch(focus.window.value, /\bover\b/, caseData.id);
       } else if (delta > 0) {
-        assert.equal(focus.window.value, `+${formatOffset(delta)}`, caseData.id);
+        assert.equal(focus.window.value, formatDuration(-delta).text, caseData.id);
       } else {
-        assert.equal(focus.window.value, formatOffset(-delta), caseData.id);
+        assert.equal(focus.window.value, formatDuration(-delta).text, caseData.id);
       }
     } else {
       assert.equal(focus.window.value, "Unknown", caseData.id);
     }
+  }
+});
+
+test("the chip agrees with the number across all 25 cases", () => {
+  const cases = loadCases();
+  for (const caseData of cases) {
+    const key = groundTruth.cases.find((item) => item.id === caseData.id);
+    assert.ok(key, caseData.id);
+    const now = new Date(key.asOf);
+    const findings = checkCase(caseData, now).map(asDisplay);
+    const owner = nextOwner(caseData, now);
+    const focus = heroFocus({
+      ownerParty: owner.party,
+      findings,
+      labels: caseData,
+      now: key.asOf,
+      events: caseData.events,
+    });
+    const chip = heroStatusChip(focus.finding);
+    assert.equal(chipAgreesWithNumber(chip.label, focus.window.value), true, `${caseData.id} ${chip.label} ${focus.window.value}`);
   }
 });
 
@@ -342,8 +383,8 @@ test("preview mode on a late submission names the clinic and its own one-hour wi
   assert.equal(focus.finding?.ruleId, "preauth_submission");
   assert.equal(focus.finding?.ownerParty, "clinic");
   assert.equal(focus.headline.name, "Palm Clinic");
-  assert.equal(focus.window.value, "+6:00");
-  assert.match(focus.window.detail, /Window 1 h/);
-  assert.match(focus.window.detail, /due 10:00/);
+  assert.equal(focus.window.value, "6 h over");
+  assert.match(focus.window.detail, /1 h window/);
+  assert.match(focus.window.detail, /due at 10:00/);
   assert.doesNotMatch(focus.headline.name, /Northgate/);
 });
