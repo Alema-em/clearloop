@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   STORY_FOOTER,
@@ -27,12 +28,21 @@ test("the story page keeps the honest v3 lines", () => {
   assert.equal(STORY_PROMISES[2].title, "Unknown stays unknown.");
   assert.match(STORY_PROMISES[2].body, /cannot verify/);
   assert.deepEqual(
-    STORY_NUMBERS.map((item) => item.value),
+    STORY_NUMBERS.map((item) => `${item.head}/${item.of}`),
     ["127/127", "25/25", "82/82", "23/30"],
   );
+  assert.equal(STORY_NUMBERS[3].weak, true);
+  assert.match(STORY_NUMBERS[3].context, /Shown on purpose/);
   assert.match(STORY_NUMBERS_NOTE, /synthetic/);
   assert.match(STORY_FOOTER, /unverified/);
   assert.doesNotMatch(STORY_FOOTER, /verified: true/);
   assert.equal(STORY_REPO_URL, "https://github.com/Alema-em/clearloop");
   assert.equal(STORY_DEMO_URL, "https://clearloop-brown.vercel.app");
+});
+
+test("honest number tiles keep a fluid figure and min-width 0", () => {
+  const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.story-tile \{[^}]*min-width:\s*0/);
+  assert.match(css, /\.story-tile-number \{[^}]*clamp\(/);
+  assert.match(css, /\.story-number-grid \{[^}]*minmax\(0,\s*1fr\)/);
 });

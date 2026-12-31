@@ -172,19 +172,26 @@ export default function StoryPage() {
         <div className="story-number-grid">
           {STORY_NUMBERS.map((item, index) => (
             <m.article
-              key={item.value}
-              className="hero-card"
+              key={item.label}
+              className="story-tile"
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.4, delay: index * 0.06 }}
             >
-              <CountUp value={item.value} />
-              <p className="window-detail">{item.label}</p>
+              <p className="story-tile-label">{item.label}</p>
+              <CountUp head={item.head} of={item.of} />
+              <div className="story-bar" aria-hidden="true">
+                <span
+                  className={item.weak ? "is-weak" : ""}
+                  style={{ width: `${(item.head / item.of) * 100}%` }}
+                />
+              </div>
+              <p className="story-tile-context">{item.context}</p>
             </m.article>
           ))}
         </div>
-        <p className="quiet">{STORY_NUMBERS_NOTE}</p>
+        <p className="story-numbers-note">{STORY_NUMBERS_NOTE}</p>
       </m.section>
 
       <footer className="site-footer story-footer story-section story-shell">

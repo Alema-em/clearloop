@@ -35,10 +35,10 @@ export const STORY_PROMISES = [
 ] as const;
 
 export const STORY_NUMBERS = [
-  { value: "127/127", label: "Clock outcomes on our synthetic key" },
-  { value: "25/25", label: "Next owner on the 25 synthetic cases" },
-  { value: "82/82", label: "Missing items on the synthetic files" },
-  { value: "23/30", label: "Held-out reader messages" },
+  { head: 127, of: 127, label: "Clock outcomes", context: "on our synthetic key", weak: false },
+  { head: 25, of: 25, label: "Next owner", context: "on the 25 synthetic cases", weak: false },
+  { head: 82, of: 82, label: "Missing items", context: "on the synthetic files", weak: false },
+  { head: 23, of: 30, label: "Held-out reader messages", context: "The weak one. Shown on purpose.", weak: true },
 ] as const;
 
 export const STORY_NUMBERS_NOTE = "These are our own synthetic tests. They are not real-world accuracy.";
