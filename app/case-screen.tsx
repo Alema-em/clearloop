@@ -242,9 +242,13 @@ export function CaseScreen({
     (async () => {
       try {
         const requested = preferSnapshot ? null : new URLSearchParams(window.location.search).get("case");
+        const stored = readStoredSnapshot();
         let loaded: CaseView;
         try {
-          loaded = requested ? await request("/api/case", { id: requested }) : await loadState();
+          loaded =
+            requested && stored?.caseId !== requested
+              ? await request("/api/case", { id: requested })
+              : await loadState();
         } catch {
           loaded = await request("/api/demo-reset");
         }
@@ -252,7 +256,7 @@ export function CaseScreen({
         setView(loaded);
         onView?.(loaded);
         const waiting = loaded.actions.some((action) => action.status === "proposed");
-        if (autoRef.current && !waiting) {
+        if (autoRef.current && !waiting && loaded.actions.length === 0) {
           try {
             const stepped = await request("/api/step", { caseId: loaded.caseId });
             if (!cancel) setView(stepped);
