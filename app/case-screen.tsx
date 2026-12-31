@@ -170,11 +170,13 @@ export function CaseScreen({
   role: roleProp,
   onView,
   onLastApprove,
+  preferSnapshot = false,
 }: {
   embedded?: boolean;
   role?: ScreenRole;
   onView?: (view: CaseView | null) => void;
   onLastApprove?: () => void;
+  preferSnapshot?: boolean;
 } = {}) {
   const [view, setView] = useState<CaseView | null>(null);
   const [roleState, setRole] = useState<ScreenRole>("clinic");
@@ -232,7 +234,7 @@ export function CaseScreen({
     setBusy(true);
     (async () => {
       try {
-        const requested = new URLSearchParams(window.location.search).get("case");
+        const requested = preferSnapshot ? null : new URLSearchParams(window.location.search).get("case");
         let loaded: CaseView;
         try {
           loaded = requested ? await request("/api/case", { id: requested }) : await loadState();
@@ -262,7 +264,7 @@ export function CaseScreen({
     return () => {
       cancel = true;
     };
-  }, []);
+  }, [preferSnapshot]);
 
   async function run(task: () => Promise<CaseView>, fromAction = false) {
     if (lock.current) return;
@@ -469,7 +471,7 @@ export function CaseScreen({
           <ThemeToggle />
           <SimDataButton />
           <button type="button" className="demo-open" onClick={() => setDemoOpen(true)}>
-            Demo
+            Advanced
           </button>
         </div>
       </header>
@@ -478,7 +480,7 @@ export function CaseScreen({
       {embedded ? (
         <div className="embedded-tools">
           <button type="button" className="demo-open" onClick={() => setDemoOpen(true)}>
-            Demo
+            Advanced
           </button>
         </div>
       ) : null}
@@ -517,15 +519,17 @@ export function CaseScreen({
         </p>
       ) : null}
 
-      <section className="hero-card" aria-labelledby="hero-heading">
+      <section className="hero-card" data-demo="hero" aria-labelledby="hero-heading">
         <div className="hero-card-top">
           <p className="hero-clock mono">{formatHeroClock(view.now)}</p>
-          <span className={`status-chip tone-${chip.tone}`}>{chip.label}</span>
+          <span className={`status-chip tone-${chip.tone}`} data-demo="status-chip">
+            {chip.label}
+          </span>
         </div>
         <h1 id="hero-heading">
           {headline.kicker} {headline.name}
         </h1>
-        <p key={windowBox.value} className={`hero-number mono tone-${windowBox.tone}`}>
+        <p key={windowBox.value} className={`hero-number mono tone-${windowBox.tone}`} data-demo="hero-timer">
           {windowBox.value}
         </p>
         <p className="window-detail">{windowBox.detail}</p>
@@ -616,7 +620,7 @@ export function CaseScreen({
       )}
 
       {seesDrafts && (proposed || settled || actionError) ? (
-        <div className="agent-slot" ref={agentRef}>
+        <div className="agent-slot" data-demo="agent-card" ref={agentRef}>
           <AgentPanel
             actions={view.actions}
             findings={view.findings}
@@ -677,7 +681,9 @@ export function CaseScreen({
         </button>
       </p>
 
-      <Drawer open={demoOpen} title="Demo" side={phone ? "sheet" : "right"} onClose={closeDemo}>
+      <Drawer open={demoOpen} title="Advanced" side={phone ? "sheet" : "right"} onClose={closeDemo}>
+        <details className="advanced-controls">
+          <summary>Advanced</summary>
         <label className="scenario" htmlFor="scenario">
           Scenario
           <select
@@ -779,6 +785,7 @@ export function CaseScreen({
           >
             Submit insurer reply
           </button>
+        </details>
         </details>
       </Drawer>
 

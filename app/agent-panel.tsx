@@ -250,10 +250,11 @@ function ActionCard({
           />
         )}
       </div>
-      <div className="agent-buttons">
+      <div className="agent-buttons" data-demo="draft-actions">
         <button
           type="button"
           className="approve"
+          data-demo="approve"
           disabled={busy || shown.trim() === ""}
           onClick={() => onApprove(action.id, shown)}
         >

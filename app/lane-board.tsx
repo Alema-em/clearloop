@@ -167,11 +167,11 @@ export function LaneBoard({
 
   if (vertical) {
     return (
-      <section className="lane-board is-vertical quiet-timeline" aria-labelledby="board-heading">
+      <section className="lane-board is-vertical quiet-timeline" data-demo="lanes" aria-labelledby="board-heading">
         <h2 id="board-heading" className="visually-hidden">
           Case timeline
         </h2>
-        <ol className="vertical-timeline">
+        <ol className="vertical-timeline" data-demo="first-event">
           {points.map((event) => (
             <li key={event.id}>
               <button
@@ -206,7 +206,7 @@ export function LaneBoard({
       <h2 id="board-heading" className="visually-hidden">
         Case timeline board
       </h2>
-      <div className="board-legend" aria-hidden="true">
+      <div className="board-legend" data-demo="lanes" aria-hidden="true">
         {LANES.map((lane) => (
           <span key={lane.id} className="legend-party">
             <span className={`party-square party-${lane.id}`} />
@@ -288,6 +288,7 @@ export function LaneBoard({
                       <button
                         key={marker.id}
                         type="button"
+                        data-demo={points[0] && marker.ids.includes(points[0].id) ? "first-event" : undefined}
                         className={`marker ${future ? "is-future" : ""} ${hot ? "is-hot" : ""} ${side === "below" ? "label-below" : ""} ${align === "start" ? "label-start" : ""} ${align === "end" ? "label-end" : ""} ${marker.cluster ? "is-cluster" : ""}`}
                         style={vertical ? { top: `${place(pct)}%` } : { left: `${pct}%` }}
                         aria-label={marker.ids

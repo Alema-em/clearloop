@@ -125,6 +125,9 @@ export default function StoryPage() {
               <a className="primary-btn role-link" href={CASE_PATH}>
                 See the live case
               </a>
+              <a className="text-button role-link" href={`${CASE_PATH}?tour=1`}>
+                Watch the demo
+              </a>
               <a className="text-button role-link" href="#how-it-works">
                 How it works
               </a>
