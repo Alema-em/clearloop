@@ -2925,6 +2925,10 @@ a.case-picker-btn {
 }
 
 .case-screen .hero-number {
+  font-size: var(--title);
+}
+
+.case-screen .hero-number .mono {
   font-size: var(--mono-number);
 }
 
