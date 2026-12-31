@@ -2082,8 +2082,9 @@ th button {
 
 .summary-strip {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
-  overflow-x: auto;
+  overflow-x: visible;
   margin-bottom: var(--space-4);
 }
 
@@ -2551,7 +2552,7 @@ th button {
 
 .header-end {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-3);
   margin-left: auto;
