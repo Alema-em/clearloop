@@ -37,6 +37,7 @@ import {
 
 const ROLES: WorklistRole[] = ["clinic", "insurer", "regulator"];
 const TOUR_OFFER_KEY = "clearloop-tour-offer-v1";
+const COACH_KEY = "clearloop-coach-v1";
 
 type WorklistPayload = {
   now: string;
@@ -81,6 +82,22 @@ function writeOffer(value: string): void {
   }
 }
 
+function readCoach(): string | null {
+  try {
+    return sessionStorage.getItem(COACH_KEY);
+  } catch {
+    return "seen";
+  }
+}
+
+function writeCoach(value: string): void {
+  try {
+    sessionStorage.setItem(COACH_KEY, value);
+  } catch {
+    /* storage can be blocked */
+  }
+}
+
 export function Workspace() {
   const [sources, setSources] = useState<WorklistSource[] | null>(null);
   const [role, setRole] = useState<WorklistRole>("clinic");
@@ -92,6 +109,7 @@ export function Workspace() {
   const [keysOpen, setKeysOpen] = useState(false);
   const [tour, setTour] = useState<TourState>(idleTour);
   const [tourOffer, setTourOffer] = useState(false);
+  const [coachOpen, setCoachOpen] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -165,6 +183,7 @@ export function Workspace() {
     } else if (readOffer() !== "seen") {
       setTourOffer(true);
     }
+    if (readCoach() !== "seen") setCoachOpen(true);
   }, [loadList, startTour]);
 
   const rows = useMemo(() => {
@@ -283,6 +302,9 @@ export function Workspace() {
           <button type="button" className="text-button" onClick={() => setKeysOpen((value) => !value)}>
             Keyboard
           </button>
+          <button type="button" className="text-button" onClick={() => setCoachOpen(true)}>
+            How this works
+          </button>
           <button type="button" className="demo-open" onClick={() => void startTour()}>
             <span aria-hidden="true">▶</span> Watch the demo
           </button>
@@ -307,6 +329,22 @@ export function Workspace() {
             Skip
           </button>
         </p>
+      ) : null}
+      {coachOpen ? (
+        <aside className="coach-panel" aria-label="How this works">
+          <p>1. Pick a case that needs you.</p>
+          <p>2. Check whose turn it is and how long is left.</p>
+          <p>3. Review the draft and approve it. Nothing is sent without you.</p>
+          <button
+            type="button"
+            onClick={() => {
+              writeCoach("seen");
+              setCoachOpen(false);
+            }}
+          >
+            Dismiss
+          </button>
+        </aside>
       ) : null}
       {keysOpen ? (
         <p className="keyboard-hint" role="note">

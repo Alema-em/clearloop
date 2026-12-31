@@ -2098,6 +2098,18 @@ th button {
   border-radius: var(--radius-card);
 }
 
+.coach-panel {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.coach-panel p {
+  margin: 0 0 var(--space-2);
+}
+
 .tour-offer {
   display: flex;
   flex-wrap: wrap;
