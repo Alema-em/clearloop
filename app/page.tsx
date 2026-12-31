@@ -14,6 +14,9 @@ import {
   STORY_HEADLINE,
   STORY_NUMBERS,
   STORY_NUMBERS_NOTE,
+  STORY_CLOCKS,
+  STORY_CLOCKS_NOTE,
+  STORY_RUN_LINE,
   STORY_DEMO_URL,
   STORY_PROMISES,
   STORY_REPO_URL,
@@ -67,6 +70,7 @@ export default function StoryPage() {
   const [progress, setProgress] = useState(0);
   const [step, setStep] = useState(0);
   const [inStory, setInStory] = useState(false);
+  const [clocksIn, setClocksIn] = useState(false);
 
   useEffect(() => {
     function onScroll() {
@@ -194,8 +198,41 @@ export default function StoryPage() {
         <p className="story-numbers-note">{STORY_NUMBERS_NOTE}</p>
       </m.section>
 
+      <m.section id="three-clocks" className="story-clocks story-section story-shell" {...reveal}>
+        <p className="section-kicker">Timing</p>
+        <h2>The three clocks</h2>
+        <m.div
+          className={`clock-row${clocksIn ? " is-in" : ""}`}
+          onViewportEnter={() => setClocksIn(true)}
+          viewport={{ once: true, amount: 0.4 }}
+        >
+          {STORY_CLOCKS.map((clock) => (
+            <article key={clock.title} className="clock-block">
+              <h3>{clock.title}</h3>
+              <p>{clock.detail}</p>
+            </article>
+          ))}
+        </m.div>
+        <p className="quiet">{STORY_CLOCKS_NOTE}</p>
+      </m.section>
+
+      <m.section className="story-run story-section story-shell" {...reveal}>
+        <p className="section-kicker">Live case</p>
+        <h2>{STORY_RUN_LINE}</h2>
+        <div className="hero-actions">
+          <a className="primary-btn role-link" href={CASE_PATH}>
+            Open the live case
+          </a>
+          {STORY_REPO_URL ? (
+            <a className="text-button role-link" href={STORY_REPO_URL}>
+              View the repository
+            </a>
+          ) : null}
+        </div>
+      </m.section>
+
       <footer className="site-footer story-footer story-section story-shell">
-        <p id="three-clocks">{STORY_FOOTER}</p>
+        <p>{STORY_FOOTER}</p>
         <p>
           <a href={CASE_PATH}>Open the live case</a>
           {STORY_DEMO_URL ? (

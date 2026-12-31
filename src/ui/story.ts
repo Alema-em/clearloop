@@ -42,6 +42,16 @@ export const STORY_NUMBERS = [
 ] as const;
 
 export const STORY_NUMBERS_NOTE = "These are our own synthetic tests. They are not real-world accuracy.";
+export const STORY_CLOCKS = [
+  { title: "Clinic submits", detail: "1 hour from the order" },
+  {
+    title: "Insurer replies",
+    detail: "6 hours elective outpatient or 24 hours elective inpatient or immediate in an emergency",
+  },
+  { title: "Payment", detail: "45 days then 30 days after a resubmission" },
+] as const;
+export const STORY_CLOCKS_NOTE = "From notes on directive PD-05-2025. Every rule is marked unverified.";
+export const STORY_RUN_LINE = "Watch one case move from order to outcome.";
 export const STORY_FOOTER = "Simulated data. Rules from PD-05-2025 are unverified.";
 export const STORY_REPO_URL = "https://github.com/Alema-em/clearloop";
 export const STORY_DEMO_URL = "https://clearloop-brown.vercel.app";

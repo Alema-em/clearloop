@@ -6,6 +6,9 @@ import {
   STORY_HEADLINE,
   STORY_NUMBERS,
   STORY_NUMBERS_NOTE,
+  STORY_CLOCKS,
+  STORY_CLOCKS_NOTE,
+  STORY_RUN_LINE,
   STORY_PROMISES,
   STORY_DEMO_URL,
   STORY_REPO_URL,
@@ -34,6 +37,12 @@ test("the story page keeps the honest v3 lines", () => {
   assert.equal(STORY_NUMBERS[3].weak, true);
   assert.match(STORY_NUMBERS[3].context, /Shown on purpose/);
   assert.match(STORY_NUMBERS_NOTE, /synthetic/);
+  assert.equal(STORY_CLOCKS.length, 3);
+  assert.match(STORY_CLOCKS[0].detail, /1 hour/);
+  assert.match(STORY_CLOCKS[1].detail, /6 hours/);
+  assert.match(STORY_CLOCKS[2].detail, /45 days/);
+  assert.match(STORY_CLOCKS_NOTE, /unverified/);
+  assert.equal(STORY_RUN_LINE, "Watch one case move from order to outcome.");
   assert.match(STORY_FOOTER, /unverified/);
   assert.doesNotMatch(STORY_FOOTER, /verified: true/);
   assert.equal(STORY_REPO_URL, "https://github.com/Alema-em/clearloop");

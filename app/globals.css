@@ -1754,7 +1754,9 @@ th button {
 
 .story-how h2,
 .story-promises h2,
-.story-numbers h2 {
+.story-numbers h2,
+.story-clocks h2,
+.story-run h2 {
   font-size: var(--display);
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -1905,6 +1907,68 @@ th button {
 
 .story-numbers-note {
   margin-top: var(--space-4);
+}
+
+.clock-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+.clock-block {
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.clock-block h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--body);
+}
+
+.clock-block p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.clock-block::before {
+  content: "";
+  display: block;
+  height: 4px;
+  width: 0;
+  margin-bottom: var(--space-4);
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clock-row .clock-block::before {
+    transition: width 700ms ease;
+  }
+
+  .clock-row.is-in .clock-block::before {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-block::before {
+    width: 100%;
+  }
+}
+
+.story-run h2 {
+  max-width: 18ch;
+}
+
+@media (max-width: 767px) {
+  .clock-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .story-footer {
