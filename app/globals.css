@@ -1508,13 +1508,45 @@ th button {
   padding: 0 0 var(--space-8);
 }
 
+.story-shell {
+  width: min(var(--content), 100%);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--pad);
+  padding-right: var(--pad);
+  min-width: 0;
+}
+
 .story-header {
+  display: block;
   position: sticky;
   top: 0;
   z-index: 6;
   margin: 0;
-  padding: var(--space-4) var(--pad);
+  padding: 0;
   background: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+
+.story-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+
+.section-kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.story-section {
+  margin-top: 140px;
+  padding-top: 140px;
+  border-top: 1px solid var(--line);
 }
 
 .story-stage {
@@ -1530,7 +1562,7 @@ th button {
   display: flex;
   align-items: center;
   margin-top: -100vh;
-  padding: var(--space-9) var(--pad);
+  padding: var(--space-9) 0;
   pointer-events: none;
   background:
     radial-gradient(circle at 78% 42%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 34%),
@@ -1702,8 +1734,9 @@ th button {
 .story-how-pin {
   position: sticky;
   top: 22vh;
-  padding: var(--space-6) var(--pad);
-  max-width: 34rem;
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-6);
+  max-width: none;
   pointer-events: none;
   background: linear-gradient(
     90deg,
@@ -1716,9 +1749,10 @@ th button {
 .story-how h2,
 .story-promises h2,
 .story-numbers h2 {
-  font-size: var(--title);
+  font-size: var(--display);
   letter-spacing: -0.02em;
-  line-height: 1.15;
+  line-height: 1.1;
+  margin: 0;
 }
 
 .story-steps,
@@ -1742,9 +1776,6 @@ th button {
 .story-promises,
 .story-numbers,
 .story-footer {
-  width: min(var(--content), 100%);
-  margin: var(--space-9) auto 0;
-  padding: var(--space-5) var(--pad) 0;
   scroll-margin-top: 88px;
 }
 
@@ -1805,7 +1836,7 @@ th button {
     order: 1;
     min-height: 0;
     margin-top: 0;
-    padding: var(--space-7) var(--pad) var(--space-6);
+    padding: var(--space-7) 0 var(--space-6);
     background: radial-gradient(circle at 70% 80%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 42%);
     pointer-events: auto;
   }
@@ -1877,6 +1908,11 @@ th button {
 }
 
 @media (max-width: 767px) {
+  .story-section {
+    margin-top: 80px;
+    padding-top: 80px;
+  }
+
   .story-canvas-pin {
     height: min(42vh, 320px);
   }

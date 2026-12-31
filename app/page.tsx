@@ -58,10 +58,12 @@ export default function StoryPage() {
     <MotionShell>
     <main className="story-page">
       <header className="app-header story-header">
-        <p className="brand">Clearloop</p>
-        <div className="header-end">
-          <ThemeToggle />
-          <span className="sim-box">Simulated data</span>
+        <div className="story-shell story-header-inner">
+          <p className="brand">Clearloop</p>
+          <div className="header-end">
+            <ThemeToggle />
+            <span className="sim-box">Simulated data</span>
+          </div>
         </div>
       </header>
       <p className="sim-tag story-sim-tag">Simulated data</p>
@@ -72,7 +74,7 @@ export default function StoryPage() {
         </div>
 
         <section className="story-hero">
-          <m.div className="story-hero-copy" {...reveal}>
+          <m.div className="story-hero-copy story-shell" {...reveal}>
             <h1>{STORY_HEADLINE}</h1>
             <p>{STORY_SUB}</p>
             <div className="hero-actions">
@@ -87,8 +89,8 @@ export default function StoryPage() {
         </section>
 
         <section id="how-it-works" ref={howRef} className="story-how">
-          <div className="story-how-pin">
-            <p className="quiet">How it works</p>
+          <div className="story-how-pin story-shell">
+            <p className="section-kicker">How it works</p>
             <h2>{STORY_STEPS[step]}</h2>
             <p className="story-step-detail">{STORY_STEP_DETAILS[step]}</p>
             <ol className="story-steps">
@@ -102,7 +104,8 @@ export default function StoryPage() {
         </section>
       </div>
 
-      <m.section className="story-promises" {...reveal}>
+      <m.section className="story-promises story-section story-shell" {...reveal}>
+        <p className="section-kicker">Promises</p>
         <h2>Three promises</h2>
         <ul>
           {STORY_PROMISES.map((line, index) => (
@@ -119,7 +122,8 @@ export default function StoryPage() {
         </ul>
       </m.section>
 
-      <m.section className="story-numbers" {...reveal}>
+      <m.section className="story-numbers story-section story-shell" {...reveal}>
+        <p className="section-kicker">Results</p>
         <h2>Honest numbers</h2>
         <div className="story-number-grid">
           {STORY_NUMBERS.map((item, index) => (
@@ -139,7 +143,7 @@ export default function StoryPage() {
         <p className="quiet">{STORY_NUMBERS_NOTE}</p>
       </m.section>
 
-      <footer className="site-footer story-footer">
+      <footer className="site-footer story-footer story-section story-shell">
         <p>{STORY_FOOTER}</p>
         <p>
           <a href={CASE_PATH}>Open the live case</a>
