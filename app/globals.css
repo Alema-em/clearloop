@@ -91,6 +91,16 @@
   }
 }
 
+@media (max-width: 360px) {
+  :root {
+    --pad: 12px;
+  }
+
+  .app-header {
+    gap: 2px;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
