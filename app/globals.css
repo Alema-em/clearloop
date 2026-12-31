@@ -2026,7 +2026,7 @@ th button {
   min-width: 220px;
 }
 
-.phone-tools {
+.header-end.phone-tools {
   display: none;
 }
 
@@ -2715,11 +2715,20 @@ a.case-picker-btn {
 
 .hero-number {
   margin: 0;
-  font-size: var(--mono-number);
-  line-height: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--title);
+  line-height: 1.1;
   font-weight: 600;
   color: var(--ink);
   animation: number-tick 200ms ease;
+}
+
+.hero-number .mono {
+  font-size: var(--mono-number);
+  line-height: 1;
 }
 
 .hero-number.tone-past {
@@ -2980,11 +2989,11 @@ a.case-picker-btn {
 }
 
 @media (max-width: 767px) {
-  .desktop-tools {
+  .header-end.desktop-tools {
     display: none;
   }
 
-  .phone-tools {
+  .header-end.phone-tools {
     display: flex;
     margin-left: auto;
     flex: 0 0 auto;

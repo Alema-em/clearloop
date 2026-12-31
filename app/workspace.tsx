@@ -409,7 +409,7 @@ export function Workspace() {
       <div className="filter-head">
         <p className="filter-label">Filters</p>
         <button type="button" className="icon-btn filter-info" aria-label="About the counts" title="A case can be in more than one group" onClick={() => setFilterNote((value) => !value)}>
-          i
+          <span aria-hidden="true">i</span>
         </button>
       </div>
       {filterNote ? (
