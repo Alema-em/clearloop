@@ -8,6 +8,7 @@ test("the workspace header fits the listed widths", () => {
   const workspace = readFileSync(new URL("../../app/workspace.tsx", import.meta.url), "utf8");
   assert.match(css, /\.workspace-header[\s\S]*overflow-x:\s*clip/);
   assert.match(css, /\.summary-strip[\s\S]*flex-wrap:\s*wrap/);
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*\.header-end\.phone-tools/);
   assert.match(workspace, /More/);
   assert.match(workspace, /Filters/);
   for (const width of HEADER_WIDTHS) {

@@ -1982,8 +1982,9 @@ th button {
 
 .role-switch {
   display: flex;
+  flex: 0 0 auto;
   gap: var(--space-2);
-  min-width: 0;
+  min-width: max-content;
 }
 
 .icon-btn {
@@ -3003,9 +3004,7 @@ a.case-picker-btn {
   .case-picker-btn {
     flex: 0 0 auto;
   }
-}
 
-@media (max-width: 767px) {
   .header-end.desktop-tools {
     display: none;
   }
@@ -3028,6 +3027,9 @@ a.case-picker-btn {
     bottom: 16px;
     z-index: 8;
   }
+}
+
+@media (max-width: 767px) {
 
   .app-header {
     align-items: center;
